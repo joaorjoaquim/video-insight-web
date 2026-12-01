@@ -449,7 +449,12 @@
    the element-level `button, a` transition below. Every animation and transition sits on a
    single-class selector so the reduced-motion rule at the end of the file can switch them off. */
 .detail-tabs {
+  position: relative;
+  /* Five tabs fit from 375 px; below that the strip scrolls inside itself and the page does not. */
+  overflow-x: auto;
+  overflow-y: hidden;
   border-bottom: 1px solid var(--rule);
+  scrollbar-width: none;
 }
 .detail-tab {
   min-width: 44px;
@@ -475,8 +480,13 @@
   color: var(--ink-1);
 }
 .detail-tab:focus-visible { outline-offset: -2px; }
-@media (max-width: 479px) {
+.detail-tab-long { display: none; }
+@media (max-width: 639px) {
   .detail-tab { padding: 0 8px; letter-spacing: 0.06em; }
+}
+@media (min-width: 640px) {
+  .detail-tab-short { display: none; }
+  .detail-tab-long { display: inline; }
 }
 
 /* .idea-map is the shell of the Mapa tab; it holds the map view (.mm-*) or the outline view (.map-*). */
@@ -496,31 +506,6 @@
 @media (min-width: 768px) {
   .map-outline { --seg-min: 28px; }
 }
-.map-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 16px;
-}
-.map-view { display: flex; }
-.map-view > button {
-  min-height: 44px;
-  padding: 0 14px;
-  border-bottom: 2px solid transparent;
-  color: var(--ink-3);
-  font-family: var(--font-mono-br, monospace);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.map-view > button:hover { color: var(--ink-1); }
-.map-view > button[aria-pressed="true"] {
-  border-bottom-color: var(--play-display);
-  color: var(--ink-1);
-}
-.map-view > button:focus-visible { outline-offset: -2px; }
 .map-eyebrow {
   color: var(--ink-3);
   font-family: var(--font-mono-br, monospace);
@@ -1046,7 +1031,6 @@
   .mm-link-lit,
   .mm-link-run { stroke: Highlight; stroke-width: 4; }
   .mm-branch[data-on] { padding-bottom: 4px; border-bottom: 4px solid Highlight; }
-  .map-view > button[aria-pressed="true"] { border-bottom: 4px solid Highlight; }
   .detail-tab { border-bottom-color: Canvas; }
   .detail-tab[data-state="active"] { border-bottom: 4px solid Highlight; }
   .map-part[data-on] { border-top: 4px solid Highlight; }

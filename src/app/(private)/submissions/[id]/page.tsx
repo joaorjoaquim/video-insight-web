@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import IdeaMap from "../../../../components/insights/idea-map";
 import InsightsList from "../../../../components/insights/insights-list";
 import PrivateHeader from "../../../../components/layout/private-header";
@@ -48,6 +48,16 @@ export default function SubmissionDetailPage() {
   const isVideoCompleted = video?.status === "completed";
   const playerRef = useRef<VideoPlayerHandle>(null);
   const insightsTabRef = useRef<HTMLButtonElement>(null);
+  const tabListRef = useRef<HTMLDivElement>(null);
+
+  // On a narrow phone the tab strip scrolls inside itself: keep the active tab in view without moving the page.
+  useEffect(() => {
+    const list = tabListRef.current;
+    const active = list?.querySelector<HTMLElement>('[data-state="active"]');
+    if (!list || !active || list.scrollWidth <= list.clientWidth) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    list.scrollTo({ left: active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2, behavior: reduced ? "instant" : "smooth" });
+  }, [tab]);
 
   if (isLoading) {
     return (
@@ -189,15 +199,22 @@ export default function SubmissionDetailPage() {
 
         {/* Tabs */}
         <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="detail-tabs mb-8 h-auto w-full justify-start gap-0 rounded-none bg-transparent p-0">
-            {(["summary", "map", "insights", "transcript"] as const).map((tabKey) => (
+          <TabsList ref={tabListRef} className="detail-tabs mb-8 h-auto w-full justify-start gap-0 rounded-none bg-transparent p-0">
+            {(["summary", "map", "outline", "insights", "transcript"] as const).map((tabKey) => (
               <TabsTrigger
                 key={tabKey}
                 ref={tabKey === "insights" ? insightsTabRef : undefined}
                 value={tabKey}
                 className="detail-tab h-auto flex-none rounded-none"
               >
-                {t(`detail.tab.${tabKey}`)}
+                {tabKey === "map" ? (
+                  <>
+                    <span className="detail-tab-short">{t("detail.tab.map")}</span>
+                    <span className="detail-tab-long">{t("detail.tab.mapLong")}</span>
+                  </>
+                ) : (
+                  t(`detail.tab.${tabKey}`)
+                )}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -238,18 +255,21 @@ export default function SubmissionDetailPage() {
             </div>
           </TabsContent>
 
-          {/* Idea map */}
-          <TabsContent value="map">
-            <IdeaMap
-              data={transformedData.mindMap}
-              title={transformedData.title || t("detail.untitled")}
-              onSeek={(s) => playerRef.current?.seekTo(s)}
-              onShowInsights={() => {
-                setTab("insights");
-                requestAnimationFrame(() => insightsTabRef.current?.focus());
-              }}
-            />
-          </TabsContent>
+          {/* The mind map and its linear reading: the same parts, one tab each */}
+          {(["map", "outline"] as const).map((view) => (
+            <TabsContent key={view} value={view}>
+              <IdeaMap
+                view={view}
+                data={transformedData.mindMap}
+                title={transformedData.title || t("detail.untitled")}
+                onSeek={(s) => playerRef.current?.seekTo(s)}
+                onShowInsights={() => {
+                  setTab("insights");
+                  requestAnimationFrame(() => insightsTabRef.current?.focus());
+                }}
+              />
+            </TabsContent>
+          ))}
 
           {/* Transcript */}
           <TabsContent value="transcript">

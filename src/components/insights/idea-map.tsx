@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useT } from "../../lib/i18n";
 import type { MindMap } from "../../types/submission";
 import IdeaCanvas from "./idea-canvas";
@@ -7,21 +7,17 @@ import { centralIdeaOf, toParts } from "./idea-map-data";
 import IdeaOutline from "./idea-outline";
 
 interface IdeaMapProps {
+  /** "map": the mind map (Mapa tab). "outline": its linear reading (Roteiro tab). Same parts, two views. */
+  view: "map" | "outline";
   data?: MindMap;
   title: string;
   onSeek?: (seconds: number) => void;
   onShowInsights: () => void;
 }
 
-type View = "map" | "outline";
-
-/**
- * The Mapa tab: the mind map and its linear reading ("Roteiro"), two views of the same parts.
- */
-export default function IdeaMap({ data, title, onSeek, onShowInsights }: IdeaMapProps) {
+export default function IdeaMap({ view, data, title, onSeek, onShowInsights }: IdeaMapProps) {
   const t = useT();
   const parts = useMemo(() => toParts(data), [data]);
-  const [view, setView] = useState<View>("map");
 
   if (parts.length === 0) {
     return (
@@ -42,19 +38,10 @@ export default function IdeaMap({ data, title, onSeek, onShowInsights }: IdeaMap
 
   return (
     <div className="idea-map">
-      <div className="map-toolbar">
-        <p className="map-eyebrow">
-          {parts.length} {t(parts.length === 1 ? "map.part" : "map.parts")}
-          {pointTotal > 0 && ` · ${pointTotal} ${t(pointTotal === 1 ? "map.point" : "map.points")}`}
-        </p>
-        <div className="map-view" role="group" aria-label={t("map.view.label")}>
-          {(["map", "outline"] as const).map((option) => (
-            <button key={option} type="button" aria-pressed={view === option} onClick={() => setView(option)}>
-              {t(`map.view.${option}`)}
-            </button>
-          ))}
-        </div>
-      </div>
+      <p className="map-eyebrow">
+        {parts.length} {t(parts.length === 1 ? "map.part" : "map.parts")}
+        {pointTotal > 0 && ` · ${pointTotal} ${t(pointTotal === 1 ? "map.point" : "map.points")}`}
+      </p>
       {view === "map" ? (
         <IdeaCanvas parts={parts} centralIdea={centralIdea} onSeek={onSeek} />
       ) : (
