@@ -444,6 +444,615 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* ─── Idea map and detail tabs ───
+   Unlayered on purpose: these rules must win over the shadcn utilities in ui/tabs.tsx and over
+   the element-level `button, a` transition below. Every animation and transition sits on a
+   single-class selector so the reduced-motion rule at the end of the file can switch them off. */
+.detail-tabs {
+  border-bottom: 1px solid var(--rule);
+}
+.detail-tab {
+  min-width: 44px;
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 0 20px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-3);
+  font-family: var(--font-mono-br, monospace);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.detail-tab:hover { color: var(--ink-1); }
+.detail-tab[data-state="active"] {
+  border-bottom-color: var(--play-display);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-1);
+}
+.detail-tab:focus-visible { outline-offset: -2px; }
+@media (max-width: 479px) {
+  .detail-tab { padding: 0 8px; letter-spacing: 0.06em; }
+}
+
+/* .idea-map is the shell of the Mapa tab; it holds the map view (.mm-*) or the outline view (.map-*). */
+.idea-map,
+.map-outline,
+.mm-view {
+  display: grid;
+  /* minmax(0, …): a wide child scrolls inside itself instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.idea-map { gap: 20px; }
+.map-outline {
+  --seg-min: 44px;
+  gap: 32px;
+}
+@media (min-width: 768px) {
+  .map-outline { --seg-min: 28px; }
+}
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.map-view { display: flex; }
+.map-view > button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-3);
+  font-family: var(--font-mono-br, monospace);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.map-view > button:hover { color: var(--ink-1); }
+.map-view > button[aria-pressed="true"] {
+  border-bottom-color: var(--play-display);
+  color: var(--ink-1);
+}
+.map-view > button:focus-visible { outline-offset: -2px; }
+.map-eyebrow {
+  color: var(--ink-3);
+  font-family: var(--font-mono-br, monospace);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.map-center {
+  animation: map-fade var(--d-fast) var(--ease-out) both;
+}
+.map-idea {
+  display: -webkit-box;
+  max-width: 40ch;
+  margin: 10px 0 12px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--ink-1);
+  font-family: var(--font-display-br, Georgia, serif);
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+@media (min-width: 768px) {
+  .map-idea { font-size: 28px; }
+}
+
+/* The video line: one segment per part, in order. */
+.map-line {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(var(--seg-min), 1fr);
+  gap: 2px;
+  margin-top: 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-color: var(--rule-strong) transparent;
+  scrollbar-width: thin;
+}
+.map-line > li {
+  min-width: 0;
+  scroll-snap-align: center;
+}
+.map-seg {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 7px;
+  width: 100%;
+  height: 44px;
+  padding: 0 0 9px;
+  color: var(--ink-3);
+  font-family: var(--font-mono-br, monospace);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: left;
+  transition: color var(--d-fast) var(--ease-out);
+}
+.map-seg:hover,
+.map-seg[aria-current="step"] { color: var(--play-text); }
+.map-seg:focus-visible { outline-offset: -2px; }
+.map-bar {
+  position: relative;
+  display: block;
+  border-top: 3px solid var(--rule-strong);
+  transform-origin: left;
+  animation: map-draw var(--d-normal) var(--ease-out) both;
+  animation-delay: calc(var(--i) * min(24ms, 240ms / var(--n)));
+}
+.map-fill {
+  position: absolute;
+  top: -3px;
+  right: 0;
+  left: 0;
+  border-top: 3px solid var(--play-display);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--d-fast) var(--ease-out);
+}
+.map-fill-on { transform: scaleX(1); }
+.map-fill-run {
+  transform: scaleX(1);
+  animation: map-fill var(--step-ms) linear both;
+}
+.map-fill-paused { animation-play-state: paused; }
+.map-caption {
+  min-height: 21px;
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--ink-1);
+  font-size: 14px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.map-caption > span {
+  margin-right: 8px;
+  color: var(--play-text);
+  font-family: var(--font-mono-br, monospace);
+  font-size: 12px;
+}
+
+.map-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+.map-play-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.map-play,
+.map-step,
+.map-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  color: var(--ink-1);
+  font-family: var(--font-mono-br, monospace);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.map-play {
+  padding: 0 18px 0 14px;
+  border-color: var(--play);
+  background: var(--play);
+  color: var(--on-play);
+}
+.map-play:hover { border-color: var(--play-hover); background: var(--play-hover); }
+.map-step { width: 44px; }
+.map-ghost { padding: 0 14px; }
+.map-step:hover,
+.map-ghost:hover { border-color: var(--ink-1); }
+.map-step[aria-disabled="true"] {
+  border-color: var(--rule);
+  color: var(--ink-3);
+  cursor: default;
+}
+
+/* The parts: no boxes, a rule on top, points hanging from it. */
+.map-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: start;
+  gap: 32px 24px;
+}
+.map-part {
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule-strong);
+  scroll-margin: 96px 0 24px;
+  transition: border-color var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out);
+  animation: map-rise var(--d-normal) var(--ease-out) both;
+  animation-delay: calc(min(var(--i), 8) * 40ms);
+}
+.map-part[data-on] {
+  border-top-color: var(--play-display);
+  box-shadow: inset 0 2px 0 var(--play-display);
+}
+.map-part-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.map-index {
+  flex: none;
+  min-width: 16px;
+  color: var(--ink-3);
+  font-family: var(--font-mono-br, monospace);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--d-fast) var(--ease-out);
+}
+.map-part[data-on] .map-index { color: var(--play-text); }
+.map-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink-1);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  transition: color var(--d-fast) var(--ease-out);
+}
+.map-outline[data-lit] .map-part:not([data-on]) .map-label { color: var(--ink-2); }
+.map-count {
+  flex: none;
+  color: var(--ink-3);
+  font-family: var(--font-mono-br, monospace);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+.map-disclosure {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  margin: -12px 0;
+  padding: 12px 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  /* The label's own color transition does the work; the global `button, a` one would lag behind it. */
+  transition: none;
+}
+.map-disclosure > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.map-chevron {
+  flex: none;
+  align-self: flex-start;
+  width: 7px;
+  height: 7px;
+  margin: 5px 3px 0 0;
+  border-top: 1.5px solid var(--ink-3);
+  border-right: 1.5px solid var(--ink-3);
+  transform: rotate(45deg);
+  transition: transform var(--d-fast) var(--ease-out);
+}
+.map-chevron-open { transform: rotate(135deg); }
+.map-time {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 0 2px;
+  color: var(--play-text);
+  font-family: var(--font-mono-br, monospace);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--d-fast) var(--ease-out);
+}
+.map-time:hover { text-decoration-color: currentColor; }
+.map-part-time {
+  position: relative;
+  margin-top: 4px;
+  padding-left: 28px;
+}
+.map-points {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-left: 28px;
+}
+.map-points[hidden] { display: none; }
+.map-point {
+  position: relative;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+  animation: map-point-in var(--d-fast) var(--ease-out) both;
+  animation-delay: calc(min(var(--i), 8) * 30ms);
+}
+.map-point::before {
+  content: '';
+  position: absolute;
+  top: 0.72em;
+  left: -17px;
+  width: 9px;
+  border-top: 1px solid var(--rule-strong);
+}
+.map-point .map-time { margin-left: 8px; }
+.map-empty-title {
+  margin-bottom: 8px;
+  color: var(--ink-1);
+  font-family: var(--font-display-br, Georgia, serif);
+  font-size: 22px;
+  line-height: 1.2;
+}
+.map-empty-body {
+  max-width: 44ch;
+  margin-bottom: 20px;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+@keyframes map-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes map-draw {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes map-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes map-point-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes map-fill {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* The map view: a stage, a world moved by the camera, nodes placed by the layout function, links in SVG. */
+.mm-stage {
+  position: relative;
+  /* From 1024 px the stage bleeds out of the 864 px column so both sides of the map fit at a readable scale. */
+  margin-inline: calc(-1 * clamp(0px, (100vw - 928px) / 2, 208px));
+  overflow: clip;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background-color: var(--briefing-bg);
+  background-image: radial-gradient(var(--rule) 1px, transparent 1.5px);
+  background-size: 24px 24px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.mm-stage:active { cursor: grabbing; }
+/* Phones: the tree is in the page flow, so the browser keeps its own scrolling and text stays selectable. */
+.mm-stage[data-mode="trunk"] {
+  overflow: visible;
+  border: 0;
+  background-image: none;
+  cursor: auto;
+  touch-action: auto;
+  user-select: auto;
+}
+.mm-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+.mm-glide {
+  transition: transform 520ms var(--ease-out), background-position 520ms var(--ease-out), background-size 520ms var(--ease-out);
+}
+.mm-links {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.mm-link {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+  transition: stroke var(--d-fast) var(--ease-out);
+}
+.mm-link-lit {
+  stroke: var(--play-display);
+  stroke-width: 2;
+}
+/* "Percorrer": the accent travels from the central idea along the link while the part is on. */
+.mm-link-run {
+  fill: none;
+  stroke: var(--play-display);
+  stroke-width: 2.5;
+  stroke-dasharray: 1;
+  animation: mm-run var(--step-ms) linear both;
+}
+.mm-link-paused { animation-play-state: paused; }
+.mm-center,
+.mm-branch,
+.mm-leaf,
+.mm-time-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.mm-text {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  transition: color var(--d-fast) var(--ease-out);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines);
+}
+.mm-center {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 20px;
+  border-radius: 6px;
+  background: var(--ink-1);
+  color: var(--briefing-bg);
+}
+.mm-eyebrow {
+  margin-bottom: 8px;
+  font-family: var(--font-mono-br, monospace);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.mm-center > .mm-text {
+  font-family: var(--font-display-br, Georgia, serif);
+  font-size: 22px;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+}
+.mm-branch {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 0 0 6.5px;
+  border-bottom: 1.5px solid var(--rule-strong);
+  color: var(--ink-1);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: left;
+  transition: color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
+}
+.mm-branch[data-side="left"],
+.mm-leaf[data-side="left"] {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.mm-branch > .mm-text,
+.mm-leaf > .mm-text { flex: 1; }
+.mm-view[data-lit] .mm-branch:not([data-on]) > .mm-text { color: var(--ink-2); }
+.mm-branch[data-on] {
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--play-display);
+}
+.mm-branch:focus-visible { outline-offset: 3px; }
+.mm-index {
+  flex: none;
+  min-width: 16px;
+  color: var(--ink-3);
+  font-family: var(--font-mono-br, monospace);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+.mm-branch[data-on] > .mm-index { color: var(--play-text); }
+/* Sits on the outer end of the branch line: the number of points while closed, a bar while open. */
+.mm-marker {
+  display: grid;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 50%;
+  background: var(--briefing-bg);
+  color: var(--ink-2);
+  font-family: var(--font-mono-br, monospace);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  transform: translateY(16px);
+}
+.mm-marker > i {
+  width: 8px;
+  height: 1.5px;
+  background: currentColor;
+}
+.mm-branch[data-on] > .mm-marker { border-color: var(--play-display); }
+.mm-leaf {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 0 0 7px;
+  border-bottom: 1px solid var(--rule-strong);
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 20px;
+  transition: border-color var(--d-fast) var(--ease-out);
+}
+.mm-leaf[data-on] { border-bottom-color: var(--play-display); }
+.mm-leaf > .map-time { margin-bottom: -2px; }
+.mm-time-row {
+  display: flex;
+  align-items: center;
+}
+.mm-time-row[data-side="left"] { justify-content: flex-end; }
+.mm-hint {
+  margin-top: 10px;
+  color: var(--ink-3);
+  font-family: var(--font-mono-br, monospace);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.mm-hint-coarse { display: none; }
+@media (pointer: coarse) {
+  .mm-hint-fine { display: none; }
+  .mm-hint-coarse { display: inline; }
+}
+@keyframes mm-run {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+
+@media (forced-colors: active) {
+  .mm-center { border: 2px solid CanvasText; }
+  .mm-link { stroke: CanvasText; }
+  .mm-link-lit,
+  .mm-link-run { stroke: Highlight; stroke-width: 4; }
+  .mm-branch[data-on] { padding-bottom: 4px; border-bottom: 4px solid Highlight; }
+  .map-view > button[aria-pressed="true"] { border-bottom: 4px solid Highlight; }
+  .detail-tab { border-bottom-color: Canvas; }
+  .detail-tab[data-state="active"] { border-bottom: 4px solid Highlight; }
+  .map-part[data-on] { border-top: 4px solid Highlight; }
+  .map-fill { top: -6px; border-top: 6px solid Highlight; }
+}
+
 /* ─── Button / interactive micro-interactions ─── */
 button, a {
   transition-property: color, background-color, border-color, opacity, box-shadow;
@@ -509,4 +1118,6 @@ input, select, textarea {
   ::view-transition-new(root) { animation: none; transition: none; opacity: 1; transform: none; }
   /* LED pulse off — repetitive flash */
   .led.transcribing::before { animation: none; }
+  /* Idea map: everything is visible at once and nothing moves; "Percorrer" still steps. */
+  .idea-map, .idea-map *, .idea-map *::before, .idea-map *::after { animation: none; transition: none; }
 }

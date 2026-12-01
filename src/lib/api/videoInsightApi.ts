@@ -62,7 +62,8 @@ export interface VideoResponse {
     root: string;
     branches: Array<{
       label: string;
-      children: Array<{ label: string }>;
+      startSeconds?: number;
+      children: Array<{ label: string; startSeconds?: number }>;
     }>;
   };
 }

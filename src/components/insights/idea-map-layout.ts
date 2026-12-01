@@ -1,0 +1,199 @@
+import type { IdeaPart } from "./idea-map-data";
+
+/** "sides": a two-sided mind map on a canvas. "trunk": the same tree hanging from a trunk, in the page flow (phones). */
+export type MapMode = "sides" | "trunk";
+
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface MapNode extends Box {
+  id: string;
+  kind: "center" | "branch" | "leaf" | "time";
+  part: number;
+  point: number;
+  lines: number;
+  /** The label is longer than the node can show; the full text goes in its title. */
+  clamped: boolean;
+  side: 1 | -1;
+}
+
+export interface MapLayout {
+  mode: MapMode;
+  nodes: MapNode[];
+  bounds: Box;
+}
+
+export interface MapLink {
+  id: string;
+  part: number;
+  point: number;
+  d: string;
+}
+
+// Node sizes come from the text length, never from the DOM: a label gets the lines its length needs
+// (conservative characters per line) and CSS clamps it to that many, so nodes can never overlap.
+const linesFor = (chars: number, perLine: number, max: number) =>
+  Math.min(max, Math.max(1, Math.ceil(chars / Math.max(1, perLine))));
+
+const CENTER_LINE = 26;
+const CENTER_CHROME = 58;
+const TIME_ROW = 26;
+const LEAF_GAP = 8;
+
+const centerNode = (label: string, x: number, y: number, w: number, perLine: number): MapNode => {
+  const lines = linesFor(label.length, perLine, 5);
+  return { id: "c", kind: "center", part: -1, point: -1, x, y, w, h: lines * CENTER_LINE + CENTER_CHROME, lines, clamped: label.length > perLine * 5, side: 1 };
+};
+
+interface Block {
+  index: number;
+  branchLines: number;
+  branchH: number;
+  timed: boolean;
+  leaves: Array<{ lines: number; h: number; clamped: boolean }>;
+  stackH: number;
+}
+
+function blockFor(part: IdeaPart, index: number, isOpen: boolean, branchPerLine: number, leafPerLine: number, minBranchH: number): Block {
+  const branchLines = linesFor(part.label.length, branchPerLine, 4);
+  const leaves = isOpen
+    ? part.points.map((point) => {
+        const chars = point.label.length + (point.startSeconds !== undefined ? 6 : 0);
+        const lines = linesFor(chars, leafPerLine, 3);
+        return { lines, h: lines * 20 + 12, clamped: chars > leafPerLine * 3 };
+      })
+    : [];
+  return {
+    index,
+    branchLines,
+    branchH: Math.max(minBranchH, branchLines * 20 + 14),
+    timed: part.startSeconds !== undefined,
+    leaves,
+    stackH: leaves.reduce((sum, leaf) => sum + leaf.h, 0) + LEAF_GAP * Math.max(0, leaves.length - 1),
+  };
+}
+
+function layoutSides(center: string, parts: IdeaPart[], open: ReadonlySet<number>): MapNode[] {
+  const CENTER_W = 280;
+  const BRANCH_W = 210;
+  const LEAF_W = 220;
+  const BRANCH_X = CENTER_W / 2 + 72;
+  const LEAF_X = BRANCH_X + BRANCH_W + 48;
+  const BRANCH_PER_LINE = 17;
+  const LEAF_PER_LINE = 27;
+
+  const root = centerNode(center, -CENTER_W / 2, 0, CENTER_W, 25);
+  root.y = -root.h / 2;
+  const nodes: MapNode[] = [root];
+
+  // Clockwise, the mind-map convention: the first half goes down the right side, the rest comes up the left.
+  const rightCount = Math.ceil(parts.length / 2);
+  const indexes = parts.map((_, index) => index);
+  const gap = parts.length > 12 ? 12 : 18;
+  const sides: Array<[1 | -1, number[]]> = [[1, indexes.slice(0, rightCount)], [-1, indexes.slice(rightCount).reverse()]];
+
+  for (const [side, list] of sides) {
+    const blocks = list.map((index) => blockFor(parts[index], index, open.has(index), BRANCH_PER_LINE, LEAF_PER_LINE, 0));
+    const heights = blocks.map((block) => Math.max(block.branchH + (block.timed ? TIME_ROW : 0), block.stackH));
+    let y = -(heights.reduce((sum, h) => sum + h, 0) + gap * Math.max(0, blocks.length - 1)) / 2;
+    blocks.forEach((block, position) => {
+      const middle = y + heights[position] / 2;
+      const branchX = side > 0 ? BRANCH_X : -BRANCH_X - BRANCH_W;
+      const branchY = middle - (block.branchH + (block.timed ? TIME_ROW : 0)) / 2;
+      const label = parts[block.index].label;
+      nodes.push({ id: `b${block.index}`, kind: "branch", part: block.index, point: -1, x: branchX, y: branchY, w: BRANCH_W, h: block.branchH, lines: block.branchLines, clamped: label.length > BRANCH_PER_LINE * 4, side });
+      if (block.timed) {
+        nodes.push({ id: `t${block.index}`, kind: "time", part: block.index, point: -1, x: side > 0 ? branchX + 26 : branchX + BRANCH_W - 26 - 120, y: branchY + block.branchH + 2, w: 120, h: 24, lines: 1, clamped: false, side });
+      }
+      let leafY = middle - block.stackH / 2;
+      block.leaves.forEach((leaf, point) => {
+        nodes.push({ id: `l${block.index}.${point}`, kind: "leaf", part: block.index, point, x: side > 0 ? LEAF_X : -LEAF_X - LEAF_W, y: leafY, w: LEAF_W, h: leaf.h, lines: leaf.lines, clamped: leaf.clamped, side });
+        leafY += leaf.h + LEAF_GAP;
+      });
+      y += heights[position] + gap;
+    });
+  }
+  return nodes;
+}
+
+function layoutTrunk(center: string, parts: IdeaPart[], open: ReadonlySet<number>, width: number): MapNode[] {
+  const BRANCH_X = 28;
+  const LEAF_X = 56;
+  const branchPerLine = Math.floor((width - 78) / 9.4);
+  const leafPerLine = Math.floor((width - LEAF_X) / 8.2);
+
+  const root = centerNode(center, 0, 0, width, Math.floor((width - 40) / 9.5));
+  const nodes: MapNode[] = [root];
+  let y = root.h + 20;
+  parts.forEach((part, index) => {
+    // 44 px tall at least: on a phone every branch is a touch target.
+    const block = blockFor(part, index, open.has(index), branchPerLine, leafPerLine, 44);
+    nodes.push({ id: `b${index}`, kind: "branch", part: index, point: -1, x: BRANCH_X, y, w: width - BRANCH_X, h: block.branchH, lines: block.branchLines, clamped: part.label.length > branchPerLine * 4, side: 1 });
+    y += block.branchH;
+    if (block.timed) {
+      nodes.push({ id: `t${index}`, kind: "time", part: index, point: -1, x: LEAF_X, y: y + 2, w: width - LEAF_X, h: 24, lines: 1, clamped: false, side: 1 });
+      y += TIME_ROW;
+    }
+    if (block.leaves.length > 0) y += 8;
+    block.leaves.forEach((leaf, point) => {
+      nodes.push({ id: `l${index}.${point}`, kind: "leaf", part: index, point, x: LEAF_X, y, w: width - LEAF_X, h: leaf.h, lines: leaf.lines, clamped: leaf.clamped, side: 1 });
+      y += leaf.h + (point < block.leaves.length - 1 ? LEAF_GAP : 0);
+    });
+    y += 14;
+  });
+  return nodes;
+}
+
+export function unionBox(boxes: Box[]): Box {
+  const x = Math.min(...boxes.map((box) => box.x));
+  const y = Math.min(...boxes.map((box) => box.y));
+  return { x, y, w: Math.max(...boxes.map((box) => box.x + box.w)) - x, h: Math.max(...boxes.map((box) => box.y + box.h)) - y };
+}
+
+export function layoutMap(center: string, parts: IdeaPart[], open: ReadonlySet<number>, mode: MapMode, trunkWidth = 311): MapLayout {
+  const nodes = mode === "sides" ? layoutSides(center, parts, open) : layoutTrunk(center, parts, open, trunkWidth);
+  return { mode, nodes, bounds: unionBox(nodes) };
+}
+
+const n = (value: number) => Math.round(value * 100) / 100;
+
+/**
+ * Links are rebuilt from wherever the nodes are right now (`boxOf`), so while the layout animates
+ * a link never leaves its node. A link ends on the node's bottom line, which is the node's border.
+ */
+export function buildLinks(layout: MapLayout, boxOf: (node: MapNode) => Box): MapLink[] {
+  const center = layout.nodes[0];
+  const centerBox = boxOf(center);
+  const links: MapLink[] = [];
+  const branches = new Map<number, { node: MapNode; box: Box }>();
+
+  for (const node of layout.nodes) {
+    if (node.kind !== "branch" && node.kind !== "leaf") continue;
+    const box = boxOf(node);
+    if (node.kind === "branch") branches.set(node.part, { node, box });
+    const parent = node.kind === "leaf" ? branches.get(node.part) : undefined;
+    if (node.kind === "leaf" && !parent) continue;
+    const endY = box.y + box.h - (node.kind === "branch" ? 0.75 : 0.5);
+    let d: string;
+
+    if (layout.mode === "trunk") {
+      const x = parent ? parent.box.x + 10 : centerBox.x + 10;
+      const startY = parent ? parent.box.y + parent.box.h - 0.75 : centerBox.y + centerBox.h;
+      const turn = Math.max(startY, endY - 10);
+      d = `M${n(x)} ${n(startY)}V${n(turn)}Q${n(x)} ${n(endY)} ${n(x + 10)} ${n(endY)}H${n(box.x)}`;
+    } else {
+      const right = node.side > 0;
+      const startX = parent ? (right ? parent.box.x + parent.box.w : parent.box.x) : right ? centerBox.x + centerBox.w : centerBox.x;
+      const startY = parent ? parent.box.y + parent.box.h - 0.75 : centerBox.y + centerBox.h / 2;
+      const endX = right ? box.x : box.x + box.w;
+      const bend = (endX - startX) / 2;
+      d = `M${n(startX)} ${n(startY)}C${n(startX + bend)} ${n(startY)} ${n(endX - bend)} ${n(endY)} ${n(endX)} ${n(endY)}`;
+    }
+    links.push({ id: node.id, part: node.part, point: node.point, d });
+  }
+  return links;
+}

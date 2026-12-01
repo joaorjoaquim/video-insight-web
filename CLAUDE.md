@@ -45,7 +45,7 @@ src/
 │       ├── layout.tsx                  # Private layout (passthrough, no auth guard)
 │       ├── dashboard/page.tsx          # Main dashboard: URL form + submissions list + FAQ
 │       ├── wallet/page.tsx             # Credits balance + transaction history + buy credits dialog
-│       └── submissions/[id]/page.tsx   # Submission detail: Summary / Transcript / Insights tabs
+│       └── submissions/[id]/page.tsx   # Submission detail: Summary / Map / Insights / Transcript tabs
 │
 ├── components/
 │   ├── AuthDialog.tsx                  # Login/signup modal (Redux-controlled, custom implementation)
@@ -60,7 +60,15 @@ src/
 │   │   └── video-preview.tsx           # Thumbnail + metadata before submission (from oEmbed)
 │   ├── insights/
 │   │   ├── insights-list.tsx           # Confidence-badged insights with section icons
-│   │   └── mind-map.tsx                # Visual tree: root → branches → children
+│   │   ├── idea-map.tsx                # Mapa tab shell: data, empty state, Map | Outline ("Roteiro") switch
+│   │   ├── idea-canvas.tsx             # Mind map: center, branches, leaves, drawn links; pan/zoom from 720 px, in the page flow below
+│   │   ├── idea-outline.tsx            # Linear view of the same parts: the video line + parts grid
+│   │   ├── idea-map-layout.ts          # Pure layout (no DOM measuring) + SVG link paths
+│   │   ├── idea-map-data.ts            # toParts (merges duplicate branches), time formatting, step length
+│   │   ├── idea-map-icons.tsx          # Small inline SVG icon set
+│   │   ├── use-map-camera.ts           # Pan, zoom, pinch and framing; camera in a ref, written to the DOM
+│   │   ├── use-animated-layout.ts      # requestAnimationFrame interpolation between layouts
+│   │   └── use-idea-map-play.ts        # Clock of "Percorrer" (walk-through), shared by both views
 │   ├── faq/
 │   │   └── faq-accordion.tsx           # Radix Accordion with markdown-like rendering
 │   └── ui/
@@ -125,7 +133,7 @@ src/
 | `/` | Public | Landing page; auto-redirects to `/dashboard` if authenticated |
 | `/dashboard` | Private | URL input form + submissions grid + FAQ |
 | `/wallet` | Private | Credits balance, transaction history, buy credits dialog |
-| `/submissions/[id]` | Private | Summary / Transcript / Insights tabs for a completed video |
+| `/submissions/[id]` | Private | Summary / Map / Insights / Transcript tabs for a completed video |
 | `/auth/callback` | Public | Handles OAuth redirect with `?token=` param |
 
 > **Note:** The `(private)` route group layout is a passthrough — it has no auth guard. Auth is enforced implicitly by Redux state and the `GlobalProvider` `AuthInitializer`, but there is no middleware-level route protection.

@@ -46,6 +46,7 @@ export interface Insights {
 
 export interface MindMapNode {
   label: string;
+  startSeconds?: number;
   children?: MindMapNode[];
 }
 
