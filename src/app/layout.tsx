@@ -7,6 +7,7 @@ import { I18nProvider } from "../lib/i18n";
 import { ViewTransitions } from "next-view-transitions";
 import { JsonLd } from "./components/JsonLd";
 import { SkipLink } from "../components/ui/skip-link";
+import { DEFAULT_LOCALE, LOCALE_TAG, translate } from "../lib/i18n/config";
 
 const instrumentSerif = Instrument_Serif({
   weight: "400",
@@ -28,47 +29,36 @@ const ibmPlexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "SummaryVideos — AI Video Summarizer",
+    default: translate(DEFAULT_LOCALE, "meta.title"),
     template: "%s | SummaryVideos",
   },
-  description:
-    "Turn a YouTube video into an AI summary, transcript, key points and mind map. Free, no credit card.",
+  description: translate(DEFAULT_LOCALE, "meta.description"),
   keywords: [
-    "ai video summarizer",
-    "youtube summary",
-    "video transcript",
-    "video insights",
-    "ai video summary",
-    "summarize video",
-    "video to text",
+    "resumo de vídeo do youtube",
+    "resumir vídeo com ia",
+    "transcrição de vídeo",
+    "resumo de videoaula",
+    "mapa mental de vídeo",
+    "pontos-chave de vídeo",
   ],
   authors: [{ name: "SummaryVideos" }],
   creator: "SummaryVideos",
   metadataBase: new URL("https://summaryvideos.com"),
   alternates: { canonical: "/" },
+  // No `images` here: an explicit key would override the generated card (src/app/opengraph-image.tsx).
   openGraph: {
-    title: "SummaryVideos — Turn a YouTube video into a brief",
-    description:
-      "Paste a public YouTube link and get a summary, transcript, key points and mind map.",
+    title: translate(DEFAULT_LOCALE, "meta.og.title"),
+    description: translate(DEFAULT_LOCALE, "meta.og.description"),
     url: "https://summaryvideos.com",
     siteName: "SummaryVideos",
-    locale: "en_US",
+    locale: "pt_BR",
+    alternateLocale: ["en_US"],
     type: "website",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "SummaryVideos — AI Video Summarizer",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "SummaryVideos — AI Video Summarizer",
-    description:
-      "Turn a YouTube video into a brief: summary, transcript, key points and mind map.",
-    images: ["/og-image.png"],
+    title: translate(DEFAULT_LOCALE, "meta.title"),
+    description: translate(DEFAULT_LOCALE, "meta.twitter.description"),
   },
   robots: {
     index: true,
@@ -85,7 +75,7 @@ export default function RootLayout({
 }>) {
   return (
     <ViewTransitions>
-      <html lang="en" data-scroll-behavior="smooth">
+      <html lang={LOCALE_TAG[DEFAULT_LOCALE]} data-scroll-behavior="smooth">
         <body className={`${instrumentSerif.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}>
           <I18nProvider>
             <SkipLink />

@@ -6,6 +6,7 @@ import { openAuthDialog } from '../core/slices/dialogSlice';
 import { useT, useI18n } from '../lib/i18n';
 import { Reveal } from '../components/ui/reveal';
 import { ScrollToTop } from '../components/ui/scroll-to-top';
+import { usePageTitle } from '../hooks/use-page-title';
 
 export default function RootPage() {
   const router = useRouter();
@@ -23,6 +24,7 @@ export default function RootPage() {
 function LandingPage() {
   const t = useT();
   const { locale, setLocale } = useI18n();
+  usePageTitle(t('meta.title'), { suffix: false });
   const dispatch = useAppDispatch();
   const open = () => dispatch(openAuthDialog('login'));
 
@@ -48,13 +50,14 @@ function LandingPage() {
             </a>
             <button
               onClick={() => setLocale(locale === 'en' ? 'pt-br' : 'en')}
-              className="hidden sm:inline-flex items-center justify-center min-h-6 min-w-6 font-[var(--font-mono-br,monospace)] text-[11px] font-medium tracking-[0.12em] uppercase text-[var(--ink-2)] hover:text-[var(--play-text)] border border-[var(--rule)] rounded px-1.5 py-0.5 transition-colors"
+              aria-label={t('lang.switchTo')}
+              className="inline-flex items-center justify-center min-h-6 min-w-6 font-[var(--font-mono-br,monospace)] text-[11px] font-medium tracking-[0.12em] uppercase text-[var(--ink-2)] hover:text-[var(--play-text)] border border-[var(--rule)] rounded px-1.5 py-0.5 transition-colors"
             >
-              {t('lang.current')}
+              {t('lang.toggle')}
             </button>
             <button
               onClick={open}
-              className="border border-[var(--ink-1)] dark:border-[var(--rule-strong)] text-[var(--ink-1)] px-4 py-1.5 text-[11px] font-medium tracking-[0.1em] uppercase hover:bg-[var(--ink-1)] hover:text-[var(--briefing-bg)] transition-colors rounded-[4px]"
+              className="whitespace-nowrap border border-[var(--ink-1)] dark:border-[var(--rule-strong)] text-[var(--ink-1)] px-4 py-1.5 text-[11px] font-medium tracking-[0.1em] uppercase hover:bg-[var(--ink-1)] hover:text-[var(--briefing-bg)] transition-colors rounded-[4px]"
               style={{ fontFamily: 'var(--font-mono-br, monospace)' }}
             >
               {t('nav.signIn')}

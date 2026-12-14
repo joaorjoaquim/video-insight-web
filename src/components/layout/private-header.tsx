@@ -114,9 +114,9 @@ export default function PrivateHeader() {
           <button
             onClick={() => setLocale(locale === "en" ? "pt-br" : "en")}
             className="inline-flex items-center justify-center min-h-6 min-w-6 font-[var(--font-mono-br,monospace)] text-[11px] font-medium tracking-[0.12em] uppercase text-[var(--ink-2)] hover:text-[var(--play-text)] dark:text-zinc-400 dark:hover:text-[var(--play-text)] transition-colors border border-[var(--rule)] rounded px-1.5 py-0.5"
-            aria-label={t("lang.current")}
+            aria-label={t("lang.switchTo")}
           >
-            {t("lang.current")}
+            {t("lang.toggle")}
           </button>
 
           {/* Theme toggle */}
@@ -142,7 +142,7 @@ export default function PrivateHeader() {
               <div className="absolute right-0 mt-2 w-52 bg-[var(--briefing-bg)] dark:bg-zinc-900 rounded-[10px] border border-[var(--rule)] shadow-lg py-1 z-50">
                 <div className="px-4 py-3 border-b border-[var(--rule)]">
                   <div className="text-[var(--ink-1)] dark:text-zinc-100 text-sm font-medium truncate">
-                    {user?.name || "User"}
+                    {user?.name || t("nav.userFallback")}
                   </div>
                   <div className="br-eyebrow mt-0.5 truncate">{user?.email}</div>
                 </div>
@@ -214,13 +214,14 @@ export default function PrivateHeader() {
             <div className="flex items-center gap-3 mt-auto pt-4 border-t border-[var(--rule)]">
               <UserAvatar name={user?.name} email={user?.email} src={user?.avatarUrl} size={32} />
               <div className="min-w-0 flex-1">
-                <div className="text-[var(--ink-1)] dark:text-zinc-100 text-sm font-medium truncate">{user?.name || "User"}</div>
+                <div className="text-[var(--ink-1)] dark:text-zinc-100 text-sm font-medium truncate">{user?.name || t("nav.userFallback")}</div>
                 <div className="br-eyebrow truncate">{user?.email}</div>
               </div>
             </div>
             <div className="flex gap-3 items-center">
               <button
                 onClick={() => setLocale(locale === "en" ? "pt-br" : "en")}
+                aria-label={t("lang.switchTo")}
                 className="inline-flex items-center justify-center min-h-6 min-w-6 font-[var(--font-mono-br,monospace)] text-[11px] font-medium tracking-[0.12em] uppercase text-[var(--ink-2)] hover:text-[var(--play-text)] border border-[var(--rule)] rounded px-1.5 py-0.5 transition-colors"
               >
                 {t("lang.toggle")}

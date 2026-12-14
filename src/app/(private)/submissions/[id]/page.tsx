@@ -20,7 +20,7 @@ import {
   copyFullReport,
   shareContent,
 } from "../../../../lib/utils/export-utils";
-import { useT } from "../../../../lib/i18n";
+import { useT, useI18n } from "../../../../lib/i18n";
 import { Reveal } from "../../../../components/ui/reveal";
 import { usePageTitle } from "../../../../hooks/use-page-title";
 
@@ -41,6 +41,7 @@ const parseTranscription = (transcription: string, duration: number): Array<{ ti
 
 export default function SubmissionDetailPage() {
   const t = useT();
+  const { locale } = useI18n();
   const params = useParams();
   const videoId = params.id as string;
   const [tab, setTab] = useState("summary");
@@ -141,6 +142,7 @@ export default function SubmissionDetailPage() {
     mindMap:    video.mindMap,
   };
 
+  const exportTitle = transformedData.title || t("detail.untitled");
   const titleWords = (transformedData.title || "").split(" ");
   const titleLead = titleWords.slice(0, -2).join(" ");
   const titleTail = titleWords.slice(-2).join(" ");
@@ -178,18 +180,18 @@ export default function SubmissionDetailPage() {
               <span aria-hidden="true" className="text-[var(--rule)]">·</span>
               <span className="br-eyebrow">
                 {t("detail.submitted")}{" "}
-                {transformedData.createdAt ? formatSubmissionDate(transformedData.createdAt) : "—"}
+                {transformedData.createdAt ? formatSubmissionDate(transformedData.createdAt, locale) : "—"}
               </span>
               <span aria-hidden="true" className="text-[var(--rule)]">·</span>
-              <span className="led completed">completed</span>
+              <span className="led completed">{t("list.completed")}</span>
             </div>
             <ActionButtons
               downloadLabel={t("detail.downloadReport")}
               copyLabel={t("detail.copyAll")}
               showShare
-              onDownload={() => downloadFullReportPDF(transformedData, transformedData.title || "Untitled")}
-              onCopy={() => copyFullReport(transformedData, transformedData.title || "Untitled")}
-              onShare={() => shareContent("summary", transformedData, transformedData.title || "Untitled")}
+              onDownload={() => downloadFullReportPDF(transformedData, exportTitle, locale)}
+              onCopy={() => copyFullReport(transformedData, exportTitle, locale)}
+              onShare={() => shareContent("summary", transformedData, exportTitle, locale)}
             />
           </section>
         </Reveal>
@@ -233,11 +235,11 @@ export default function SubmissionDetailPage() {
                     showDownload={false}
                     showShare={false}
                     copyLabel={t("detail.copySummary")}
-                    onCopy={() => copyToClipboard("summary", transformedData, transformedData.title || "Untitled")}
+                    onCopy={() => copyToClipboard("summary", transformedData, exportTitle, locale)}
                   />
                 </div>
                 <div className="text-[var(--ink-1)] leading-[1.75] text-[15px] whitespace-pre-line max-w-[38rem]">
-                  {transformedData.summary?.text || "No summary available."}
+                  {transformedData.summary?.text || t("detail.summary.none")}
                 </div>
               </article>
               <aside>
@@ -285,7 +287,7 @@ export default function SubmissionDetailPage() {
                 showDownload={false}
                 showShare={false}
                 copyLabel={t("detail.copyTranscript")}
-                onCopy={() => copyToClipboard("transcript", transformedData, transformedData.title || "Untitled")}
+                onCopy={() => copyToClipboard("transcript", transformedData, exportTitle, locale)}
               />
             </div>
             <div className="max-h-[70vh] overflow-y-auto rounded-[6px] border border-[var(--rule)] p-5">
@@ -304,7 +306,7 @@ export default function SubmissionDetailPage() {
                 showDownload={false}
                 showShare={false}
                 copyLabel={t("detail.copyInsights")}
-                onCopy={() => copyToClipboard("insights", transformedData, transformedData.title || "Untitled")}
+                onCopy={() => copyToClipboard("insights", transformedData, exportTitle, locale)}
               />
             </div>
             <InsightsList

@@ -1,19 +1,9 @@
-import dayjs from 'dayjs';
+import { LOCALE_TAG, type Locale } from "../i18n/config";
 
-export function formatSubmissionDate(isoDateString: string): string {
-  if (!isoDateString) return '';
-  
-  try {
-    const date = dayjs(isoDateString);
-    
-    // Check if date is valid
-    if (!date.isValid()) {
-      return '';
-    }
-    
-    return date.format('MMM D, YYYY');
-  } catch (error) {
-    console.error('Error formatting date:', error);
-    return '';
-  }
-} 
+/** "24 de nov. de 2026" / "Nov 24, 2026", in the app's language, not the operating system's. */
+export function formatSubmissionDate(isoDateString: string, locale: Locale): string {
+  if (!isoDateString) return "";
+  const date = new Date(isoDateString);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString(LOCALE_TAG[locale], { month: "short", day: "numeric", year: "numeric" });
+}

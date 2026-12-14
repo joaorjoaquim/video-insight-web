@@ -7,20 +7,20 @@ import { useCredits, useRedeemPromoCode, useClaimGithubCredits, useReferralInfo 
 import { useQueryClient } from "@tanstack/react-query";
 import { getGithubLinkUrl } from "../../../lib/api/authApi";
 import { useT, useI18n } from "../../../lib/i18n";
+import { LOCALE_TAG, type Locale } from "../../../lib/i18n/config";
 import { Reveal } from "../../../components/ui/reveal";
 import { usePageTitle } from "../../../hooks/use-page-title";
 import { CustomSelect } from "../../../components/ui/custom-select";
 import { StarIcon, GitForkIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
-function getNextSundayLabel(locale: string): string {
+function getNextSundayLabel(locale: Locale): string {
   const now = new Date();
   const day = now.getDay(); // 0 = Sunday
   const daysUntilSunday = day === 0 ? 7 : 7 - day;
   const next = new Date(now);
   next.setDate(now.getDate() + daysUntilSunday);
-  const localeStr = locale === "pt-br" ? "pt-BR" : "en-US";
-  return next.toLocaleDateString(localeStr, { weekday: "long", month: "short", day: "numeric" });
+  return next.toLocaleDateString(LOCALE_TAG[locale], { weekday: "long", month: "short", day: "numeric" });
 }
 
 export default function WalletPage() {
@@ -131,7 +131,7 @@ export default function WalletPage() {
 
   const lastTransaction = allTransactions.length > 0 ? allTransactions[0] : null;
   const lastTransactionDate = lastTransaction
-    ? new Date(lastTransaction.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    ? new Date(lastTransaction.createdAt).toLocaleDateString(LOCALE_TAG[locale], { month: "short", day: "numeric", year: "numeric" })
     : null;
 
   const filteredTransactions = allTransactions.filter((tx: any) => {
@@ -146,7 +146,7 @@ export default function WalletPage() {
 
   const formatDate = (dateString: string) => {
     try {
-      return new Date(dateString).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      return new Date(dateString).toLocaleDateString(LOCALE_TAG[locale], { month: "short", day: "numeric", year: "numeric" });
     } catch { return ""; }
   };
 
@@ -346,7 +346,7 @@ export default function WalletPage() {
                           {tx.amount >= 0 ? "+" : "–"}{Math.abs(tx.amount)} cr
                         </td>
                         <td className="py-3 pl-4 text-right">
-                          <span className="led completed">completed</span>
+                          <span className="led completed">{t("list.completed")}</span>
                         </td>
                       </tr>
                     ))}

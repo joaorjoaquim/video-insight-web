@@ -22,7 +22,7 @@ API base: configured via `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:5
 | Forms | react-hook-form + @hookform/resolvers |
 | HTTP | Axios (with auth interceptor) |
 | PDF export | jsPDF v4 |
-| Date utils | dayjs |
+| Date utils | `Intl` via `toLocaleDateString(LOCALE_TAG[locale])` (`dayjs` still in package.json, unused; T0.14) |
 | Validation schema | @sinclair/typebox |
 | Component primitives | Radix UI (Dialog, Accordion, Tabs, Label, Slot) |
 | Page transitions | next-view-transitions (View Transitions API) |
@@ -108,12 +108,13 @@ src/
 │   │   ├── videoInsightApi.ts          # submitVideo, getVideos, getVideo, getVideoStatus
 │   │   └── hooks.ts                    # TanStack Query hooks: useVideos, useVideo, useVideoStatus, useSubmitVideo, useCredits, useRedeemPromoCode, useClaimGithubCredits, useReferralInfo
 │   ├── i18n/
-│   │   ├── index.tsx                   # I18nProvider, useT(), useI18n() hooks; localStorage + browser locale detection
+│   │   ├── config.ts                   # Plain module (server-safe): Locale, DEFAULT_LOCALE ("pt-br"), LOCALE_TAG, translate()
+│   │   ├── index.tsx                   # I18nProvider, useT(), useI18n() hooks; saved choice in localStorage, no browser detection
 │   │   └── locales/
 │   │       ├── en.ts                   # English translations (~120 keys)
 │   │       └── pt-br.ts               # Portuguese (Brazil) translations
 │   └── utils/
-│       ├── date-formatter.ts           # formatSubmissionDate(iso→"Submitted on MMM D, YYYY")
+│       ├── date-formatter.ts           # formatSubmissionDate(iso, locale) → "24 de nov. de 2026" / "Nov 24, 2026"
 │       ├── video-metadata.ts           # Platform detection + oEmbed fetch (YouTube/Vimeo/Twitter)
 │       ├── youtube-metadata.ts         # (legacy) YouTube-specific oEmbed helpers
 │       └── export-utils.ts            # downloadAsPDF, copyToClipboard, shareContent (jsPDF)
@@ -308,7 +309,7 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 ### 22. ✅ Fixed: Weekly restore date used browser locale instead of app locale
 **File:** `src/app/(private)/wallet/page.tsx`  
 **Issue:** `getNextSundayLabel()` called `toLocaleDateString()` without a locale argument, so the day/month names followed the OS/browser locale regardless of the user's selected in-app language.  
-**Fix:** Added `locale` param from `useI18n()`. Helper now maps app locale `"pt-br"` → `"pt-BR"` and `"en"` → `"en-US"` before passing to `toLocaleDateString()`.
+**Fix:** Added `locale` param from `useI18n()`; since T2.13 the helper takes a `Locale` and uses `LOCALE_TAG[locale]`.
 
 ### 23. ✅ Fixed: Transaction table VALOR column misaligned
 **File:** `src/app/(private)/wallet/page.tsx`  
@@ -370,7 +371,7 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 - Redux state accessed via `useAppSelector((state: any) => state.auth)` — typed as `any` (tech debt)
 - API hooks in `src/lib/api/hooks.ts`, raw API fns in `src/lib/api/videoInsightApi.ts` and `authApi.ts`
 - Utility classes always via `cn()` from `src/lib/utils.ts`
-- Date formatting via `dayjs` in `date-formatter.ts`
+- Dates always pass the app locale: `formatSubmissionDate(iso, locale)` or `toLocaleDateString(LOCALE_TAG[locale], …)`; never `toLocale*()` without a locale (it follows the OS)
 - Duration formatting via `formatDuration(seconds)` in `src/lib/utils.ts`
 - PDF/copy/share exports in `src/lib/utils/export-utils.ts`
 
@@ -380,11 +381,14 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 
 Language support is implemented via a lightweight React context — no URL restructuring, no next-intl.
 
-- **Provider:** `src/lib/i18n/index.tsx` — wraps the app in `layout.tsx` via `<I18nProvider>`
-- **Hooks:** `useT()` returns the translation function; `useI18n()` returns `{ locale, setLocale }`
+- **Default (D-030):** PT-BR for every visitor without a saved choice. The server HTML is always PT-BR with `<html lang="pt-BR">`, PT-BR metadata, Open Graph (`og:locale` pt_BR, alternate en_US), JSON-LD and the generated card `src/app/opengraph-image.tsx` (fonts in `assets/og/`, OFL). The page stays static: no `cookies()`/`headers()`.
+- **Config:** `src/lib/i18n/config.ts` (no "use client", so Server Components can import it): `DEFAULT_LOCALE`, `LOCALE_TAG` (BCP 47 for `lang` and `Intl`), `translate(locale, key)`.
+- **Provider:** `src/lib/i18n/index.tsx` — wraps the app in `layout.tsx` via `<I18nProvider>`; server and first client render use `DEFAULT_LOCALE` (no hydration mismatch); a saved `en` is applied after mount together with `document.documentElement.lang`.
+- **Hooks:** `useT()` returns the translation function; `useI18n()` returns `{ locale, setLocale }`; `setLocale` also sets `lang` in the same tick.
 - **Locales:** `src/lib/i18n/locales/en.ts` (English) + `pt-br.ts` (Portuguese Brazil)
-- **Persistence:** locale stored in `localStorage` under key `locale`; auto-detected from `navigator.language` on first visit
-- **Toggle UI:** header and landing page expose a button showing the current locale label (e.g. "EN" when in English); clicking switches and persists
+- **Persistence:** `localStorage.locale` holds only an explicit choice; `navigator.language` is not read.
+- **Toggle UI:** the landing and both header buttons show the language they switch to ("EN" while in Portuguese) and are named `lang.switchTo` ("Mudar para English (EN)"); the landing button is visible at every width.
+- **Probe:** `node scripts/lang-check.mjs` (workspace root, needs the mock and a web server).
 
 When adding new UI strings, add the key to both locale files before using `t("key")`.
 

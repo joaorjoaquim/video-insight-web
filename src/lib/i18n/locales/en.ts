@@ -6,7 +6,6 @@ export const en = {
   'common.back': '← Back to Dashboard',
   'common.processingVideos': 'Currently processing',
   'lang.toggle': 'PT',
-  'lang.current': 'EN',
 
   // Nav
   'nav.dashboard': 'Dashboard',
@@ -298,6 +297,24 @@ export const en = {
   'nav.main': 'Main',
   'title.submission': 'Video analysis',
   'title.signingIn': 'Signing you in…',
+  'meta.title': 'SummaryVideos — AI Video Summarizer',
+  'meta.description': 'Turn a YouTube video into an AI summary, transcript, key points and mind map. Free, no credit card.',
+  'meta.og.title': 'SummaryVideos — Turn a YouTube video into a brief',
+  'meta.og.description': 'Paste a public YouTube link and get a summary, transcript, key points and mind map.',
+  'meta.twitter.description': 'Turn a YouTube video into a brief: summary, transcript, key points and mind map.',
+  'meta.og.alt': 'SummaryVideos — AI Video Summarizer',
+  'meta.jsonld.description': 'Web app that turns a public YouTube video into an AI-written summary, transcript, key points and mind map.',
+  'meta.jsonld.offer': '100 free credits on signup. Each video uses 5. A balance below 100 is restored to 100 every week. No paid plans.',
+  'lang.switchTo': 'Switch to Português (PT)',
+  'list.count.of': 'of',
+  'actions.copy': 'Copy',
+  'actions.share': 'Share',
+  'actions.saving': 'Saving…',
+  'actions.copied': 'Copied!',
+  'detail.summary.none': 'No summary available.',
+  'nav.userFallback': 'User',
+  'export.error.pdf': 'Failed to generate PDF. Please try again.',
+  'export.error.copy': 'Failed to copy. Please try again.',
 };
 
 export type TranslationKey = keyof typeof en;

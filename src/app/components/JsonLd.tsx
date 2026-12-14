@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, LOCALE_TAG, translate } from "../../lib/i18n/config";
+
 export function JsonLd() {
   const schema = {
     "@context": "https://schema.org",
@@ -6,14 +8,13 @@ export function JsonLd() {
     applicationCategory: "ProductivityApplication",
     operatingSystem: "Web",
     url: "https://summaryvideos.com",
-    description:
-      "Web app that turns a public YouTube video into an AI-written summary, transcript, key points and mind map.",
+    inLanguage: LOCALE_TAG[DEFAULT_LOCALE],
+    description: translate(DEFAULT_LOCALE, "meta.jsonld.description"),
     offers: {
       "@type": "Offer",
       price: "0",
       priceCurrency: "USD",
-      description:
-        "100 free credits on signup. Each video uses 5. A balance below 100 is restored to 100 every week. No paid plans.",
+      description: translate(DEFAULT_LOCALE, "meta.jsonld.offer"),
     },
   };
 

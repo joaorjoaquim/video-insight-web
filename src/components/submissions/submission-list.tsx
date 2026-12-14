@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { SubmissionCard, SubmissionStatus } from "./submission-card";
 import { useVideos } from "../../lib/api/hooks";
 import { formatSubmissionDate } from "../../lib/utils/date-formatter";
-import { useT } from "../../lib/i18n";
+import { useT, useI18n } from "../../lib/i18n";
 import { CustomSelect } from "../ui/custom-select";
 import { youtubeThumbnail } from "../../lib/utils/video-metadata";
 import type { TranslationKey } from "../../lib/i18n/locales/en";
@@ -26,6 +26,7 @@ function getThumbnailFromUrl(url?: string): string | undefined {
 
 export function SubmissionList() {
   const t = useT();
+  const { locale } = useI18n();
   const [status, setStatus] = useState<SubmissionStatus | "all">("all");
   const [search, setSearch] = useState("");
 
@@ -74,7 +75,7 @@ export function SubmissionList() {
           className="flex-1 border border-[var(--rule-strong)] rounded-[6px] px-3 py-2 text-sm bg-white dark:bg-zinc-900 text-[var(--ink-1)] placeholder:text-[var(--ink-3)] transition-colors"
         />
         <span className="br-eyebrow self-center ml-1">
-          {filtered.length} of {videosData?.videos?.length ?? 0}
+          {filtered.length} {t("list.count.of")} {videosData?.videos?.length ?? 0}
         </span>
       </div>
 
@@ -93,7 +94,7 @@ export function SubmissionList() {
               title={video.title}
               status={video.status as SubmissionStatus}
               thumbnail={video.thumbnail || video.thumbnailUrl || getThumbnailFromUrl(video.videoUrl)}
-              createdAt={formatSubmissionDate(video.createdAt)}
+              createdAt={formatSubmissionDate(video.createdAt, locale)}
               progress={video.progress}
             />
           ))}

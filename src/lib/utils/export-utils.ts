@@ -1,4 +1,5 @@
 import jsPDF from "jspdf";
+import { LOCALE_TAG, translate, type Locale } from "../i18n/config";
 
 // Brand palette (matches globals.css tokens)
 const BRAND = {
@@ -10,7 +11,7 @@ const BRAND = {
   white:   [255, 255, 255] as [number, number, number],
 };
 
-function addHeader(pdf: jsPDF, title: string) {
+function addHeader(pdf: jsPDF, title: string, locale: Locale) {
   const pw = pdf.internal.pageSize.getWidth();
   const margin = 20;
 
@@ -26,7 +27,7 @@ function addHeader(pdf: jsPDF, title: string) {
 
   pdf.setFontSize(9);
   pdf.setFont("helvetica", "normal");
-  pdf.text(`summaryvideos.com  ·  ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`, margin, 32);
+  pdf.text(`summaryvideos.com  ·  ${new Date().toLocaleDateString(LOCALE_TAG[locale], { month: "short", day: "numeric", year: "numeric" })}`, margin, 32);
 
   // Purple accent stripe
   pdf.setFillColor(...BRAND.bars);
@@ -62,7 +63,8 @@ function maybeAddPage(pdf: jsPDF, y: number, margin: number): number {
 export const downloadAsPDF = (
   type: "summary" | "transcript" | "insights",
   data: any,
-  videoTitle: string
+  videoTitle: string,
+  locale: Locale
 ) => {
   try {
     const pdf = new jsPDF();
@@ -70,7 +72,7 @@ export const downloadAsPDF = (
     const margin = 20;
     const maxW  = pw - margin * 2;
 
-    addHeader(pdf, videoTitle);
+    addHeader(pdf, videoTitle, locale);
     let y = 82;
 
     if (type === "summary") {
@@ -181,18 +183,18 @@ export const downloadAsPDF = (
     pdf.save(filename);
   } catch (error) {
     console.error("PDF generation failed:", error);
-    alert("Failed to generate PDF. Please try again.");
+    alert(translate(locale, "export.error.pdf"));
   }
 };
 
-export const downloadFullReportPDF = (data: any, videoTitle: string) => {
+export const downloadFullReportPDF = (data: any, videoTitle: string, locale: Locale) => {
   try {
     const pdf = new jsPDF();
     const pw = pdf.internal.pageSize.getWidth();
     const margin = 20;
     const maxW = pw - margin * 2;
 
-    addHeader(pdf, videoTitle);
+    addHeader(pdf, videoTitle, locale);
     let y = 82;
 
     // ── Summary ──────────────────────────────────────────
@@ -339,15 +341,15 @@ export const downloadFullReportPDF = (data: any, videoTitle: string) => {
     pdf.save(filename);
   } catch (error) {
     console.error("PDF generation failed:", error);
-    alert("Failed to generate PDF. Please try again.");
+    alert(translate(locale, "export.error.pdf"));
   }
 };
 
-export const copyFullReport = async (data: any, videoTitle: string) => {
+export const copyFullReport = async (data: any, videoTitle: string, locale: Locale) => {
   const sep = "─".repeat(40);
   const lines: string[] = [
     `SummaryVideos — ${videoTitle}`,
-    new Date().toLocaleString(),
+    new Date().toLocaleString(LOCALE_TAG[locale]),
     "",
     `SUMMARY\n${sep}`,
     data.summary?.text || "",
@@ -409,16 +411,17 @@ export const copyFullReport = async (data: any, videoTitle: string) => {
     }
   } catch (error) {
     console.error("Copy failed:", error);
-    alert("Failed to copy. Please try again.");
+    alert(translate(locale, "export.error.copy"));
   }
 };
 
 export const formatContentForExport = (
   type: "summary" | "transcript" | "insights",
   data: any,
-  videoTitle: string
+  videoTitle: string,
+  locale: Locale
 ): string => {
-  const header = `SummaryVideos — ${videoTitle}\n${new Date().toLocaleString()}\n\n`;
+  const header = `SummaryVideos — ${videoTitle}\n${new Date().toLocaleString(LOCALE_TAG[locale])}\n\n`;
 
   if (type === "summary") {
     const text   = data.summary?.text || "";
@@ -447,10 +450,11 @@ export const formatContentForExport = (
 export const copyToClipboard = async (
   type: "summary" | "transcript" | "insights",
   data: any,
-  videoTitle: string
+  videoTitle: string,
+  locale: Locale
 ) => {
   try {
-    const content = formatContentForExport(type, data, videoTitle);
+    const content = formatContentForExport(type, data, videoTitle, locale);
     if (navigator.clipboard) {
       await navigator.clipboard.writeText(content);
     } else {
@@ -463,17 +467,18 @@ export const copyToClipboard = async (
     }
   } catch (error) {
     console.error("Copy failed:", error);
-    alert("Failed to copy. Please try again.");
+    alert(translate(locale, "export.error.copy"));
   }
 };
 
 export const shareContent = async (
   type: "summary" | "transcript" | "insights",
   data: any,
-  videoTitle: string
+  videoTitle: string,
+  locale: Locale
 ) => {
   try {
-    const content = formatContentForExport(type, data, videoTitle);
+    const content = formatContentForExport(type, data, videoTitle, locale);
     if (navigator.share) {
       await navigator.share({
         title: `SummaryVideos — ${videoTitle}`,
@@ -481,7 +486,7 @@ export const shareContent = async (
         url: window.location.href,
       });
     } else {
-      await copyToClipboard(type, data, videoTitle);
+      await copyToClipboard(type, data, videoTitle, locale);
     }
   } catch (error) {
     console.error("Share failed:", error);

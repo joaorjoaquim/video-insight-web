@@ -62,7 +62,7 @@ function AuthCallbackContent() {
       <h1 className="sr-only">{t('title.signingIn')}</h1>
       <div className="text-center flex flex-col items-center gap-4">
         <div className="bars-loader"><i/><i/><i/><i/></div>
-        <p className="br-eyebrow">Completing authentication…</p>
+        <p className="br-eyebrow">{t('title.signingIn')}</p>
       </div>
     </main>
   );

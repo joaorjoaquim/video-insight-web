@@ -7,6 +7,7 @@ import {
   Share01Icon,
   CheckmarkCircle01Icon,
 } from "@hugeicons/core-free-icons";
+import { useT } from "../../lib/i18n";
 
 interface ActionButtonsProps {
   showDownload?: boolean;
@@ -25,12 +26,13 @@ export default function ActionButtons({
   showCopy = true,
   showShare = false,
   downloadLabel = "PDF",
-  copyLabel = "Copy",
-  shareLabel = "Share",
+  copyLabel,
+  shareLabel,
   onDownload,
   onCopy,
   onShare,
 }: ActionButtonsProps) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
@@ -55,7 +57,7 @@ export default function ActionButtons({
   const activeClass = "text-[var(--bars-text)] border-[var(--bars)]";
 
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap gap-2">
       {showDownload && (
         <button
           type="button"
@@ -65,7 +67,7 @@ export default function ActionButtons({
           style={{ fontFamily: "var(--font-mono-br, monospace)" }}
         >
           <HugeiconsIcon icon={Download01Icon} className="text-sm" />
-          {downloading ? "Saving…" : downloadLabel}
+          {downloading ? t("actions.saving") : downloadLabel}
         </button>
       )}
       {showCopy && (
@@ -77,7 +79,7 @@ export default function ActionButtons({
           style={{ fontFamily: "var(--font-mono-br, monospace)" }}
         >
           <HugeiconsIcon icon={copied ? CheckmarkCircle01Icon : Copy01Icon} className="text-sm" />
-          {copied ? "Copied!" : copyLabel}
+          {copied ? t("actions.copied") : copyLabel ?? t("actions.copy")}
         </button>
       )}
       {showShare && (
@@ -88,7 +90,7 @@ export default function ActionButtons({
           style={{ fontFamily: "var(--font-mono-br, monospace)" }}
         >
           <HugeiconsIcon icon={Share01Icon} className="text-sm" />
-          {shareLabel}
+          {shareLabel ?? t("actions.share")}
         </button>
       )}
     </div>

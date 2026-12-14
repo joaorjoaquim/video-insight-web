@@ -1,12 +1,9 @@
 "use client";
 import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
-import { en } from "./locales/en";
-import { ptBr } from "./locales/pt-br";
 import type { TranslationKey } from "./locales/en";
+import { DEFAULT_LOCALE, LOCALE_TAG, translate, type Locale } from "./config";
 
-export type Locale = "en" | "pt-br";
-
-const locales: Record<Locale, typeof en> = { en, "pt-br": ptBr };
+export type { Locale } from "./config";
 
 interface I18nContextValue {
   locale: Locale;
@@ -16,30 +13,40 @@ interface I18nContextValue {
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
-function detectLocale(): Locale {
-  if (typeof window === "undefined") return "en";
-  const saved = localStorage.getItem("locale") as Locale | null;
-  if (saved === "en" || saved === "pt-br") return saved;
-  const browser = navigator.language.toLowerCase();
-  return browser.startsWith("pt") ? "pt-br" : "en";
+/** Only an explicit choice switches the language; the browser language is not read (D-030). */
+function readSavedLocale(): Locale | null {
+  try {
+    const saved = localStorage.getItem("locale");
+    return saved === "en" || saved === "pt-br" ? saved : null;
+  } catch {
+    return null;
+  }
 }
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("en");
+  // The server and the first client render both use DEFAULT_LOCALE, so hydration matches; a saved choice is applied
+  // after mount, together with the `lang` attribute.
+  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
 
   useEffect(() => {
-    setLocaleState(detectLocale());
+    const saved = readSavedLocale();
+    if (saved && saved !== DEFAULT_LOCALE) {
+      setLocaleState(saved);
+      document.documentElement.lang = LOCALE_TAG[saved];
+    }
   }, []);
 
   const setLocale = useCallback((l: Locale) => {
     setLocaleState(l);
-    localStorage.setItem("locale", l);
+    document.documentElement.lang = LOCALE_TAG[l];
+    try {
+      localStorage.setItem("locale", l);
+    } catch {
+      // Storage unavailable: the choice holds for this session only.
+    }
   }, []);
 
-  const t = useCallback(
-    (key: TranslationKey): string => locales[locale][key] ?? locales["en"][key] ?? key,
-    [locale]
-  );
+  const t = useCallback((key: TranslationKey): string => translate(locale, key), [locale]);
 
   return <I18nContext.Provider value={{ locale, setLocale, t }}>{children}</I18nContext.Provider>;
 }
