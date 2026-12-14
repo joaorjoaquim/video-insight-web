@@ -8,6 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getGithubLinkUrl } from "../../../lib/api/authApi";
 import { useT, useI18n } from "../../../lib/i18n";
 import { Reveal } from "../../../components/ui/reveal";
+import { usePageTitle } from "../../../hooks/use-page-title";
 import { CustomSelect } from "../../../components/ui/custom-select";
 import { StarIcon, GitForkIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -24,6 +25,7 @@ function getNextSundayLabel(locale: string): string {
 
 export default function WalletPage() {
   const t = useT();
+  usePageTitle(t("nav.wallet"));
   const { locale } = useI18n();
   const dispatch = useAppDispatch();
   const [filterType, setFilterType] = useState("all");
@@ -205,7 +207,8 @@ export default function WalletPage() {
   return (
     <div className="min-h-screen bg-[var(--briefing-bg)]">
       <PrivateHeader />
-      <main className="max-w-5xl mx-auto px-4 pt-14 pb-24" style={{ fontFamily: "var(--font-sans-br, system-ui, sans-serif)" }}>
+      <main id="main" className="max-w-5xl mx-auto px-4 pt-14 pb-24" style={{ fontFamily: "var(--font-sans-br, system-ui, sans-serif)" }}>
+        <h1 className="sr-only">{t("nav.wallet")}</h1>
         {/* Balance section */}
         <Reveal>
           <section className="grid grid-cols-1 lg:grid-cols-[200px_1fr] gap-8 mb-14">
@@ -400,7 +403,7 @@ export default function WalletPage() {
                 {/* Weekly Restore */}
                 <div className="border border-[var(--rule)] rounded-[10px] p-5 bg-white dark:bg-zinc-900 flex flex-col gap-3">
                   <div>
-                    <div className="br-eyebrow mb-1">{t("wallet.earn.weekly.title")}</div>
+                    <h3 className="br-eyebrow mb-1">{t("wallet.earn.weekly.title")}</h3>
                     <p className="text-[var(--ink-2)] text-xs leading-relaxed">{t("wallet.earn.weekly.sub")}</p>
                   </div>
                   <div className="mt-auto">
@@ -415,7 +418,7 @@ export default function WalletPage() {
                 {/* Promo Code */}
                 <div className="border border-[var(--rule)] rounded-[10px] p-5 bg-white dark:bg-zinc-900 flex flex-col gap-3">
                   <div>
-                    <div className="br-eyebrow mb-1">{t("wallet.earn.promo.title")}</div>
+                    <h3 className="br-eyebrow mb-1">{t("wallet.earn.promo.title")}</h3>
                     <p className="text-[var(--ink-2)] text-xs leading-relaxed">{t("wallet.earn.promo.sub")}</p>
                   </div>
                   <input
@@ -446,7 +449,7 @@ export default function WalletPage() {
                 {/* GitHub */}
                 <div className="border border-[var(--rule)] rounded-[10px] p-5 bg-white dark:bg-zinc-900 flex flex-col gap-3">
                   <div>
-                    <div className="br-eyebrow mb-1">{t("wallet.earn.github.title")}</div>
+                    <h3 className="br-eyebrow mb-1">{t("wallet.earn.github.title")}</h3>
                     <p className="text-[var(--ink-2)] text-xs leading-relaxed">{t("wallet.earn.github.sub")}</p>
                   </div>
 
@@ -512,7 +515,7 @@ export default function WalletPage() {
                 {/* Referral */}
                 <div className="border border-[var(--rule)] rounded-[10px] p-5 bg-white dark:bg-zinc-900 flex flex-col gap-3">
                   <div>
-                    <div className="br-eyebrow mb-1">{t("wallet.earn.referral.title")}</div>
+                    <h3 className="br-eyebrow mb-1">{t("wallet.earn.referral.title")}</h3>
                     <p className="text-[var(--ink-2)] text-xs leading-relaxed">{t("wallet.earn.referral.sub")}</p>
                   </div>
                   {referralLoading ? (

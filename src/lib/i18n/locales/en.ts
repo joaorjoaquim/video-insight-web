@@ -196,8 +196,8 @@ export const en = {
   'detail.tab.summary': 'Summary',
   'detail.tab.transcript': 'Transcript',
   'detail.tab.insights': 'Insights',
-  'detail.summary.section': '§ Summary',
-  'detail.transcript.label': '§ Transcript',
+  'detail.summary.section': 'Summary',
+  'detail.transcript.label': 'Transcript',
   'detail.transcript.segments': 'segments',
   'detail.metadata': 'Metadata',
   'detail.topics': 'Topics',
@@ -294,6 +294,10 @@ export const en = {
   'map.fit': 'Fit the map',
   'map.hint.fine': 'Drag to move · Ctrl + scroll to zoom',
   'map.hint.coarse': 'Drag to move · pinch to zoom',
+  'a11y.skip': 'Skip to content',
+  'nav.main': 'Main',
+  'title.submission': 'Video analysis',
+  'title.signingIn': 'Signing you in…',
 };
 
 export type TranslationKey = keyof typeof en;

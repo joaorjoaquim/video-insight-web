@@ -15,12 +15,14 @@ import {
 import { useSubmitVideo } from "../../../lib/api/hooks";
 import { useT } from "../../../lib/i18n";
 import { Reveal } from "../../../components/ui/reveal";
+import { usePageTitle } from "../../../hooks/use-page-title";
 
 const VideoURLSchema = Type.Object({ url: Type.String({ format: "uri" }) });
 type VideoURLForm = Static<typeof VideoURLSchema>;
 
 export default function DashboardPage() {
   const t = useT();
+  usePageTitle(t("nav.dashboard"));
   const [videoMetadata, setVideoMetadata] = useState<VideoMetadata | null>(null);
   const [isLoadingMetadata, setIsLoadingMetadata] = useState(false);
   const [metadataError, setMetadataError] = useState<string | null>(null);
@@ -82,7 +84,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-[var(--briefing-bg)]">
       <PrivateHeader />
-      <main className="max-w-5xl mx-auto px-4 pt-14 pb-24" style={{ fontFamily: "var(--font-sans-br, system-ui, sans-serif)" }}>
+      <main id="main" className="max-w-5xl mx-auto px-4 pt-14 pb-24" style={{ fontFamily: "var(--font-sans-br, system-ui, sans-serif)" }}>
         {/* Submit section */}
         <Reveal>
           <section className="grid grid-cols-1 lg:grid-cols-[200px_1fr] gap-8 mb-14">

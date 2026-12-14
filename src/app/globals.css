@@ -336,6 +336,27 @@
   color: var(--ink-3);
 }
 
+/* ─── Skip link: off screen until it has keyboard focus ─── */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 6px;
+  background: var(--ink-1);
+  color: var(--briefing-bg);
+  font-size: 14px;
+  font-weight: 500;
+  transform: translateY(-200%);
+  transition: none;
+}
+.skip-link:focus { transform: translateY(0); }
+#main:focus-visible { outline: none; }
+
 /* ─── Stagger list enter animation ─── */
 .stagger-list > * {
   animation: card-rise var(--d-normal) var(--ease-out) both;

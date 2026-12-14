@@ -22,6 +22,7 @@ import {
 } from "../../../../lib/utils/export-utils";
 import { useT } from "../../../../lib/i18n";
 import { Reveal } from "../../../../components/ui/reveal";
+import { usePageTitle } from "../../../../hooks/use-page-title";
 
 const parseTranscription = (transcription: string, duration: number): Array<{ time: string; text: string }> => {
   if (!transcription) return [];
@@ -45,6 +46,7 @@ export default function SubmissionDetailPage() {
   const [tab, setTab] = useState("summary");
 
   const { data: video, isLoading, error } = useVideo(videoId);
+  usePageTitle(video?.title || t("title.submission"));
   const isVideoCompleted = video?.status === "completed";
   const playerRef = useRef<VideoPlayerHandle>(null);
   const insightsTabRef = useRef<HTMLButtonElement>(null);
@@ -63,10 +65,11 @@ export default function SubmissionDetailPage() {
     return (
       <div className="min-h-screen bg-[var(--briefing-bg)]">
         <PrivateHeader />
-        <div className="flex flex-col items-center justify-center py-32 gap-4">
+        <main id="main" className="flex flex-col items-center justify-center py-32 gap-4">
+          <h1 className="sr-only">{t("title.submission")}</h1>
           <div className="bars-loader"><i/><i/><i/><i/></div>
           <span className="br-eyebrow">{t("detail.loading")}</span>
-        </div>
+        </main>
       </div>
     );
   }
@@ -75,10 +78,11 @@ export default function SubmissionDetailPage() {
     return (
       <div className="min-h-screen bg-[var(--briefing-bg)]">
         <PrivateHeader />
-        <div className="max-w-4xl mx-auto px-4 py-16 text-center">
+        <main id="main" className="max-w-4xl mx-auto px-4 py-16 text-center">
+          <h1 className="sr-only">{t("title.submission")}</h1>
           <p className="text-[var(--led-failed)] text-sm mb-1">{t("detail.error")}</p>
           <p className="br-eyebrow">{t("common.tryAgain")}</p>
-        </div>
+        </main>
       </div>
     );
   }
@@ -87,15 +91,15 @@ export default function SubmissionDetailPage() {
     return (
       <div className="min-h-screen bg-[var(--briefing-bg)]">
         <PrivateHeader />
-        <main className="max-w-4xl mx-auto px-4 pt-14 pb-24">
+        <main id="main" className="max-w-4xl mx-auto px-4 pt-14 pb-24">
           <Link href="/dashboard" className="br-eyebrow hover:text-[var(--ink-1)] transition-colors inline-block mb-8">
             {t("detail.back")}
           </Link>
           <div className="border border-[var(--rule)] rounded-[10px] p-8 max-w-md">
             <div className="br-eyebrow mb-3">{t("common.processingVideos")}</div>
-            <div style={{ fontFamily: "var(--font-display-br, Georgia, serif)", fontSize: "1.5rem" }} className="text-[var(--ink-1)] mb-4">
+            <h1 style={{ fontFamily: "var(--font-display-br, Georgia, serif)", fontSize: "1.5rem" }} className="text-[var(--ink-1)] mb-4">
               {t("detail.processing.title")}
-            </div>
+            </h1>
             <div className="flex items-center gap-3 mb-6">
               <div className="bars-loader"><i/><i/><i/><i/></div>
               <span className={`led ${video.status}`}>{video.status}</span>
@@ -149,7 +153,7 @@ export default function SubmissionDetailPage() {
   return (
     <div className="min-h-screen bg-[var(--briefing-bg)]" style={{ fontFamily: "var(--font-sans-br, system-ui, sans-serif)" }}>
       <PrivateHeader />
-      <main className="max-w-4xl mx-auto px-4 pt-10 pb-24">
+      <main id="main" className="max-w-4xl mx-auto px-4 pt-10 pb-24">
         <Link href="/dashboard" className="br-eyebrow hover:text-[var(--ink-1)] transition-colors inline-block mb-8">
           {t("detail.back")}
         </Link>
@@ -224,7 +228,7 @@ export default function SubmissionDetailPage() {
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_260px] gap-12">
               <article>
                 <div className="flex justify-between items-center mb-5">
-                  <span className="br-eyebrow">{t("detail.summary.section")}</span>
+                  <h2 className="br-eyebrow"><span aria-hidden="true">§ </span>{t("detail.summary.section")}</h2>
                   <ActionButtons
                     showDownload={false}
                     showShare={false}
@@ -237,13 +241,13 @@ export default function SubmissionDetailPage() {
                 </div>
               </article>
               <aside>
-                <div className="br-eyebrow mb-4">{t("detail.metadata")}</div>
+                <h3 className="br-eyebrow mb-4">{t("detail.metadata")}</h3>
                 <div className="border-t border-[var(--rule)]">
                   <SummaryMetrics metrics={transformedData.summary?.metrics || []} />
                 </div>
                 {transformedData.summary?.topics?.length > 0 && (
                   <>
-                    <div className="br-eyebrow mt-8 mb-3">{t("detail.topics")}</div>
+                    <h3 className="br-eyebrow mt-8 mb-3">{t("detail.topics")}</h3>
                     <div className="flex flex-wrap gap-1.5">
                       {transformedData.summary.topics.map((topic: string, i: number) => (
                         <span key={i} className="br-eyebrow border border-[var(--rule)] px-2 py-1 rounded-[4px]">{topic}</span>
@@ -274,9 +278,9 @@ export default function SubmissionDetailPage() {
           {/* Transcript */}
           <TabsContent value="transcript">
             <div className="flex justify-between items-center mb-5">
-              <span className="br-eyebrow">
-                {t("detail.transcript.label")} · {transformedData.transcript?.length || 0} {t("detail.transcript.segments")}
-              </span>
+              <h2 className="br-eyebrow">
+                <span aria-hidden="true">§ </span>{t("detail.transcript.label")} <span aria-hidden="true">·</span> {transformedData.transcript?.length || 0} {t("detail.transcript.segments")}
+              </h2>
               <ActionButtons
                 showDownload={false}
                 showShare={false}
@@ -294,6 +298,7 @@ export default function SubmissionDetailPage() {
 
           {/* Insights */}
           <TabsContent value="insights">
+            <h2 className="sr-only">{t("detail.tab.insights")}</h2>
             <div className="flex justify-end mb-6">
               <ActionButtons
                 showDownload={false}

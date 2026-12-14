@@ -6,6 +6,7 @@ import { AuthDialog } from '../components/AuthDialog';
 import { I18nProvider } from "../lib/i18n";
 import { ViewTransitions } from "next-view-transitions";
 import { JsonLd } from "./components/JsonLd";
+import { SkipLink } from "../components/ui/skip-link";
 
 const instrumentSerif = Instrument_Serif({
   weight: "400",
@@ -87,6 +88,7 @@ export default function RootLayout({
       <html lang="en" data-scroll-behavior="smooth">
         <body className={`${instrumentSerif.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}>
           <I18nProvider>
+            <SkipLink />
             <GlobalProvider>
               {children}
               <AuthDialog />

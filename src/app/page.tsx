@@ -37,18 +37,18 @@ function LandingPage() {
               SummaryVideos
             </span>
           </div>
-          <nav className="flex items-center gap-3 sm:gap-6">
+          <nav aria-label={t('nav.main')} className="flex items-center gap-3 sm:gap-6">
             <a
               href="https://github.com/joaorjoaquim/video-insight-web"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:block br-eyebrow hover:text-[var(--ink-1)] transition-colors"
+              className="hidden sm:inline-flex items-center min-h-6 br-eyebrow hover:text-[var(--ink-1)] transition-colors"
             >
               {t('nav.github')}
             </a>
             <button
               onClick={() => setLocale(locale === 'en' ? 'pt-br' : 'en')}
-              className="hidden sm:block font-[var(--font-mono-br,monospace)] text-[11px] font-medium tracking-[0.12em] uppercase text-[var(--ink-2)] hover:text-[var(--play-text)] border border-[var(--rule)] rounded px-1.5 py-0.5 transition-colors"
+              className="hidden sm:inline-flex items-center justify-center min-h-6 min-w-6 font-[var(--font-mono-br,monospace)] text-[11px] font-medium tracking-[0.12em] uppercase text-[var(--ink-2)] hover:text-[var(--play-text)] border border-[var(--rule)] rounded px-1.5 py-0.5 transition-colors"
             >
               {t('lang.current')}
             </button>
@@ -63,6 +63,7 @@ function LandingPage() {
         </div>
       </header>
 
+      <main id="main">
       {/* Hero */}
       <Reveal>
         <section className="px-6 pt-20 pb-24 max-w-7xl mx-auto">
@@ -130,7 +131,7 @@ function LandingPage() {
                   <div className="br-eyebrow text-[var(--play-text)]">0{i + 1}</div>
                   <div>
                     <div className="br-eyebrow mb-2">{t(f.kicker)}</div>
-                    <div style={{ fontFamily: 'var(--font-display-br, Georgia, serif)', fontSize: '1.4rem', letterSpacing: '-0.01em' }} className="text-[var(--ink-1)] mb-3">{t(f.title)}</div>
+                    <h3 style={{ fontFamily: 'var(--font-display-br, Georgia, serif)', fontSize: '1.4rem', letterSpacing: '-0.01em' }} className="text-[var(--ink-1)] mb-3">{t(f.title)}</h3>
                     <p className="text-[var(--ink-2)] text-sm leading-relaxed max-w-[40rem]">{t(f.body)}</p>
                   </div>
                 </div>
@@ -182,7 +183,7 @@ function LandingPage() {
               {STEPS.map((s, i) => (
                 <div key={s.title}>
                   <div className="br-eyebrow text-[var(--play-text)] mb-4">0{i + 1}</div>
-                  <div style={{ fontFamily: 'var(--font-display-br, Georgia, serif)', fontSize: '1.3rem', letterSpacing: '-0.01em' }} className="text-[var(--ink-1)] mb-2">{t(s.title)}</div>
+                  <h3 style={{ fontFamily: 'var(--font-display-br, Georgia, serif)', fontSize: '1.3rem', letterSpacing: '-0.01em' }} className="text-[var(--ink-1)] mb-2">{t(s.title)}</h3>
                   <p className="text-[var(--ink-2)] text-sm leading-relaxed">{t(s.body)}</p>
                 </div>
               ))}
@@ -215,6 +216,7 @@ function LandingPage() {
           </div>
         </section>
       </Reveal>
+      </main>
 
       {/* Footer */}
       <footer className="border-t border-[var(--rule)] px-6 py-8 max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
