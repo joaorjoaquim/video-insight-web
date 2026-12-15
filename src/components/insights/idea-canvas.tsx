@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
 import { useT } from "../../lib/i18n";
+import { cn } from "../../lib/utils";
 import { stickyTop } from "../../lib/utils/sticky-top";
 import { prefersReducedMotion } from "../../lib/utils/reduced-motion";
 import { formatTime, stepMsFor, two } from "./idea-map-data";
@@ -21,7 +22,7 @@ interface IdeaCanvasProps {
 
 // Below this stage width the two-sided map cannot stay readable: the tree hangs from a trunk in the page flow.
 const SIDES_FROM = 720;
-const HOME = { pad: 40, kMin: 0.55, kMax: 1.1 };
+const HOME = { pad: 28, kMin: 0.55, kMax: 1.1 };
 const FOCUS = { pad: 56, kMin: 0.75, kMax: 1 };
 const ZOOM_STEP = 1.25;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -74,7 +75,7 @@ export default function IdeaCanvas({ parts, centralIdea, onSeek }: IdeaCanvasPro
   const stageHeight = useMemo(() => {
     if (!stage || mode !== "sides") return 320;
     const tallest = layoutFor(new Set(withPoints), "sides").bounds.h;
-    return clamp(tallest + 120, 320, Math.max(320, Math.min(680, 0.68 * stage.viewport)));
+    return clamp(tallest + 120, 320, Math.max(320, Math.min(680, 0.74 * stage.viewport)));
   }, [stage, mode, layoutFor, withPoints]);
 
   // Decided once, when the stage is first measured: a short video opens whole when it fits readably.
@@ -325,7 +326,11 @@ export default function IdeaCanvas({ parts, centralIdea, onSeek }: IdeaCanvasPro
                 <path
                   key={link.id}
                   // The running part's own link stays plain: the accent drawn over it is the progress.
-                  className={!(link.point < 0 && link.part === running) && (link.part === lit || visited(link.part)) ? "mm-link mm-link-lit" : "mm-link"}
+                  className={cn(
+                    "mm-link",
+                    link.point < 0 && "mm-link-part",
+                    !(link.point < 0 && link.part === running) && (link.part === lit || visited(link.part)) && "mm-link-lit",
+                  )}
                   data-part={link.part}
                   data-point={link.point >= 0 ? link.point : undefined}
                   d={link.d}

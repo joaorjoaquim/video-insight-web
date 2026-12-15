@@ -68,6 +68,7 @@ src/
 │   │   ├── finished-view.tsx           # Title, player, tabs, parts; where each thing goes is CSS (.video-page)
 │   │   ├── summary-panel.tsx, insights-panel.tsx, transcript-panel.tsx
 │   │   ├── parts-list.tsx, seek-button.tsx, video-actions.tsx
+│   │   ├── print-map.tsx               # The mind map on a landscape page of the document
 │   │   ├── print-sheet.tsx             # The document, on paper or PDF; mounted only while printing
 │   │   └── processing-view.tsx, failed-view.tsx
 │   ├── insights/

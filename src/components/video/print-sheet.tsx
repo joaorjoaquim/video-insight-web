@@ -8,6 +8,7 @@ import { formatSubmissionDate } from "../../lib/utils/date-formatter";
 import { youtubeAt } from "../../lib/utils/youtube";
 import { sectionTitle } from "../../lib/video/section-title";
 import type { Submission } from "../../types/submission";
+import { PrintMap } from "./print-map";
 
 /** The video on paper, or in a PDF. It exists only while the browser prints, however the printing started. */
 export function PrintSheet({ video }: { video: Submission }) {
@@ -72,6 +73,7 @@ function Sheet({ video }: { video: Submission }) {
           </ol>
         </section>
       )}
+      <PrintMap map={video.mindMap} title={cleanTitle(video.title)} videoUrl={videoUrl} />
       {parts.map((part, index) => (
         <section key={index} className="print-part">
           <h2>{sectionTitle(part.title, locale)}</h2>

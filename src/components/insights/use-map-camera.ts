@@ -13,7 +13,6 @@ const K_MAX = 2;
 const DRAG_THRESHOLD = 5;
 // However far the person drags, this much of the map stays inside the stage.
 const KEEP_INSIDE = 80;
-const GRID = 24;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -47,10 +46,7 @@ export function useMapCamera(enabled: boolean) {
     }
     camera.current = { x, y, k };
     world.classList.toggle("mm-glide", glide);
-    stage.classList.toggle("mm-glide", glide);
     world.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
-    stage.style.backgroundPosition = `${x}px ${y}px`;
-    stage.style.backgroundSize = `${GRID * k}px ${GRID * k}px`;
   }, []);
 
   const api = useMemo(() => {
