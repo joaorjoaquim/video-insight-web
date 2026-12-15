@@ -15,6 +15,14 @@ export interface User {
   githubForkClaimedApi?: boolean;
 }
 
+export type AuthMode = "login" | "signup";
+
+/** Why nobody got in. The form has the words; the API's own text is never shown. */
+export interface AuthError {
+  code: "offline" | "email" | "password" | "credentials" | "taken" | "limited" | "server";
+  wait?: { amount: number; unit: string };
+}
+
 export interface AuthState {
   user: User | null;
   accessToken: string | null;
@@ -23,7 +31,7 @@ export interface AuthState {
   isSessionLoading: boolean;
   /** The session check got no answer, which says nothing about whether the person is signed in. */
   isSessionUnreachable: boolean;
-  error: string | null;
+  error: AuthError | null;
 }
 
 export interface LoginFormData {
@@ -37,7 +45,11 @@ export interface SignupFormData {
   referralCode?: string;
 }
 
+export type AuthNotice = "oauthFailed";
+
 export interface AuthDialogState {
   isOpen: boolean;
-  mode: "login" | "signup";
+  mode: AuthMode;
+  /** What happened before the form opened by itself. */
+  notice: AuthNotice | null;
 }

@@ -7,8 +7,6 @@ import { useI18n } from "../../lib/i18n";
 import { LOCALE_TAG } from "../../lib/i18n/config";
 import type { TranslationKey } from "../../lib/i18n/locales/en";
 
-export const VIDEO_PRICE = 5;
-
 const REFUSALS: Record<string, TranslationKey> = {
   UNSUPPORTED_URL: "composer.error.notYoutube",
   INSUFFICIENT_CREDITS: "composer.error.noCredits",

@@ -14,6 +14,7 @@ interface SheetProps {
   closeLabel: string;
   /** Width of the centered form, from 768 px up. */
   maxWidth?: number;
+  onOpenAutoFocus?: (event: Event) => void;
   onCloseAutoFocus?: (event: Event) => void;
   children: ReactNode;
 }
@@ -26,6 +27,7 @@ export function Sheet({
   titleHidden = false,
   closeLabel,
   maxWidth = 448,
+  onOpenAutoFocus,
   onCloseAutoFocus,
   children,
 }: SheetProps) {
@@ -41,6 +43,7 @@ export function Sheet({
             className="sheet"
             style={{ ["--sheet-width" as string]: `${maxWidth}px` }}
             aria-describedby={undefined}
+            onOpenAutoFocus={onOpenAutoFocus}
             onCloseAutoFocus={onCloseAutoFocus}
           >
             <div className="sheet-head" {...handleProps}>

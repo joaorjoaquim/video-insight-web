@@ -1,8 +1,8 @@
 'use client';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAppSelector, useAppDispatch } from '../core/hooks';
-import { openAuthDialog } from '../core/slices/dialogSlice';
+import { useAppSelector } from '../core/hooks';
+import { useOpenAuth } from '../components/auth/open-auth';
 import { useT } from '../lib/i18n';
 import { REPO_URL } from '../lib/links';
 import { Brand } from '../components/layout/brand';
@@ -29,8 +29,7 @@ function LandingPage() {
   const t = useT();
   const scrolled = useHeaderRule();
   usePageTitle(t('meta.title'), { suffix: false });
-  const dispatch = useAppDispatch();
-  const open = () => dispatch(openAuthDialog('login'));
+  const openAuth = useOpenAuth();
 
   return (
     <div className="min-h-screen bg-[var(--briefing-bg)]" style={{ fontFamily: 'var(--font-sans-br, system-ui, sans-serif)' }}>
@@ -46,7 +45,7 @@ function LandingPage() {
             </span>
             <LanguageButton />
             <ThemeButton />
-            <button type="button" onClick={open} className="header-signin">
+            <button type="button" {...openAuth('login')} className="header-signin">
               {t('nav.signIn')}
             </button>
           </nav>
@@ -79,7 +78,7 @@ function LandingPage() {
               </p>
               <div className="flex gap-3 items-center flex-wrap">
                 <button
-                  onClick={open}
+                  {...openAuth('signup')}
                   className="flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-[6px] bg-[var(--play)] border border-transparent text-[var(--on-play)] hover:bg-[var(--play-hover)] transition-colors"
                 >
                   {t('landing.hero.cta')}
@@ -196,7 +195,7 @@ function LandingPage() {
                 {t('landing.cta.headline')} <span className="ital-bar">{t('landing.cta.headlineAccent')}</span>{t('landing.cta.headlineSuffix')}
               </h2>
               <button
-                onClick={open}
+                {...openAuth('signup')}
                 className="flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-[6px] bg-[var(--play)] border border-transparent text-[var(--on-play)] hover:bg-[var(--play-hover)] transition-colors"
               >
                 {t('landing.cta.button')}

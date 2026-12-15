@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useAppSelector } from "../../core/hooks";
+import { VIDEO_PRICE } from "../../lib/credits/video-price";
 import { useT } from "../../lib/i18n";
 import {
   extractYouTubeId,
@@ -11,7 +12,7 @@ import {
   youtubeUrl,
   type VideoInfo,
 } from "../../lib/utils/youtube";
-import { VIDEO_PRICE, type Submission } from "./use-submission";
+import type { Submission } from "./use-submission";
 
 const TYPING_PAUSE_MS = 300;
 

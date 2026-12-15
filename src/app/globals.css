@@ -593,6 +593,12 @@
   color: var(--ink-1);
 }
 .field::placeholder { color: var(--ink-3); }
+.field[aria-invalid="true"] { border-color: var(--led-failed); }
+/* Under 16 px, iOS zooms the page when the field gets the focus. */
+@media (max-width: 767px) { .field { font-size: 16px; } }
+.field-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
+.field-hint { margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--ink-3); text-wrap: pretty; }
+.field-error { margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--led-failed); text-wrap: pretty; }
 .segmented { display: inline-flex; align-self: flex-start; padding: 3px; border-radius: 10px; background: var(--rule-soft); }
 .segmented button {
   position: relative;
@@ -1016,7 +1022,7 @@ a.movement-name:hover { text-decoration-color: var(--play); }
 .movement-amount { flex-shrink: 0; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* ─── Sheet: rises from the bottom on a phone, centered dialog from 768 px ─── */
-.sheet-root { position: fixed; inset: 0; z-index: 50; }
+.sheet-root { position: fixed; inset: 0 0 var(--keyboard, 0px); z-index: 50; }
 .sheet-scrim {
   position: absolute;
   inset: 0;
@@ -1028,7 +1034,7 @@ a.movement-name:hover { text-decoration-color: var(--play); }
   left: 0; right: 0; bottom: 0;
   display: flex;
   flex-direction: column;
-  max-height: 88dvh;
+  max-height: min(88dvh, 100% - 8px);
   border-radius: 16px 16px 0 0;
   background: var(--surface-raised);
   color: var(--ink-1);
@@ -1091,7 +1097,7 @@ a.movement-name:hover { text-decoration-color: var(--play); }
   .sheet {
     left: 50%; right: auto; top: 50%; bottom: auto;
     width: min(var(--sheet-width), calc(100vw - 2rem));
-    max-height: calc(100dvh - 2rem);
+    max-height: calc(100% - 2rem);
     border-radius: 16px;
     box-shadow: var(--shadow-pop);
     translate: -50% -50%;
@@ -1104,6 +1110,53 @@ a.movement-name:hover { text-decoration-color: var(--play); }
 }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
 @keyframes dialog-out { to { opacity: 0; transform: translateY(6px) scale(0.985); } }
+
+/* ─── Signing in ─── */
+.auth-google { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 52px; margin-top: 16px; font-size: 16px; }
+.auth-gives { display: grid; gap: 8px; margin-top: 8px; font-size: 15px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.auth-notice { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--rule-soft); font-size: 15px; line-height: 1.45; }
+/* It takes the focus only to be read first. */
+.auth-notice:focus-visible { outline: none; }
+.auth-or { display: flex; align-items: center; gap: 14px; margin-block: 18px 14px; font-size: 14px; color: var(--ink-3); }
+.auth-or::before,
+.auth-or::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+.auth-others { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 14px; font-size: 14px; color: var(--ink-3); }
+.field-error .quiet-button { padding-inline: 0; }
+.form-error { margin-top: 16px; }
+/* A field brought into view comes with its label and with what is written under it. */
+.sheet .field { scroll-margin-block: 36px 72px; }
+.password-field { position: relative; }
+.password-field .field { padding-right: 88px; }
+.password-field .field::-ms-reveal { display: none; }
+.password-field button {
+  position: absolute;
+  right: 0; top: 0;
+  height: 44px;
+  padding-inline: 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.password-field button:hover { color: var(--ink-1); }
+.password-field button:focus-visible { outline-offset: -4px; }
+.page-alert {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 50;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 14px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-pop);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-1);
+  transform: translateX(-50%);
+}
 
 /* ─── Phone menu ─── */
 .menu-rows { border-block: 1px solid var(--rule); padding-block: 6px; }
@@ -1783,6 +1836,7 @@ a.movement-name:hover { text-decoration-color: var(--play); }
 }
 
 @media (forced-colors: active) {
+  .sheet, .composer-button, .outline-button { border: 1px solid; }
   .mm-center { border: 2px solid CanvasText; }
   .mm-link { stroke: CanvasText; }
   .mm-link-lit,

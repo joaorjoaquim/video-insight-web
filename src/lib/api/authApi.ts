@@ -54,15 +54,18 @@ export interface AuthResponse {
   accessToken: string;
 }
 
+// An answer that never comes must not leave the person waiting.
+const ANSWER_LIMIT = { timeout: 20_000 };
+
 // Signup
 export const signup = async (data: SignupData): Promise<AuthResponse> => {
-  const response = await api.post("/auth/signup", data);
+  const response = await api.post("/auth/signup", data, ANSWER_LIMIT);
   return response.data;
 };
 
 // Login
 export const login = async (data: LoginData): Promise<AuthResponse> => {
-  const response = await api.post("/auth/login", data);
+  const response = await api.post("/auth/login", data, ANSWER_LIMIT);
   return response.data;
 };
 
@@ -73,7 +76,9 @@ export const getProfile = async (): Promise<User> => {
 };
 
 // OAuth redirect URLs
-export const getOAuthUrl = (provider: "google" | "discord" | "github"): string => {
+export type OAuthProvider = "google" | "discord" | "github";
+
+export const getOAuthUrl = (provider: OAuthProvider): string => {
   return `${
     process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
   }/auth/oauth/${provider}`;
@@ -109,8 +114,8 @@ export const getReferralInfo = async (): Promise<ReferralInfo> => {
 };
 
 export const refreshSession = async (): Promise<AuthResponse> => {
-  // The whole first paint of a private page waits for this answer: it must always come.
-  const response = await api.post('/auth/refresh', undefined, { timeout: 20_000 });
+  // The whole first paint of a private page waits for this answer.
+  const response = await api.post('/auth/refresh', undefined, ANSWER_LIMIT);
   return response.data;
 };
 

@@ -4,8 +4,9 @@ import { useRouter } from "next/navigation";
 import PrivateHeader from "../../../components/layout/private-header";
 import { Composer } from "../../../components/submissions/composer";
 import { SubmissionList } from "../../../components/submissions/submission-list";
-import { useSubmission, VIDEO_PRICE } from "../../../components/submissions/use-submission";
+import { useSubmission } from "../../../components/submissions/use-submission";
 import { usePageTitle } from "../../../hooks/use-page-title";
+import { VIDEO_PRICE } from "../../../lib/credits/video-price";
 import { useT } from "../../../lib/i18n";
 
 // A video that is already processed, so the first result takes a couple of seconds.

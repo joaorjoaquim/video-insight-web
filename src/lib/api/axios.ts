@@ -54,6 +54,8 @@ const sessionReady = new Promise<void>((resolve) => {
 });
 /** Called once the first session check has finished, whatever its result. */
 export const markSessionReady = () => settleSession();
+/** Resolves once that check has finished. */
+export const whenSessionReady = () => sessionReady;
 
 const WITHOUT_SESSION = [REFRESH_ENDPOINT, '/auth/login', '/auth/signup', '/auth/logout'];
 

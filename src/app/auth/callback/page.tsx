@@ -31,7 +31,7 @@ function AuthCallbackContent() {
           router.push('/dashboard');
         }
       } else if (error) {
-        router.push('/?error=oauth_failed');
+        router.replace('/?error=oauth_failed');
       } else {
         router.push('/');
       }

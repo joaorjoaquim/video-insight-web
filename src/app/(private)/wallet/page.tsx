@@ -4,7 +4,7 @@ import PrivateHeader from "../../../components/layout/private-header";
 import { History } from "../../../components/credits/history";
 import { Invite } from "../../../components/credits/invite";
 import { RedeemCode } from "../../../components/credits/redeem-code";
-import { VIDEO_PRICE } from "../../../components/submissions/use-submission";
+import { VIDEO_PRICE } from "../../../lib/credits/video-price";
 import { useAppSelector } from "../../../core/hooks";
 import { usePageTitle } from "../../../hooks/use-page-title";
 import { useI18n, useT } from "../../../lib/i18n";

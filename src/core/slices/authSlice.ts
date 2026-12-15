@@ -1,7 +1,8 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { AuthState, User, LoginFormData, SignupFormData } from '../../types/auth';
+import { AuthError, AuthMode, AuthState, User, LoginFormData, SignupFormData } from '../../types/auth';
 import * as authApi from '../../lib/api/authApi';
-import { setAccessToken as setAxiosToken } from '../../lib/api/axios';
+import { setAccessToken as setAxiosToken, whenSessionReady } from '../../lib/api/axios';
+import { toAuthError } from '../../lib/auth/auth-error';
 
 function setSessionCookie(): void {
   if (typeof window !== 'undefined') {
@@ -26,33 +27,38 @@ const initialState: AuthState = {
   error: null,
 };
 
-export const loginUser = createAsyncThunk(
-  'auth/login',
-  async (data: LoginFormData, { rejectWithValue }) => {
-    try {
-      const response = await authApi.login(data);
-      setAxiosToken(response.accessToken);
-      setSessionCookie();
-      return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Login failed');
+/** Logging in and signing up differ only in the request. */
+function getInThunk<Data>(mode: AuthMode, request: (data: Data) => Promise<authApi.AuthResponse>) {
+  return createAsyncThunk<
+    authApi.AuthResponse,
+    Data,
+    { state: { auth: AuthState }; rejectValue: AuthError | null }
+  >(
+    `auth/${mode}`,
+    async (data, { getState, rejectWithValue }) => {
+      // The first session check ends in a logout when there is no session: a login sent before it would be undone.
+      await whenSessionReady();
+      if (getState().auth.isAuthenticated) return rejectWithValue(null);
+      try {
+        const response = await request(data);
+        setAxiosToken(response.accessToken);
+        setSessionCookie();
+        return response;
+      } catch (error) {
+        return rejectWithValue(toAuthError(error, mode));
+      }
+    },
+    {
+      condition: (_, { getState }) => {
+        const { isLoading, isAuthenticated } = getState().auth;
+        return !isLoading && !isAuthenticated;
+      },
     }
-  }
-);
+  );
+}
 
-export const signupUser = createAsyncThunk(
-  'auth/signup',
-  async (data: SignupFormData, { rejectWithValue }) => {
-    try {
-      const response = await authApi.signup(data);
-      setAxiosToken(response.accessToken);
-      setSessionCookie();
-      return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Signup failed');
-    }
-  }
-);
+export const loginUser = getInThunk<LoginFormData>('login', authApi.login);
+export const signupUser = getInThunk<SignupFormData>('signup', authApi.signup);
 
 export const fetchProfile = createAsyncThunk(
   'auth/fetchProfile',
@@ -144,7 +150,7 @@ const authSlice = createSlice({
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload as string;
+        state.error = action.payload ?? null;
       })
       .addCase(signupUser.pending, (state) => {
         state.isLoading = true;
@@ -161,7 +167,7 @@ const authSlice = createSlice({
       })
       .addCase(signupUser.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload as string;
+        state.error = action.payload ?? null;
       })
       .addCase(fetchProfile.fulfilled, (state, action) => {
         state.user = action.payload;

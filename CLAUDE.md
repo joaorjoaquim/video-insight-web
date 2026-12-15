@@ -19,7 +19,7 @@ API base: configured via `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:5
 | Icons | `@hugeicons/react` + `@hugeicons/core-free-icons` |
 | State (client) | Redux Toolkit (`@reduxjs/toolkit`, `react-redux`) |
 | State (server) | TanStack Query v5 (`@tanstack/react-query`) |
-| Forms | react-hook-form + @hookform/resolvers |
+| Forms | Native `<form>` and React state |
 | HTTP | Axios (with auth interceptor) |
 | PDF export | The browser's print, on a sheet of its own (`components/video/print-sheet.tsx`) |
 | Date utils | `Intl` via `toLocaleDateString(LOCALE_TAG[locale])` (`dayjs` still in package.json, unused; T0.14) |
@@ -48,7 +48,12 @@ src/
 │       └── submissions/[id]/page.tsx   # Submission detail: Summary / Mind map / Outline / Insights / Transcript tabs
 │
 ├── components/
-│   ├── AuthDialog.tsx                  # Login/signup modal (Redux-controlled, custom implementation)
+│   ├── AuthDialog.tsx                  # Host of the sign-in form: loads it on demand, reads ?ref= and ?error= from the address
+│   ├── auth/                           # Signing in, one chunk outside the first load
+│   │   ├── open-auth.ts                # useOpenAuth(): props of a button that opens the form; gives the focus back
+│   │   ├── auth-sheet.tsx              # The Sheet: both modes, providers, notice, what was typed
+│   │   ├── email-form.tsx              # E-mail and password: rules, errors by field, sending
+│   │   └── google-logo.tsx
 │   ├── layout/
 │   │   ├── private-header.tsx          # Sticky header: brand, nav, balance, language, theme, account
 │   │   ├── account-menu.tsx            # Account menu (role=menu, full keyboard), desktop
@@ -59,7 +64,7 @@ src/
 │   │   └── brand.tsx                   # Mark and name
 │   ├── submissions/
 │   │   ├── composer.tsx                # Link field: preview, price, every refusal in its own words
-│   │   ├── use-submission.ts           # One submission at a time, refusal code → message, VIDEO_PRICE
+│   │   ├── use-submission.ts           # One submission at a time, refusal code → message
 │   │   ├── submission-list.tsx         # In progress, then the shelf; toolbar from 7 videos on; states
 │   │   ├── processing-card.tsx         # A video followed live: step, percentage, what went wrong
 │   │   ├── submission-card.tsx         # FinishedCard and FailedCard (reason and retry by failureCode)
@@ -87,7 +92,6 @@ src/
 │   ├── faq/
 │   │   └── faq-accordion.tsx           # Radix Accordion with markdown-like rendering
 │   └── ui/
-│       ├── dialog.tsx                  # Radix Dialog wrapper
 │       ├── sheet.tsx                   # Modal: bottom sheet with pull-to-close below 768 px, centered dialog above
 │       ├── reveal.tsx                  # Scroll-triggered reveal wrapper (<Reveal delay={0-5}>)
 │       ├── scroll-to-top.tsx           # Fixed scroll-to-top button (appears after 400px scroll)
@@ -99,6 +103,7 @@ src/
 ├── hooks/
 │   ├── use-theme.ts                    # Current theme + toggle
 │   ├── use-sheet-drag.ts               # Pull-to-close gesture of the Sheet
+│   ├── use-keyboard-inset.ts           # Keeps a Sheet with a field above the phone's keyboard
 │   ├── use-header-rule.ts              # True once the page scrolled under the header
 │   └── use-intersection.ts             # IntersectionObserver hook for scroll-triggered reveals
 │
@@ -110,7 +115,7 @@ src/
 │   │   └── QueryProvider.tsx           # TanStack QueryClient with retry logic + devtools
 │   └── slices/
 │       ├── authSlice.ts                # Auth state: user, token, isAuthenticated; loginUser/signupUser/fetchProfile thunks
-│       └── dialogSlice.ts             # Dialog state: isOpen, mode (login|signup)
+│       └── dialogSlice.ts             # Dialog state: isOpen, mode (login|signup), notice
 │
 ├── lib/
 │   ├── utils.ts                        # cn() (clsx+twMerge), formatDuration(seconds→"M:SS")
@@ -119,6 +124,8 @@ src/
 │   │   ├── authApi.ts                  # signup, login, getProfile, getOAuthUrl, getCredits, redeemPromoCode, getReferralInfo
 │   │   ├── videoInsightApi.ts          # submitVideo, getVideos, getVideo, getVideoStatus
 │   │   └── hooks.ts                    # TanStack Query hooks: useVideos, useVideo, useVideoStatus, useSubmitVideo, useCredits, useRedeemPromoCode, useReferralInfo
+│   ├── auth/                           # password-rules.ts, auth-error.ts (answer of the API → code), invite.ts (?ref=)
+│   ├── credits/                        # video-price.ts, history.ts
 │   ├── i18n/
 │   │   ├── config.ts                   # Plain module (server-safe): Locale, DEFAULT_LOCALE ("pt-br"), LOCALE_TAG, translate()
 │   │   ├── index.tsx                   # I18nProvider, useT(), useI18n() hooks; saved choice in localStorage, no browser detection
@@ -162,10 +169,11 @@ store
 │   ├── token: string | null       ← synced to localStorage + cookie
 │   ├── isAuthenticated: boolean
 │   ├── isLoading: boolean
-│   └── error: string | null
+│   └── error: AuthError | null     ← a code, never the API's text
 └── dialog: AuthDialogState
     ├── isOpen: boolean
-    └── mode: 'login' | 'signup'
+    ├── mode: 'login' | 'signup'
+    └── notice: AuthNotice | null
 ```
 
 ### TanStack Query (server state)
@@ -236,9 +244,9 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 **Issue:** Not wired into the Redux store. Dead code.  
 **Fix:** File never existed in the codebase. store.ts only imports authReducer and dialogReducer. No references to exampleSlice found.
 
-### 8. AuthDialog custom modal instead of Radix Dialog
-**File:** `src/components/AuthDialog.tsx`  
-**Issue:** Implements its own fixed overlay modal rather than using `src/components/ui/dialog.tsx`. Missing Radix focus trap and ARIA attributes.
+### 8. ✅ Fixed: AuthDialog custom modal instead of Radix Dialog
+**File:** `src/components/auth/auth-sheet.tsx`  
+**Fix:** The form is in the shared `Sheet` (Radix Dialog): focus trap, Esc, name, focus back to the button that opened it (T2.4).
 
 ### 12. ✅ Fixed: No GitHub OAuth button in AuthDialog
 **File:** `src/components/AuthDialog.tsx`  
