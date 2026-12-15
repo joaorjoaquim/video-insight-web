@@ -26,7 +26,7 @@ export const ptBr = {
 
   'landing.example.caption': 'Resultado real, gravado. Vídeo de {channel}: {title}.',
   'landing.example.otherLanguage': 'em português',
-  'landing.example.hint': 'Toque em 7:01 e ouça.',
+  'landing.example.hint': 'Toque em 12:59 e ouça.',
   'landing.line.name': 'Linha do vídeo, por partes',
 
   'landing.map.title': 'O vídeo inteiro num mapa.',
@@ -37,7 +37,7 @@ export const ptBr = {
   'landing.proof.text': 'Quem escreve é uma IA, e ela pode errar. Por isso cada ponto guarda as palavras tiradas da transcrição e o segundo em que aparecem.',
 
   'landing.transcript.title': 'Procure uma palavra, chegue ao trecho.',
-  'landing.transcript.text': 'A transcrição acompanha o vídeo, e dá para buscar nela. Aqui está um pedaço: procure “súmulas”.',
+  'landing.transcript.text': 'A transcrição acompanha o vídeo, e dá para buscar nela. Aqui está um pedaço: procure “moscas”.',
 
   'landing.document.title': 'Leve em PDF.',
   'landing.document.text': 'O mesmo conteúdo vira um documento: resumo, mapa, pontos e um link para cada tempo.',

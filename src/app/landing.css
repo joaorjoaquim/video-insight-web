@@ -205,6 +205,8 @@
 .result-words::after { content: close-quote; }
 .result-hint { margin-top: 14px; font-size: 14px; line-height: 18px; color: var(--ink-3); }
 .example-summary .credit { margin-top: 0; font-size: 13px; }
+/* A title that fits on one line is 17 px tall: the finger still gets 44. */
+.example-summary .credit a::after { inset-block: -14px; }
 .example .thesis { margin-top: 12px; font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem); line-height: 1.18; letter-spacing: -0.012em; }
 .example .reading { max-width: 62ch; margin-top: 20px; }
 /* Three paragraphs are cheap to draw, and drawing them late would move the page. */

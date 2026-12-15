@@ -26,7 +26,7 @@ export const en = {
 
   'landing.example.caption': 'A real result, recorded. Video by {channel}: {title}.',
   'landing.example.otherLanguage': 'in Portuguese',
-  'landing.example.hint': 'Press 7:01 and listen.',
+  'landing.example.hint': 'Press 12:59 and listen.',
   'landing.line.name': "The video's line, by parts",
 
   'landing.map.title': 'The whole video on one map.',
@@ -37,12 +37,12 @@ export const en = {
   'landing.proof.text': 'An AI writes it, and it can be wrong. That is why each point keeps the words taken from the transcript and the second they appear.',
 
   'landing.transcript.title': 'Search a word, land on the passage.',
-  'landing.transcript.text': 'The transcript follows the video, and you can search it. Here is a piece of it: try “súmulas”.',
+  'landing.transcript.text': 'The transcript follows the video, and you can search it. Here is a piece of it: try “moscas”.',
 
   'landing.document.title': 'Take it as a PDF.',
   'landing.document.text': 'The same content becomes a document: summary, map, points and a link for every time.',
   'landing.document.first': "First page of this video's PDF, with the summary and the parts",
-  'landing.document.map': "Page of the PDF with this video's mind map",
+  'landing.document.map': "The mind map page of this video's PDF, from its Portuguese edition",
 
   'landing.uses.title': 'For whatever you watch.',
   'landing.uses.lecture.name': 'Lectures and exams',

@@ -5,6 +5,9 @@ import type { InsightSection, MindMap, Summary, TranscriptBlock } from "../types
 // sentences and nobody may: to show something else, choose other points or another video. The quotes are the words of
 // the transcript. Only a passage of it is here, because the video belongs to somebody else.
 //
+// This file is written by `scripts/landing-example.mjs` in the workspace, from the product's own answers: change what
+// is shown there, never here.
+//
 // The page reads this file on the server. The browser fetches it only for the English analysis, so a client component
 // takes what it needs by props and never imports a value from here.
 
@@ -28,134 +31,172 @@ export interface LandingAnalysis {
 }
 
 export const VIDEO: LandingVideo = {
-  id: "IYMX62fIzRk",
-  title: "Curso GRATUITO de Direito Constitucional - Começando do Zero - Aula 01",
-  channel: "Estude Já Concursos",
+  id: "6Gi4_GJXO4I",
+  title: "Guerra Fria - EUA vs URSS / Nostalgia HISTÓRIA",
+  channel: "Canal Nostalgia",
   lang: "pt-BR",
-  openingSeconds: 421,
-  duration: 1872,
+  openingSeconds: 779,
+  duration: 3430,
 };
 
 export const PASSAGE: TranscriptBlock[] = [
-  { time: "06:44", text: "Por fim, nessa parte introdutória, além de estudarmos a Constituição em si, e eventualmente o texto de algumas emendas constitucionais, nós temos que prestar atenção nas decisões proferidas pelo Supremo Tribunal Federal STF." },
-  { time: "07:01", text: "O STF, ele é, segundo a nossa organização constitucional, o tribunal encarregado de realizar a guarda da Constituição." },
-  { time: "07:09", text: "É ele quem dá a última palavra a respeito da interpretação e da aplicação das normas constitucionais." },
-  { time: "07:15", text: "Por isso, a sua jurisprudência, ou seja, o conjunto de suas decisões, em especial as súmulas, elas são muito cobradas nos concursos." },
-  { time: "07:27", text: "Em especial ainda, as famosas súmulas vinculantes." },
-  { time: "07:32", text: "Então, nós temos o Supremo Tribunal Federal Súmulas, certo, comuns, e um grupo de súmulas um pouco menor, chamado Súmulas vinculantes." },
-  { time: "07:41", text: "Tanto as súmulas comuns, quanto as súmulas vinculantes, quanto a própria jurisprudência do STF, que ainda não virou súmula, é sempre muito cobrada em concursos públicos." },
+  { time: "12:30", text: "Mas tem uma coisa que marcou o início" },
+  { time: "12:32", text: "dessas pesquisas. Os dois lados" },
+  { time: "12:34", text: "começaram a mandar animais pro espaço." },
+  { time: "12:36", text: "Eu não sei se vocês se lembram das suas" },
+  { time: "12:37", text: "aulas de história, mas o nome Laica, te" },
+  { time: "12:39", text: "lembra alguma coisa? Primeira cadela a" },
+  { time: "12:42", text: "ir para o espaço. Laica foi a cachorra" },
+  { time: "12:44", text: "que viajou em um foguete soviético." },
+  { time: "12:46", text: "Inclusive, muita gente acha que ela foi" },
+  { time: "12:47", text: "o primeiro animal a participar de uma" },
+  { time: "12:48", text: "missão espacial. Mas calma, porque não" },
+  { time: "12:51", text: "foi. Os primeiros animais que viajaram" },
+  { time: "12:53", text: "para o espaço foram esses daqui, ó." },
+  { time: "12:59", text: "É moscas. Em 1947, os Estados Unidos" },
+  { time: "13:02", text: "queriam estudar os efeitos da radiação" },
+  { time: "13:04", text: "em altas altitudes. E eles colocaram" },
+  { time: "13:06", text: "então moscas em um foguete que subiu 110" },
+  { time: "13:09", text: "km de altura. E velho, o mais" },
+  { time: "13:11", text: "impressionante é que as moscas voltaram" },
+  { time: "13:13", text: "viva pra Terra." },
 ];
 
 export const ANALYSIS: Record<Locale, LandingAnalysis> = {
   "pt-br": {
     summary: {
-      thesis: "A Constituição Federal estrutura o Estado e protege direitos fundamentais através de normas supremas.",
-      text:
-        "A Constituição Federal, também chamada de Carta Magna, é a lei fundamental do Estado brasileiro. Ela organiza os poderes, fixa objetivos e delimita direitos e deveres. Por seu conteúdo, ocupa o topo da hierarquia jurídica. Sua estrutura normativa compreende 250 artigos permanentes divididos em nove títulos, além dos atos das disposições constitucionais transitórias.\n\n" +
-        "Os direitos fundamentais visam assegurar uma vida digna a todos. Eles se distinguem das garantias, que são instrumentos de proteção, como as ações constitucionais. Os titulares desses direitos incluem brasileiros natos ou naturalizados, estrangeiros residentes ou não residentes, e até pessoas jurídicas, respeitadas as limitações de cada categoria.\n\n" +
-        "O rol de direitos fundamentais é exemplificativo, permitindo a inclusão de novos direitos. Tratados internacionais de direitos humanos aprovados pelo rito do art. 5º, § 3º, possuem status de emenda constitucional, enquanto outros têm status supralegal. Por fim, as cláusulas pétreas, previstas no art. 60, § 4º, impedem a abolição de direitos e garantias individuais por emendas.",
-      topics: ["Constituição Federal", "Direitos Fundamentais", "Garantias Constitucionais", "Hierarquia das Normas", "Tratados Internacionais", "Cláusulas Pétreas"],
+      thesis: "A corrida espacial entre EUA e URSS impulsionou avanços tecnológicos e a exploração lunar.",
+      text: "A exploração espacial teve raízes na tecnologia de foguetes desenvolvida pela Alemanha nazista, como o míssil V2, que alcançou o espaço em 1944. Após a Segunda Guerra Mundial, Estados Unidos e União Soviética capturaram essa tecnologia e cientistas alemães, como Werner Von Brown, para iniciar a corrida armamentista e espacial. A competição tornou-se um símbolo de superioridade ideológica, levando ao lançamento do satélite Sputnik pela União Soviética em 1957, o que gerou a crise do Sputnik nos Estados Unidos.\n\nEm resposta, os Estados Unidos criaram a NASA em 1958 e intensificaram investimentos em educação e pesquisa. A União Soviética manteve a liderança inicial com o envio de animais, como a cadela Laica, e o voo de Yuri Gagarin em 1961, o primeiro homem no espaço. O presidente John Kennedy então estabeleceu a meta de levar um homem à Lua até o final da década de 1960, transformando a corrida espacial em uma disputa direta pelo pouso lunar.\n\nApesar de tragédias como o incêndio da Apollo 1 e a morte de Vladimir Komarov na Soyuz 1, ambos os países avançaram com programas como Gemini e Voskhod. Em 1969, a missão Apollo 11, com Neil Armstrong e Buzz Aldrin, realizou o primeiro pouso humano na Lua. Esse feito encerrou a corrida espacial, embora a exploração tenha continuado com missões subsequentes e, posteriormente, com a cooperação internacional na Estação Espacial Internacional, deixando um legado tecnológico duradouro.",
+      topics: ["Corrida Espacial", "Guerra Fria", "Programa Apollo", "Programa Vostok", "Tecnologia de Foguetes", "Exploração Lunar"],
       metrics: [],
     },
     points: [
       {
-        title: "Estrutura e Hierarquia Normativa",
-        startSeconds: 217,
+        title: "Primeiros animais e satélites no espaço",
+        startSeconds: 750,
         items: [
           {
-            label: "Papel do STF",
-            startSeconds: 421,
-            text: "O Supremo Tribunal Federal é o órgão responsável pela guarda da Constituição, sendo a autoridade máxima na interpretação e aplicação das normas constitucionais.",
-            evidence: "O STF, ele é, segundo a nossa organização constitucional, o tribunal encarregado de realizar a guarda da Constituição. É ele quem dá a última palavra",
+            label: "Primeiros animais enviados ao espaço",
+            startSeconds: 779,
+            text: "Em 1947, os Estados Unidos enviaram moscas em um foguete que atingiu 110 km de altura para estudar os efeitos da radiação, sendo os primeiros animais a viajar ao espaço e retornar vivos.",
+            evidence: "Em 1947, os Estados Unidos queriam estudar os efeitos da radiação em altas altitudes. E eles colocaram então moscas em um foguete que subiu 110 km de altura",
           },
         ],
       },
       {
-        title: "Direitos e Garantias Fundamentais",
-        startSeconds: 524,
+        title: "Meta de Kennedy e a corrida lunar",
+        startSeconds: 1671,
         items: [
           {
-            label: "Conceito de garantias fundamentais",
-            startSeconds: 783,
-            text: "As garantias fundamentais funcionam como instrumentos ou mecanismos institucionais de proteção e promoção dos direitos fundamentais.",
-            evidence: "As garantias, por mais que estejam ligadas aos direitos, a sua função é de servir de instrumento de proteção a estes direitos",
+            label: "Meta de John Kennedy para a Lua",
+            startSeconds: 1699,
+            text: "Em 25 de maio de 1961, John Kennedy anunciou que os Estados Unidos enviariam um homem à lua e o trariam de volta em segurança até o final da década.",
+            evidence: "Em 25 de maio de 61, fez um discurso que entrou pra história anunciando que até o final da década os Estados Unidos iam mandar um homem pra lua e trazê-lo de volta em segurança",
           },
         ],
       },
       {
-        title: "Cláusulas Pétreas e Exercícios",
-        startSeconds: 1499,
+        title: "Pouso na Lua e teorias da conspiração",
+        startSeconds: 2610,
         items: [
           {
-            label: "Definição de cláusulas pétreas",
-            startSeconds: 1519,
-            text: "O art. 60, parágrafo 4º, da Constituição Federal estabelece que não se admite proposta de emenda tendente a abolir os direitos e garantias individuais.",
-            evidence: "não se admite nem sequer proposta de emenda tendente a abolir, dentre outras coisas, os direitos e garantias individuais",
+            label: "Fim do programa Apollo",
+            startSeconds: 3208,
+            text: "As missões tripuladas até a Lua foram canceladas após o programa Apollo devido ao alto custo, tornando os americanos os únicos a pisarem lá.",
+            evidence: "Mas depois do programa Apollo, as missões até a lua foram canceladas por causa do seu alto custo. Então, até hoje os americanos foram os únicos que pisaram na lua",
           },
         ],
       },
     ],
     mindMap: {
-      root: "A Constituição Federal estrutura o Estado e protege direitos fundamentais através de normas supremas.",
+      root: "A corrida espacial entre EUA e URSS impulsionou avanços tecnológicos e a exploração lunar.",
       branches: [
         {
-          label: "Introdução à Constituição Federal",
-          startSeconds: 12,
+          label: "Origens nazistas e a corrida espacial",
+          startSeconds: 11,
           children: [
-            { label: "Sinônimos da Constituição Federal", startSeconds: 102 },
-            { label: "Conteúdo da Constituição Federal", startSeconds: 126 },
-            { label: "Hierarquia jurídica da Constituição", startSeconds: 154 },
+            { label: "Filme Viagem à Lua de 1902", startSeconds: 112 },
+            { label: "Mísseis A4 e V2 nazistas", startSeconds: 274 },
+            { label: "Velocidade e altitude do V2", startSeconds: 300 },
+            { label: "Linha de Karman e o espaço", startSeconds: 320 },
           ],
         },
         {
-          label: "Estrutura e Hierarquia Normativa",
-          startSeconds: 217,
+          label: "Guerra Fria e a corrida armamentista",
+          startSeconds: 331,
           children: [
-            { label: "Estrutura da Constituição Federal", startSeconds: 223 },
-            { label: "Emendas Constitucionais", startSeconds: 346 },
-            { label: "Papel do STF", startSeconds: 421 },
-            { label: "Importância da Jurisprudência", startSeconds: 435 },
+            { label: "Divisão política do pós-guerra", startSeconds: 342 },
+            { label: "Corrida por tecnologia alemã", startSeconds: 414 },
+            { label: "Corrida armamentista e medo", startSeconds: 527 },
+            { label: "Tecnologia de foguetes", startSeconds: 652 },
           ],
         },
         {
-          label: "Direitos e Garantias Fundamentais",
-          startSeconds: 524,
+          label: "Primeiros animais e satélites no espaço",
+          startSeconds: 750,
           children: [
-            { label: "Estrutura dos Direitos Fundamentais", startSeconds: 538 },
-            { label: "Conceito de direitos fundamentais", startSeconds: 623 },
-            { label: "Conceito de garantias fundamentais", startSeconds: 783 },
-            { label: "Exemplos de garantias institucionais", startSeconds: 793 },
-            { label: "Ações constitucionais como garantias", startSeconds: 811 },
+            { label: "Primeiros animais enviados ao espaço", startSeconds: 779 },
+            { label: "Cachorros retornam sãos e salvos", startSeconds: 823 },
+            { label: "Primeiro míssil intercontinental", startSeconds: 943 },
+            { label: "Lançamento do Sputnik", startSeconds: 961 },
           ],
         },
         {
-          label: "Titularidade dos Direitos Fundamentais",
-          startSeconds: 885,
+          label: "Criação da NASA e a crise do Sputnik",
+          startSeconds: 1077,
           children: [
-            { label: "Titulares dos direitos fundamentais", startSeconds: 1006 },
-            { label: "Limitação de direitos aos estrangeiros", startSeconds: 979 },
-            { label: "Pessoas jurídicas e direitos fundamentais", startSeconds: 1031 },
-            { label: "Rol exemplificativo de direitos", startSeconds: 1082 },
+            { label: "Lançamento do Explorer One", startSeconds: 1273 },
+            { label: "Criação da NASA", startSeconds: 1308 },
+            { label: "Missão Luna 2", startSeconds: 1406 },
+            { label: "Missão Luna 3", startSeconds: 1423 },
           ],
         },
         {
-          label: "Tratados Internacionais e Status Normativo",
-          startSeconds: 1162,
+          label: "Primeiro homem no espaço",
+          startSeconds: 1452,
           children: [
-            { label: "Rito especial de tratados", startSeconds: 1235 },
-            { label: "Status constitucional dos tratados", startSeconds: 1235 },
-            { label: "Exemplos de status constitucional", startSeconds: 1409 },
+            { label: "Primeiro homem a ir ao espaço", startSeconds: 1517 },
+            { label: "A frase famosa de Yuri Gagarin", startSeconds: 1575 },
           ],
         },
         {
-          label: "Cláusulas Pétreas e Exercícios",
-          startSeconds: 1499,
+          label: "Meta de Kennedy e a corrida lunar",
+          startSeconds: 1671,
           children: [
-            { label: "Definição de cláusulas pétreas", startSeconds: 1519 },
-            { label: "Alteração de direitos individuais", startSeconds: 1553 },
-            { label: "Tratados internacionais de direitos humanos", startSeconds: 1689 },
-            { label: "Direitos fundamentais para pessoas jurídicas", startSeconds: 1777 },
-            { label: "Ação popular e direitos difusos", startSeconds: 1799 },
+            { label: "Meta de John Kennedy para a Lua", startSeconds: 1699 },
+            { label: "Proposta de união espacial", startSeconds: 1840 },
+          ],
+        },
+        {
+          label: "Programas Gemini e Voskhod",
+          startSeconds: 1939,
+          children: [
+            { label: "Programa Voskhod e lançamento sem roupas", startSeconds: 1983 },
+            { label: "Primeiro passeio espacial da história", startSeconds: 2054 },
+            { label: "Primeiro passeio espacial americano", startSeconds: 2243 },
+            { label: "Acoplamento e recorde de permanência", startSeconds: 2246 },
+            { label: "Tratado do Espaço Exterior", startSeconds: 2327 },
+          ],
+        },
+        {
+          label: "Tragédias e o programa Apollo",
+          startSeconds: 2362,
+          children: [
+            { label: "Objetivo do programa Apollo", startSeconds: 2371 },
+            { label: "Incêndio da Apollo 1", startSeconds: 2389 },
+            { label: "Acidente da Soyuz 1", startSeconds: 2483 },
+            { label: "Missão Apollo 8", startSeconds: 2572 },
+          ],
+        },
+        {
+          label: "Pouso na Lua e teorias da conspiração",
+          startSeconds: 2610,
+          children: [
+            { label: "Decolagem e tripulação da Apollo 11", startSeconds: 2627 },
+            { label: "Primeiro passo na Lua", startSeconds: 2744 },
+            { label: "Condições e espelho na Lua", startSeconds: 2822 },
+            { label: "Teorias da conspiração e Kubrick", startSeconds: 2987 },
+            { label: "Fim do programa Apollo", startSeconds: 3208 },
           ],
         },
       ],
@@ -163,111 +204,141 @@ export const ANALYSIS: Record<Locale, LandingAnalysis> = {
   },
   en: {
     summary: {
-      thesis: "The Constitution is the supreme legal framework defining state structure and fundamental rights.",
-      text:
-        "The Federal Constitution, also known as the Carta Magna, serves as the supreme law of the Brazilian legal system. It organizes the state, defines powers, and establishes fundamental rights and duties. Structurally, it consists of 250 permanent articles divided into nine titles, supplemented by the Acts of Constitutional Transitional Provisions. Amendments are the only instruments capable of altering its text, holding the same hierarchical status as the Constitution itself.\n\n" +
-        "Fundamental rights aim to ensure a dignified life for all. These rights are not limited to a closed list but are exemplificative, allowing for expansion through international human rights treaties. Such treaties, when approved by a special legislative rito of two rounds in each house of Congress by 3/5 of the votes, gain the status of constitutional amendments. Otherwise, they hold a supralegal status, positioned below the Constitution but above ordinary legislation.\n\n" +
-        "Guarantees, such as the Public Ministry or constitutional remedies like habeas corpus, serve as essential mechanisms to protect these fundamental rights. While primarily intended for individuals, certain fundamental rights also apply to legal entities. Furthermore, the Constitution protects specific core subjects through cláusulas pétreas, which prohibit any amendment aimed at abolishing individual rights and guarantees, ensuring they remain preserved within the legal order.",
-      topics: ["Constitutional Law", "Fundamental Rights", "Legal Hierarchy", "Cláusulas Pétreas", "International Treaties", "Constitutional Guarantees"],
+      thesis: "The space race between superpowers drove technological advancements and successfully placed humans on the Moon.",
+      text: "During World War II, Nazi Germany developed advanced rocket technology, specifically the V2 missile, which reached 100 km in altitude and crossed the Kármán line into space. Following the war, both the United States and the Soviet Union captured German scientists and hardware. Werner Von Braun joined the United States, while Sergei Korolev led Soviet efforts using research facilities located in Germany. This technological foundation catalyzed the Cold War arms race and the subsequent space competition between the two global superpowers.\n\nThe Soviet Union achieved early victories by launching the first intercontinental ballistic missile, the R7, and putting Sputnik 1 into Earth orbit in 1957. The Soviets also launched Laika into space and achieved the first lunar impact with Luna 2, as well as photographing the far side of the Moon with Luna 3. In response, the United States established NASA in 1958, launched Explorer One, and initiated the Mercury and Gemini programs to develop orbital and spacewalk capabilities.\n\nSoviet cosmonaut Yuri Gagarin became the first human in space aboard Vostok 1 in 1961, and Alexei Leonov performed the first spacewalk during Voskhod 2. President John Kennedy committed the United States to landing a man on the Moon by the end of the decade. Despite setbacks like the Apollo 1 fire, the American Apollo program advanced through orbital tests until Apollo 11 successfully transported Neil Armstrong, Buzz Aldrin, and Michael Collins to the Moon.\n\nOn July 20, 1969, Neil Armstrong and Buzz Aldrin landed the lunar module Eagle in the Sea of Tranquility, becoming the first humans to walk on the lunar surface. They planted an American flag, deployed a laser ranging retroreflector, and collected soil samples before returning safely to Earth. Subsequent Apollo missions continued lunar exploration until the program ended due to high costs, leaving a legacy of technological progress that influences modern space exploration.",
+      topics: ["Space Race", "Cold War", "V2 missile", "Sputnik", "Apollo 11", "Lunar landing"],
       metrics: [],
     },
     points: [
       {
-        title: "Role of the Supreme Tribunal Federal",
-        startSeconds: 404,
+        title: "Early Animals in Space and Intercontinental Missiles",
+        startSeconds: 752,
         items: [
           {
-            label: "Role of the Supremo Tribunal Federal",
-            startSeconds: 421,
-            text: "The Supremo Tribunal Federal guards the Constitution and gives the final word on the interpretation and application of constitutional norms.",
-            evidence: "o tribunal encarregado de realizar a guarda da Constituição. É ele quem dá a última palavra a respeito da interpretação e da aplicação das normas constitucionais",
+            label: "First animals in space",
+            startSeconds: 779,
+            text: "The first animals sent into space were flies launched by the United States in 1947 to study radiation effects at 110 km of altitude, and they returned alive.",
+            evidence: "Em 1947, os Estados Unidos queriam estudar os efeitos da radiação em altas altitudes. E eles colocaram então moscas em um foguete que subiu 110 km de altura",
           },
         ],
       },
       {
-        title: "Fundamental Rights and Guarantees",
-        startSeconds: 524,
+        title: "The American Response and the Gemini Program",
+        startSeconds: 1607,
         items: [
           {
-            label: "Difference between rights and guarantees",
-            startSeconds: 783,
-            text: "Rights are values protected by the Carta Magna, while guarantees serve as protection instruments and mechanisms for those rights, such as constitutional remedies and public institutions.",
-            evidence: "As garantias, por mais que estejam ligadas aos direitos, a sua função é de servir de instrumento de proteção a estes direitos. Então, as garantias são grandes mecanismos, grandes instituições de proteção aos direitos fundamentais",
+            label: "Kennedy's lunar landing goal",
+            startSeconds: 1699,
+            text: "Following the global impact of Yuri Gagarin's flight, John Kennedy committed the United States to landing a man on the moon and returning him safely before the end of the 1960s.",
+            evidence: "Em 25 de maio de 61, fez um discurso que entrou pra história anunciando que até o final da década os Estados Unidos iam mandar um homem pra lua e trazê-lo de volta em segurança",
           },
         ],
       },
       {
-        title: "Cláusulas Pétreas and Exercises",
-        startSeconds: 1499,
+        title: "Conspiracy Theories and the Legacy of the Space Race",
+        startSeconds: 2937,
         items: [
           {
-            label: "Definition of Cláusulas Pétreas",
-            startSeconds: 1519,
-            text: "Art. 60, parágrafo 4º of the Constitution prohibits amendments tending to abolish individual rights and guarantees, which can only be altered to expand their protection.",
-            evidence: "não se admite nem sequer proposta de emenda tendente a abolir, dentre outras coisas, os direitos e garantias individuais",
+            label: "Cancellation of Apollo missions",
+            startSeconds: 3208,
+            text: "Following the Apollo program, missions to the moon were cancelled due to their high cost, leaving Americans as the only ones who have walked on the moon.",
+            evidence: "Mas depois do programa Apollo, as missões até a lua foram canceladas por causa do seu alto custo. Então, até hoje os americanos foram os únicos que pisaram na lua",
           },
         ],
       },
     ],
     mindMap: {
-      root: "The Constitution is the supreme legal framework defining state structure and fundamental rights.",
+      root: "The space race between superpowers drove technological advancements and successfully placed humans on the Moon.",
       branches: [
         {
-          label: "Introduction to Federal Constitution",
-          startSeconds: 12,
+          label: "Fascination with the Moon and Nazi Rocket Technology",
+          startSeconds: 11,
           children: [
-            { label: "Synonyms for the Federal Constitution", startSeconds: 102 },
-            { label: "Content of the Constitution", startSeconds: 126 },
-            { label: "Hierarchical position of the Constitution", startSeconds: 154 },
+            { label: "First science fiction film about space", startSeconds: 112 },
+            { label: "Nazi rocket research as a foundation", startSeconds: 219 },
+            { label: "Development of the V2 missile", startSeconds: 272 },
+            { label: "V2 speed and altitude milestone", startSeconds: 300 },
           ],
         },
         {
-          label: "Structure and Amendments",
-          startSeconds: 217,
+          label: "The Cold War and the Post-War Division of Technology",
+          startSeconds: 329,
           children: [
-            { label: "Structure of the permanent part", startSeconds: 223 },
-            { label: "Titles 1 to 5", startSeconds: 239 },
-            { label: "Titles 6 to 9", startSeconds: 258 },
-            { label: "Instrument for constitutional amendment", startSeconds: 346 },
+            { label: "Post-war political division of the world", startSeconds: 329 },
+            { label: "Capture of Nazi rocket technology", startSeconds: 476 },
+            { label: "Soviet atomic bomb development", startSeconds: 560 },
+            { label: "First photographs of Earth from space", startSeconds: 676 },
+            { label: "Development of advanced post-war rockets", startSeconds: 729 },
           ],
         },
         {
-          label: "Role of the Supreme Tribunal Federal",
-          startSeconds: 404,
+          label: "Early Animals in Space and Intercontinental Missiles",
+          startSeconds: 752,
           children: [
-            { label: "Role of the Supremo Tribunal Federal", startSeconds: 421 },
-            { label: "Importance of STF jurisprudence", startSeconds: 435 },
+            { label: "First animals in space", startSeconds: 779 },
+            { label: "First dogs to return safely", startSeconds: 823 },
+            { label: "First intercontinental ballistic missile", startSeconds: 943 },
           ],
         },
         {
-          label: "Fundamental Rights and Guarantees",
-          startSeconds: 524,
+          label: "Sputnik and the American Reaction",
+          startSeconds: 963,
           children: [
-            { label: "Structure of Fundamental Rights and Guarantees", startSeconds: 538 },
-            { label: "Concept of fundamental rights", startSeconds: 623 },
-            { label: "Difference between rights and guarantees", startSeconds: 783 },
-            { label: "Holders of fundamental rights", startSeconds: 1006 },
-            { label: "Open list of fundamental rights", startSeconds: 1148 },
+            { label: "First satellite launch", startSeconds: 963 },
+            { label: "American satellite launch failure", startSeconds: 1121 },
+            { label: "Second Soviet satellite", startSeconds: 1168 },
+            { label: "First American satellite launch", startSeconds: 1273 },
+            { label: "Creation of NASA", startSeconds: 1308 },
           ],
         },
         {
-          label: "International Treaties and Legal Status",
-          startSeconds: 1162,
+          label: "Soviet Lunar Probes and the First Human in Space",
+          startSeconds: 1380,
           children: [
-            { label: "Human rights treaties status", startSeconds: 1235 },
-            { label: "Constitutional status examples", startSeconds: 1409 },
-            { label: "Supralegal status for treaties", startSeconds: 1435 },
+            { label: "Luna 2 lunar impact", startSeconds: 1406 },
+            { label: "Luna 3 lunar photography", startSeconds: 1425 },
+            { label: "Yuri Gagarin first human spaceflight", startSeconds: 1517 },
+            { label: "Gagarin's view of Earth", startSeconds: 1571 },
           ],
         },
         {
-          label: "Cláusulas Pétreas and Exercises",
-          startSeconds: 1499,
+          label: "The American Response and the Gemini Program",
+          startSeconds: 1607,
           children: [
-            { label: "Definition of Cláusulas Pétreas", startSeconds: 1519 },
-            { label: "Foreigners and Fundamental Rights", startSeconds: 1621 },
-            { label: "Approval of Human Rights Treaties", startSeconds: 1689 },
-            { label: "Treaties with Constitutional Amendment Status", startSeconds: 1700 },
-            { label: "Rights of Legal Entities in art. 5º", startSeconds: 1785 },
+            { label: "Kennedy's lunar landing goal", startSeconds: 1699 },
+            { label: "Soviet Voskhod 1 mission", startSeconds: 1983 },
+            { label: "First human spacewalk", startSeconds: 2054 },
+            { label: "Gemini program advancements", startSeconds: 2246 },
+            { label: "Outer Space Treaty of 1967", startSeconds: 2331 },
+          ],
+        },
+        {
+          label: "The Apollo 1 Tragedy and Soviet Setbacks",
+          startSeconds: 2362,
+          children: [
+            { label: "Apollo 1 tragedy", startSeconds: 2410 },
+            { label: "Soyuz 1 fatal mission", startSeconds: 2488 },
+            { label: "Apollo 8 lunar orbit", startSeconds: 2572 },
+          ],
+        },
+        {
+          label: "Apollo 11 and the Historic Lunar Landing",
+          startSeconds: 2615,
+          children: [
+            { label: "Apollo 11 Crew and Launch", startSeconds: 2617 },
+            { label: "Landing Site and First Steps", startSeconds: 2673 },
+            { label: "Lunar Surface Activities", startSeconds: 2775 },
+            { label: "Return and Quarantine", startSeconds: 2859 },
+          ],
+        },
+        {
+          label: "Conspiracy Theories and the Legacy of the Space Race",
+          startSeconds: 2937,
+          children: [
+            { label: "Conspiracy theories about the moon landing", startSeconds: 2987 },
+            { label: "Explanations for flag and photos", startSeconds: 3021 },
+            { label: "Cancellation of Apollo missions", startSeconds: 3208 },
+            { label: "International Space Station cooperation", startSeconds: 3282 },
           ],
         },
       ],

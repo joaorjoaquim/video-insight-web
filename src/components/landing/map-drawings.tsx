@@ -54,6 +54,8 @@ function Drawing({ parts, central, open, mode }: DrawingProps) {
     } as CSSProperties;
   };
   const sideOf = (id: string) => (nodes.get(id)?.side === -1 ? "left" : undefined);
+  // A label too long for its lines is clamped by the layout: as on the live map, the node says so and keeps it whole.
+  const whole = (id: string, label: string) => (nodes.get(id)?.clamped ? { "data-clamped": "", title: label } : undefined);
 
   return (
     <div
@@ -70,7 +72,7 @@ function Drawing({ parts, central, open, mode }: DrawingProps) {
             ))}
           </g>
         </svg>
-        <div className="mm-center" style={place("c")}>
+        <div className="mm-center" style={place("c")} {...whole("c", central)}>
           <p className="mm-eyebrow">
             <Text k="map.central" />
           </p>
@@ -82,7 +84,7 @@ function Drawing({ parts, central, open, mode }: DrawingProps) {
             const isOpen = open.includes(index);
             return (
               <li key={branch}>
-                <div className="mm-branch" data-side={sideOf(branch)} style={place(branch)}>
+                <div className="mm-branch" data-side={sideOf(branch)} style={place(branch)} {...whole(branch, part.label)}>
                   <span className="mm-index" aria-hidden="true">
                     {two(index)}
                   </span>
@@ -101,7 +103,7 @@ function Drawing({ parts, central, open, mode }: DrawingProps) {
                     {part.points.map((point, position) => {
                       const leaf = `l${index}.${position}`;
                       return (
-                        <li key={leaf} className="mm-leaf" data-side={sideOf(leaf)} style={place(leaf)}>
+                        <li key={leaf} className="mm-leaf" data-side={sideOf(leaf)} style={place(leaf)} {...whole(leaf, point.label)}>
                           <span className="mm-text">{point.label}</span>
                           {point.startSeconds !== undefined && <MapTime seconds={point.startSeconds} />}
                         </li>
