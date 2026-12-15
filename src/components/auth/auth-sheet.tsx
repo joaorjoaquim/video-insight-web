@@ -8,6 +8,7 @@ import { looksLikeInvite, readInvite } from "../../lib/auth/invite";
 import { VIDEO_PRICE } from "../../lib/credits/video-price";
 import { useT } from "../../lib/i18n";
 import type { AuthMode } from "../../types/auth";
+import { LegalSentence } from "../legal/legal-links";
 import { Sheet } from "../ui/sheet";
 import { EmailForm, type Draft } from "./email-form";
 import { GoogleLogo } from "./google-logo";
@@ -138,6 +139,8 @@ export function AuthSheet({ onClosed }: { onClosed: () => void }) {
           </button>
         ))}
       </div>
+
+      <LegalSentence text="legal.accept" className="mt-4 text-center text-[13px] leading-relaxed text-[var(--ink-3)]" />
 
       <p role="status" className="sr-only">
         {isSending ? t(`auth.sending.${mode}`) : opening}

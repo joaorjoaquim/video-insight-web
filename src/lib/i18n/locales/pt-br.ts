@@ -398,4 +398,11 @@ export const ptBr = {
   'account.delete.busy': 'Apagando…',
   'account.delete.cancel': 'Cancelar',
   'account.delete.done': 'Sua conta foi apagada.',
+
+  // Privacy and terms
+  'legal.date': 'Vale desde {day}.',
+  'legal.privacy': 'Privacidade',
+  'legal.terms': 'Termos',
+  'legal.accept': 'Ao entrar, você diz que tem 18 anos ou mais e aceita os {terms} e a {privacy}.',
+  'legal.read': 'Leia os {terms} e a {privacy}.',
 };

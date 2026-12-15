@@ -398,6 +398,13 @@ export const en = {
   'account.delete.busy': 'Deleting…',
   'account.delete.cancel': 'Cancel',
   'account.delete.done': 'Your account has been deleted.',
+
+  // Privacy and terms
+  'legal.date': 'In force since {day}.',
+  'legal.privacy': 'Privacy',
+  'legal.terms': 'Terms',
+  'legal.accept': 'By signing in, you say you are 18 or older and accept the {terms} and the {privacy} policy.',
+  'legal.read': 'Read the {terms} and the {privacy} policy.',
 };
 
 export type TranslationKey = keyof typeof en;

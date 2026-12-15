@@ -1,6 +1,7 @@
 "use client";
 import { DeleteAccount } from "../../../components/account/delete-account";
 import { DownloadData } from "../../../components/account/download-data";
+import { LegalSentence } from "../../../components/legal/legal-links";
 import PrivateHeader from "../../../components/layout/private-header";
 import { useAppSelector } from "../../../core/hooks";
 import { usePageTitle } from "../../../hooks/use-page-title";
@@ -46,6 +47,7 @@ export default function AccountPage() {
               <DeleteAccount email={user.email} />
             </section>
           )}
+          <LegalSentence text="legal.read" className="text-[15px] text-[var(--ink-3)]" />
         </div>
       </main>
     </div>
