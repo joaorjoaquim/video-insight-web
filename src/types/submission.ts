@@ -35,7 +35,7 @@ export interface InsightItem {
 export interface InsightSection {
   title: string;
   startSeconds?: number;
-  icon: string;
+  icon?: string;
   items: InsightItem[];
 }
 
@@ -85,4 +85,6 @@ export interface Submission {
   failureCode?: string;
   /** Absent on analyses older than version 2. */
   analysisVersion?: number;
+  /** Of its public link, while there is one open. */
+  shareId?: string;
 }

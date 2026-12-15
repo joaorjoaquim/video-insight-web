@@ -11,6 +11,7 @@ import { useHeaderRule } from '../hooks/use-header-rule';
 import { Reveal } from '../components/ui/reveal';
 import { ScrollToTop } from '../components/ui/scroll-to-top';
 import { usePageTitle } from '../hooks/use-page-title';
+import { JsonLd } from './components/JsonLd';
 
 export default function RootPage() {
   const router = useRouter();
@@ -217,6 +218,7 @@ function LandingPage() {
       </footer>
 
       <ScrollToTop />
+      <JsonLd />
     </div>
   );
 }

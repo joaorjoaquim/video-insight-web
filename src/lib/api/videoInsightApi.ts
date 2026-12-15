@@ -5,6 +5,7 @@ const ENDPOINTS = {
   VIDEOS: "/video",
   VIDEO: (id: string) => `/video/${id}`,
   VIDEO_STATUS: (id: string) => `/video/${id}/status`,
+  VIDEO_SHARE: (id: string) => `/video/${id}/share`,
 } as const;
 
 // Types for API responses
@@ -61,6 +62,7 @@ export interface VideoResponse {
   transcriptionId: string;
   transcription: string; // This is a string, not an array
   errorMessage: string;
+  shareId?: string;
   summary: {
     text: string;
     metrics: Array<{ label: string; value: string }>;
@@ -114,6 +116,18 @@ export const videoInsightApi = {
   // Get video status (for polling)
   getVideoStatus: async (id: string): Promise<VideoStatusResponse> => {
     const response = await api.get(ENDPOINTS.VIDEO_STATUS(id));
+    return response.data;
+  },
+
+  // Open the public link of a video, or get the one already open
+  openShare: async (id: string): Promise<{ shareId: string }> => {
+    const response = await api.post(ENDPOINTS.VIDEO_SHARE(id));
+    return response.data;
+  },
+
+  // Close it for good. `purged` is false when a copy of the page may still show for a few minutes
+  closeShare: async (id: string): Promise<{ purged: boolean }> => {
+    const response = await api.delete(ENDPOINTS.VIDEO_SHARE(id));
     return response.data;
   },
 };

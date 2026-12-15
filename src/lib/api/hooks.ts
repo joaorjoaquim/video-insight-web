@@ -6,6 +6,7 @@ import {
   videoInsightApi,
   queryKeys,
   SubmitVideoRequest,
+  type VideoResponse,
   type VideosResponse,
   type VideoStatus,
   type VideoSummary,
@@ -76,6 +77,23 @@ export const usePrefetchVideo = () => {
   const queryClient = useQueryClient();
   return (id: number) =>
     queryClient.prefetchQuery({ ...videoQuery(String(id)), staleTime: FINISHED_VIDEO_STALE_MS });
+};
+
+/** Opens and closes the public link of a video. The video in the cache always says which one is open. */
+export const useShareLink = (id: string) => {
+  const queryClient = useQueryClient();
+  const remember = (shareId: string | undefined) =>
+    queryClient.setQueryData<VideoResponse>(queryKeys.video(id), (video) => video && { ...video, shareId });
+
+  const open = useMutation({
+    mutationFn: () => videoInsightApi.openShare(id),
+    onSuccess: ({ shareId }) => remember(shareId),
+  });
+  const close = useMutation({
+    mutationFn: () => videoInsightApi.closeShare(id),
+    onSuccess: () => remember(undefined),
+  });
+  return { open, close };
 };
 
 /**

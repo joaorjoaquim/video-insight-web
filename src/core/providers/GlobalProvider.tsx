@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { store } from '../store';
 import { useAppDispatch, useAppSelector } from '../hooks';
-import { applyRefreshedToken, forgetSession, refreshSession } from '../slices/authSlice';
+import { applyRefreshedToken, forgetSession, hasSessionCookie, refreshSession } from '../slices/authSlice';
 import { markSessionReady, setLogoutHandler, setTokenRefreshedHandler } from '../../lib/api/axios';
 import { finishSignOut, forgetSignOut, leaveThisTab, listenToOtherTabs } from '../../lib/auth/session';
 import { QueryProvider } from './QueryProvider';
@@ -17,6 +17,9 @@ function isProtectedPath(path: string | null): boolean {
   if (!path) return false;
   return PROTECTED_PREFIXES.some(p => path.startsWith(p));
 }
+
+/** Somebody who only came to read a shared summary: asking who they are would cost one call to the API per view. */
+const isPassingBy = () => window.location.pathname.startsWith('/v/') && !hasSessionCookie();
 
 const SessionUnreachable = dynamic(() => import('../../components/layout/session-unreachable'));
 
@@ -48,7 +51,7 @@ function AuthInitializer({ children }: { children: ReactNode }) {
       window.location.pathname === '/auth/callback' && !new URLSearchParams(window.location.search).has('error');
     if (isBackFromProvider) forgetSignOut();
 
-    const check = finishSignOut() ? dispatch(forgetSession()) : dispatch(refreshSession());
+    const check = finishSignOut() || isPassingBy() ? dispatch(forgetSession()) : dispatch(refreshSession());
     check.finally(markSessionReady);
 
     return listenToOtherTabs((news) => {

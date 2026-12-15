@@ -16,6 +16,7 @@ import { VideoPlayer, type VideoPlayerHandle } from "../ui/video-player";
 import { InsightsPanel } from "./insights-panel";
 import { PartsList } from "./parts-list";
 import { PrintSheet } from "./print-sheet";
+import { ShareLink } from "./share-link";
 import { SummaryPanel } from "./summary-panel";
 import { TranscriptPanel } from "./transcript-panel";
 import { VideoActions } from "./video-actions";
@@ -153,6 +154,7 @@ export function FinishedView({ video }: { video: Submission }) {
 
       <aside className="video-side">
         <PartsList sections={sections} playhead={playhead} onSeek={seek} />
+        {(video.analysisVersion ?? 0) >= 2 && <ShareLink video={video} />}
         <VideoActions video={video} tab={tab} />
       </aside>
       <PrintSheet video={video} />

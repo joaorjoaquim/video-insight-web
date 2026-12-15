@@ -23,20 +23,29 @@ export function readSavedLocale(): Locale | null {
   }
 }
 
-export function I18nProvider({ children }: { children: React.ReactNode }) {
+interface I18nProviderProps {
+  /** Fixes the language of what is inside, whatever the visitor chose for the rest of the site. */
+  locale?: Locale;
+  children: React.ReactNode;
+}
+
+export function I18nProvider({ locale: fixed, children }: I18nProviderProps) {
   // The server and the first client render both use DEFAULT_LOCALE, so hydration matches; a saved choice is applied
   // after mount, together with the `lang` attribute.
-  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+  const [chosen, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+  const locale = fixed ?? chosen;
 
   useEffect(() => {
+    if (fixed) return;
     const saved = readSavedLocale();
     if (saved && saved !== DEFAULT_LOCALE) {
       setLocaleState(saved);
       document.documentElement.lang = LOCALE_TAG[saved];
     }
-  }, []);
+  }, [fixed]);
 
   const setLocale = useCallback((l: Locale) => {
+    if (fixed) return;
     setLocaleState(l);
     document.documentElement.lang = LOCALE_TAG[l];
     try {
@@ -44,7 +53,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Storage unavailable: the choice holds for this session only.
     }
-  }, []);
+  }, [fixed]);
 
   const t = useCallback((key: TranslationKey): string => translate(locale, key), [locale]);
 

@@ -40,6 +40,8 @@ src/
 │   ├── globals.css                     # Tailwind v4 @theme tokens + CSS variables (light/dark)
 │   ├── error.tsx                       # A page that broke: retry, way to the start, error code
 │   ├── not-found.tsx                   # 404: one link, to the videos or to the start
+│   ├── v/[id]/                         # Public page of a summary: page, not-found.tsx and card.png/ (its picture in a chat)
+│   ├── api/shared/[id]/purge/route.ts  # Drops the copy of a page whose link was closed; the API calls it
 │   ├── auth/callback/page.tsx          # Where a provider's sign-in lands: waits for the session check, reads only ?error=
 │   └── (private)/
 │       ├── layout.tsx                  # Private layout (passthrough, no auth guard)
@@ -76,6 +78,8 @@ src/
 │   │   ├── finished-view.tsx           # Title, player, tabs, parts; where each thing goes is CSS (.video-page)
 │   │   ├── summary-panel.tsx, insights-panel.tsx, transcript-panel.tsx
 │   │   ├── parts-list.tsx, seek-button.tsx, video-actions.tsx
+│   │   ├── share-link.tsx              # The owner's button: opens, copies, sends and closes the public link
+│   │   ├── shared-view.tsx, video-slot.tsx, report-form.tsx   # What a visitor sees on /v/[id]
 │   │   ├── print-map.tsx               # The mind map on a landscape page of the document
 │   │   ├── print-sheet.tsx             # The document, on paper or PDF; mounted only while printing
 │   │   └── processing-view.tsx, failed-view.tsx
@@ -118,6 +122,7 @@ src/
 │       └── dialogSlice.ts             # Dialog state: isOpen, mode (login|signup), notice
 │
 ├── lib/
+│   ├── shared.ts                       # GET /shared/:id for the page, its metadata and its card, in one cache tag
 │   ├── utils.ts                        # cn() (clsx+twMerge), formatDuration(seconds→"M:SS")
 │   ├── api/
 │   │   ├── axios.ts                    # Axios instance: waits for the session, adds the token, renews it once on a 401
@@ -154,6 +159,7 @@ src/
 | `/wallet` | Private | Credits ("Créditos"): balance, history by video, invitation, promo code |
 | `/account` | Private | Takes a copy of everything (`lib/api/account.ts`, ten videos a page) and deletes the account, which asks for the e-mail typed |
 | `/submissions/[id]` | Private | Summary / Mind map / Outline / Insights / Transcript tabs for a completed video |
+| `/v/[id]` | Public | A summary whose owner opened a link. Static, revalidated every 5 min, `noindex`, in the language of the analysis |
 | `/auth/callback` | Public | End of a provider's sign-in. The cookie says who it is, never the address |
 
 > **Note:** The `(private)` route group layout is a passthrough — it has no auth guard. Auth is enforced implicitly by Redux state and the `GlobalProvider` `AuthInitializer`, but there is no middleware-level route protection.
@@ -205,6 +211,9 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 | GET | `/video` | List all user videos |
 | GET | `/video/:id` | Get video detail (summary, transcript, insights, mindMap) |
 | GET | `/video/:id/status` | Polling endpoint: `{ status, progress? }` |
+| POST, DELETE | `/video/:id/share` | Open or close the public link → `{ shareId }`, `{ purged }` |
+| GET | `/shared/:id` | What a link shows; asked by the server only, 404 unknown, 410 closed |
+| POST | `/shared/:id/report` | Report of a visitor, plain `fetch` without credentials |
 
 ### Video Statuses
 `pending` → `downloaded` → `transcribing` → `completed` | `failed`
@@ -308,6 +317,11 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 - Only a 401 from the refresh signs the person out. No answer at all (API down, offline) shows `SessionUnreachable` on private pages
 - A logout clears the query cache
 
+### Public page of a summary
+- `/v/[id]` is drawn once and kept; a view costs nothing to the API. On `/v/` without the `sv_session` cookie `GlobalProvider` does not check the session, so every link that leaves the page is a plain `<a>` and the next page checks it
+- Closing: the API marks the link and calls the purge route, which asks the API again without cache and only then clears the tag `share:<id>`. If that fails the page expires by itself
+- A closed link is 404 in the page (the App Router has no 410) and 410 in the card
+
 ---
 
 ## Conventions
@@ -330,6 +344,7 @@ Language support is implemented via a lightweight React context — no URL restr
 - **Default (D-030):** PT-BR for every visitor without a saved choice. The server HTML is always PT-BR with `<html lang="pt-BR">`, PT-BR metadata, Open Graph (`og:locale` pt_BR, alternate en_US), JSON-LD and the generated card `src/app/opengraph-image.tsx` (fonts in `assets/og/`, OFL). The page stays static: no `cookies()`/`headers()`.
 - **Config:** `src/lib/i18n/config.ts` (no "use client", so Server Components can import it): `DEFAULT_LOCALE`, `LOCALE_TAG` (BCP 47 for `lang` and `Intl`), `translate(locale, key)`.
 - **Provider:** `src/lib/i18n/index.tsx` — wraps the app in `layout.tsx` via `<I18nProvider>`; server and first client render use `DEFAULT_LOCALE` (no hydration mismatch); a saved `en` is applied after mount together with `document.documentElement.lang`.
+- **Fixed language:** `<I18nProvider locale>` around a part of a page (the shared summary) ignores the saved choice; put `lang` on its element.
 - **Hooks:** `useT()` returns the translation function; `useI18n()` returns `{ locale, setLocale }`; `setLocale` also sets `lang` in the same tick.
 - **Locales:** `src/lib/i18n/locales/en.ts` (English) + `pt-br.ts` (Portuguese Brazil)
 - **Persistence:** `localStorage.locale` holds only an explicit choice; `navigator.language` is not read.

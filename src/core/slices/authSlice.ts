@@ -11,6 +11,9 @@ function setSessionCookie(): void {
   }
 }
 
+/** Whether this browser had a session the last time it was here. The API has the last word. */
+export const hasSessionCookie = () => /(?:^|;\s*)sv_session=1/.test(document.cookie);
+
 function clearSessionCookie(): void {
   if (typeof window !== 'undefined') {
     document.cookie = 'sv_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';

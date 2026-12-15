@@ -960,6 +960,105 @@
 .map-skeleton { height: min(560px, 60vh); border-radius: 10px; background: var(--rule-soft); }
 .skeleton { animation: skeleton-breathe 1.6s ease-in-out infinite; }
 
+/* ─── A shared summary ─── */
+.shared-page { min-height: 100vh; background: var(--briefing-bg); }
+/* Here the title only says which video it is: what the page has to say is the thesis. */
+.shared-page .video-title { max-width: 34em; font-size: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem); line-height: 1.18; }
+.shared-page .thesis {
+  font-size: clamp(1.875rem, 1.45rem + 1.9vw, 2.875rem);
+  line-height: 1.12;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+.shared-page .reading { max-width: none; }
+.shared-page .reading > :not(.thesis) { max-width: 68ch; }
+.shared-page .thesis + p { margin-top: 1.4em; }
+.credit { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+.credit a { position: relative; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
+.credit a::after { content: ''; position: absolute; inset: -12px 0; }
+.credit a:hover { color: var(--ink-1); }
+.shared-heading {
+  margin-bottom: 20px;
+  font-family: var(--font-display-br), Georgia, serif;
+  font-size: clamp(1.75rem, 1.5rem + 0.9vw, 2.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.shared-points,
+.shared-map { margin-top: 64px; }
+/* The panel's own heading belongs to the tabs of the owner's page. This one has another, on screen. */
+.shared-points h2.sr-only { display: none; }
+.shared-points .insight-part h3 { font-size: 1.375rem; }
+.invitation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  margin-top: 72px;
+  padding-top: 36px;
+  border-top: 1px solid var(--ink-1);
+}
+.invitation .shared-heading { margin-bottom: 6px; }
+.invitation p { color: var(--ink-2); text-wrap: pretty; }
+.invitation .composer-button { display: inline-flex; align-items: center; justify-content: center; }
+.shared-foot { margin-top: 56px; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+.shared-foot .quiet-button { margin: 6px 0 0 -10px; font-weight: 500; color: var(--ink-3); text-decoration-color: var(--rule-strong); text-decoration-thickness: 1px; }
+
+/* Before the summary there is no room for a list: the parts lie side by side, as the line of the video. */
+@media (max-width: 1023px) {
+  .shared-page .video-side { min-width: 0; margin-block: 10px 30px; }
+  .shared-page .parts { margin-bottom: 0; }
+  .shared-page .parts .section-title { margin-bottom: 8px; font-size: 14px; }
+  .shared-page .parts ol {
+    display: flex;
+    gap: 4px;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow-x: auto;
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+  }
+  .shared-page .parts li { flex: 1 0 132px; border: 0; }
+  .shared-page .parts button {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    height: 100%;
+    padding: 7px 8px 8px 0;
+    border-top: 3px solid var(--rule-strong);
+    border-radius: 0;
+    font-size: 14px;
+  }
+  .shared-page .parts button[aria-current] { border-top-color: var(--play); background: none; }
+}
+@media (max-width: 639px) {
+  .invitation .composer-button { width: 100%; }
+}
+
+@media (min-width: 1024px) {
+  .shared-page .video-page > .video-top { margin-bottom: 30px; }
+}
+
+.share-link { max-width: 420px; margin-bottom: 20px; }
+.share-link [aria-busy="true"] { opacity: 0.6; }
+.share-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 4px; margin-top: 10px; }
+.share-actions a { display: inline-flex; align-items: center; }
+/* A row that starts with a quiet button starts with its text, not with the room around it. */
+.share-actions[data-quiet] { margin: 8px 0 0 -10px; }
+.share-question { margin-top: 12px; font-size: 15px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+/* In one line they give back the room the link takes, and the column still ends on the first screen. */
+.share-link + .video-actions { flex-direction: row; flex-wrap: wrap; }
+/* It takes the focus only to be read first. */
+.share-question p:focus-visible { outline: none; }
+.share-status { font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.share-status:not(:empty) { margin-top: 8px; }
+
+textarea.field { display: block; height: auto; min-height: 112px; padding-block: 10px; line-height: 1.45; resize: vertical; }
+.choice { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; line-height: 1.35; cursor: pointer; }
+.choice input { flex: none; width: 18px; height: 18px; accent-color: var(--ink-1); }
+
 /* ─── Paper ─── */
 .print-sheet { display: none; }
 @media print {
@@ -968,7 +1067,7 @@
     @bottom-right { content: counter(page) " / " counter(pages); font: 8pt "IBM Plex Sans", sans-serif; color: #6b6e76; }
   }
   html, body { background: #fff !important; }
-  body > *:not(.print-sheet) { display: none !important; }
+  body:not(:has(.shared-page)) > *:not(.print-sheet) { display: none !important; }
   @page map { size: landscape; margin: 14mm 15mm; }
   .print-sheet {
     /* The page may be in the dark theme; paper never is. */

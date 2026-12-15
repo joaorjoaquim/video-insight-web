@@ -4,7 +4,6 @@ import { GlobalProvider } from "../core/providers/GlobalProvider";
 import { AuthDialog } from '../components/AuthDialog';
 import { I18nProvider } from "../lib/i18n";
 import { ViewTransitions } from "next-view-transitions";
-import { JsonLd } from "./components/JsonLd";
 import { SkipLink } from "../components/ui/skip-link";
 import { DEFAULT_LOCALE, LOCALE_TAG, translate } from "../lib/i18n/config";
 import { THEME_SCRIPT } from "../lib/theme";
@@ -71,7 +70,6 @@ export default function RootLayout({
               <AuthDialog />
             </GlobalProvider>
           </I18nProvider>
-          <JsonLd />
         </body>
       </html>
     </ViewTransitions>
