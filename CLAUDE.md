@@ -24,7 +24,7 @@ API base: configured via `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:5
 | PDF export | The browser's print, on a sheet of its own (`components/video/print-sheet.tsx`) |
 | Date utils | `Intl` via `toLocaleDateString(LOCALE_TAG[locale])` (`dayjs` still in package.json, unused; T0.14) |
 | Validation schema | @sinclair/typebox |
-| Component primitives | Radix UI (Dialog, Accordion, Tabs, Label, Slot) |
+| Component primitives | Radix UI (Dialog, Tabs, Label) |
 | Page transitions | next-view-transitions (View Transitions API) |
 | I18n | Custom React context (EN + PT-BR; no routing restructure) |
 
@@ -35,7 +35,7 @@ API base: configured via `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:5
 ```
 src/
 ├── app/
-│   ├── page.tsx                        # Landing page (public) → redirects to /dashboard if authed
+│   ├── page.tsx                        # Landing page: static Server Component, one component per section (components/landing/)
 │   ├── layout.tsx                      # Root layout: Inter font, GlobalProvider, AuthDialog
 │   ├── globals.css                     # Tailwind v4 @theme tokens + CSS variables (light/dark)
 │   ├── error.tsx                       # A page that broke: retry, way to the start, error code
@@ -93,14 +93,11 @@ src/
 │   │   ├── use-map-camera.ts           # Pan, zoom, pinch and framing; camera in a ref, written to the DOM
 │   │   ├── use-animated-layout.ts      # requestAnimationFrame interpolation between layouts
 │   │   └── use-idea-map-play.ts        # Clock of "Percorrer" (walk-through), shared by both views
-│   ├── faq/
-│   │   └── faq-accordion.tsx           # Radix Accordion with markdown-like rendering
+│   ├── landing/                        # See "Landing page"
 │   └── ui/
 │       ├── sheet.tsx                   # Modal: bottom sheet with pull-to-close below 768 px, centered dialog above
-│       ├── reveal.tsx                  # Scroll-triggered reveal wrapper (<Reveal delay={0-5}>)
 │       ├── scroll-to-top.tsx           # Fixed scroll-to-top button (appears after 400px scroll)
 │       ├── tabs.tsx                    # Radix Tabs wrapper
-│       ├── accordion.tsx               # Radix Accordion wrapper
 │       ├── input.tsx                   # Input field
 │       └── label.tsx                   # Form label
 │
@@ -108,8 +105,7 @@ src/
 │   ├── use-theme.ts                    # Current theme + toggle
 │   ├── use-sheet-drag.ts               # Pull-to-close gesture of the Sheet
 │   ├── use-keyboard-inset.ts           # Keeps a Sheet with a field above the phone's keyboard
-│   ├── use-header-rule.ts              # True once the page scrolled under the header
-│   └── use-intersection.ts             # IntersectionObserver hook for scroll-triggered reveals
+│   └── use-header-rule.ts              # True once the page scrolled under the header
 │
 ├── core/
 │   ├── store.ts                        # Redux store (auth + dialog reducers)
@@ -132,7 +128,9 @@ src/
 │   ├── auth/                           # session.ts (see Session), password-rules.ts, auth-error.ts (answer of the API → code), invite.ts (?ref=)
 │   ├── credits/                        # video-price.ts, history.ts
 │   ├── i18n/
-│   │   ├── config.ts                   # Plain module (server-safe): Locale, DEFAULT_LOCALE ("pt-br"), LOCALE_TAG, translate()
+│   │   ├── config.ts                   # Plain module (server-safe): Locale, DEFAULT_LOCALE ("pt-br"), LOCALE_TAG
+│   │   ├── translate.ts                # translate(locale, key), server only: it holds both languages
+│   │   ├── words.ts                    # loadWords(locale): English is fetched on demand
 │   │   ├── index.tsx                   # I18nProvider, useT(), useI18n() hooks; saved choice in localStorage, no browser detection
 │   │   └── locales/
 │   │       ├── en.ts                   # English translations (~120 keys)
@@ -317,6 +315,13 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 - Only a 401 from the refresh signs the person out. No answer at all (API down, offline) shows `SessionUnreachable` on private pages
 - A logout clears the query cache
 
+### Landing page
+- `src/app/page.tsx` is a static Server Component. Interface sentences go through `<Text k="…">`, which follows the language button; a section that reads the recorded result is a client component that calls `useExample()`
+- `src/content/landing-example.ts` holds one real analysis in both languages, never edited, only cut. The browser must not import a value from it (it would carry both languages): Portuguese comes by props from the page, English through `english-example.tsx`, fetched when the page is in English
+- `landing-player.tsx` is one player and one playhead for the page: any time calls `usePlayer().seek(seconds)`. The player is a fixed dock, mounted at the first press and never moved
+- The map is drawn on the server in two shapes (`map-drawings.tsx`, the product's own layout) and a container query shows one. `explorable-map.tsx` puts the live map in the same box on request
+- Probe: `scripts/landing-check.mjs` in the workspace; it reads the copy from the table of `docs/specs/T3.1.md`
+
 ### Public page of a summary
 - `/v/[id]` is drawn once and kept; a view costs nothing to the API. On `/v/` without the `sv_session` cookie `GlobalProvider` does not check the session, so every link that leaves the page is a plain `<a>` and the next page checks it
 - Closing: the API marks the link and calls the purge route, which asks the API again without cache and only then clears the tag `share:<id>`. If that fails the page expires by itself
@@ -342,10 +347,11 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 Language support is implemented via a lightweight React context — no URL restructuring, no next-intl.
 
 - **Default (D-030):** PT-BR for every visitor without a saved choice. The server HTML is always PT-BR with `<html lang="pt-BR">`, PT-BR metadata, Open Graph (`og:locale` pt_BR, alternate en_US), JSON-LD and the generated card `src/app/opengraph-image.tsx` (fonts in `assets/og/`, OFL). The page stays static: no `cookies()`/`headers()`.
-- **Config:** `src/lib/i18n/config.ts` (no "use client", so Server Components can import it): `DEFAULT_LOCALE`, `LOCALE_TAG` (BCP 47 for `lang` and `Intl`), `translate(locale, key)`.
-- **Provider:** `src/lib/i18n/index.tsx` — wraps the app in `layout.tsx` via `<I18nProvider>`; server and first client render use `DEFAULT_LOCALE` (no hydration mismatch); a saved `en` is applied after mount together with `document.documentElement.lang`.
-- **Fixed language:** `<I18nProvider locale>` around a part of a page (the shared summary) ignores the saved choice; put `lang` on its element.
-- **Hooks:** `useT()` returns the translation function; `useI18n()` returns `{ locale, setLocale }`; `setLocale` also sets `lang` in the same tick.
+- **Config:** `src/lib/i18n/config.ts` (no "use client", so Server Components can import it): `DEFAULT_LOCALE`, `LOCALE_TAG` (BCP 47 for `lang` and `Intl`).
+- **Server text:** `translate(locale, key)` from `src/lib/i18n/translate.ts`, for metadata, cards and Server Components. It holds both languages: a client file that imports it sends English (about 6 kB) to everybody.
+- **Provider:** `src/lib/i18n/index.tsx` — wraps the app in `layout.tsx` via `<I18nProvider>`; server and first client render use Portuguese (no hydration mismatch). English is a chunk of its own, fetched before React starts when "en" is saved, or at the first sign of a press on the button; words, `locale` and `<html lang>` change in the same paint. If it cannot be fetched the page stays in Portuguese and the next press asks again.
+- **Fixed language:** `<I18nProvider locale words>` around a part of a page (the shared summary) ignores the saved choice; put `lang` on its element. For English the server passes the words too, so the first render in the browser has them.
+- **Hooks:** `useT()` returns the translation function; `useI18n()` returns `{ locale, setLocale, t }`.
 - **Locales:** `src/lib/i18n/locales/en.ts` (English) + `pt-br.ts` (Portuguese Brazil)
 - **Persistence:** `localStorage.locale` holds only an explicit choice; `navigator.language` is not read.
 - **Toggle UI:** the landing and both header buttons show the language they switch to ("EN" while in Portuguese) and are named `lang.switchTo` ("Mudar para English (EN)"); the landing button is visible at every width.
@@ -359,13 +365,10 @@ When adding new UI strings, add the key to both locale files before using `t("ke
 
 All motion is CSS-transition-based — no animation library.
 
-- **Scroll reveals:** `<Reveal delay={0-5}>` (`src/components/ui/reveal.tsx`) wraps any element. Uses `useIntersection` (`src/hooks/use-intersection.ts`) with a 120ms deferred setup to ensure the browser renders `opacity: 0` before the observer fires.
-- **CSS classes:** `.reveal-wrap` / `.reveal-item` in `globals.css` handle opacity + translateY transitions. `--stagger: 150ms` drives sequential child animations.
 - **Page transitions:** `next-view-transitions` wraps `<html>` in `layout.tsx`; uses the native View Transitions API for cross-page fade.
-- **Loaders:** `.bars-loader` and `.logo-bars` are pure CSS keyframe animations defined in `globals.css`.
+- **Loaders:** `.bars-loader` is a pure CSS keyframe animation defined in `globals.css`.
 - **Motion tokens:** `--d-fast`, `--d-normal`, `--d-slow`, `--ease-out` defined in `globals.css`.
 
-To add a reveal to a section, wrap it: `<Reveal delay={1}>...</Reveal>` (delay 0–5 maps to `n * --stagger`).
 
 ---
 

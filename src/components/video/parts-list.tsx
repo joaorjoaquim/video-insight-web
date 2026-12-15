@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { useT } from "../../lib/i18n";
-import { formatDuration } from "../../lib/utils";
+import { formatDuration } from "../../lib/utils/format-duration";
 import { useCurrentIndex, type Playhead } from "../../lib/video/playhead";
 import type { InsightSection } from "../../types/submission";
 

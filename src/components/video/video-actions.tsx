@@ -1,14 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useI18n, useT } from "../../lib/i18n";
+import { useI18n } from "../../lib/i18n";
 import type { VideoTab } from "../../lib/video/to-markdown";
 import type { Submission } from "../../types/submission";
 
 type What = "tab" | "all";
 
 export function VideoActions({ video, tab }: { video: Submission; tab: VideoTab }) {
-  const t = useT();
-  const { locale } = useI18n();
+  const { t, locale } = useI18n();
   const [result, setResult] = useState<{ what: What; ok: boolean } | null>(null);
 
   useEffect(() => {
@@ -20,7 +19,7 @@ export function VideoActions({ video, tab }: { video: Submission; tab: VideoTab 
   const copy = async (what: What) => {
     try {
       const { toMarkdown } = await import("../../lib/video/to-markdown");
-      await navigator.clipboard.writeText(toMarkdown(video, what === "all" ? "all" : tab, locale));
+      await navigator.clipboard.writeText(toMarkdown(video, what === "all" ? "all" : tab, { t, locale }));
       setResult({ what, ok: true });
     } catch {
       setResult({ what, ok: false });

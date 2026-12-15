@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { translate } from "../../../../lib/i18n/config";
+import { translate } from "../../../../lib/i18n/translate";
 import { localeOf } from "../../../../lib/shared";
 import { formatDuration } from "../../../../lib/utils";
 import { cleanTitle } from "../../../../lib/utils/clean-title";

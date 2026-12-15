@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 
 export interface Playhead {
   set: (seconds: number | null) => void;
@@ -43,4 +43,12 @@ export function useCurrentIndex(playhead: Playhead, starts: Array<number | undef
   }, [playhead, starts]);
 
   return useSyncExternalStore(playhead.subscribe, getIndex, () => -1);
+}
+
+const STOPPED = createPlayhead();
+
+/** Which of these times is being played, or null. They come in any order, and without a playhead none ever is. */
+export function useCurrentStart(playhead: Playhead | undefined, times: Array<number | undefined>): number | null {
+  const starts = useMemo(() => times.filter((time) => time !== undefined).sort((a, b) => a - b), [times]);
+  return starts[useCurrentIndex(playhead ?? STOPPED, starts)] ?? null;
 }

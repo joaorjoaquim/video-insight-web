@@ -13,10 +13,11 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 /**
  * Where every node is right now, on the way from what was on screen to the target layout.
- * The first layout grows out of the center node; later ones glide (leaves start on their branch).
+ * The first layout grows out of the center node, unless `growsIn` is false; later ones glide (leaves start on
+ * their branch).
  * One requestAnimationFrame loop; under reduced motion the target is shown at once.
  */
-export function useAnimatedLayout(layout: MapLayout | null): Map<string, Shown> {
+export function useAnimatedLayout(layout: MapLayout | null, growsIn = true): Map<string, Shown> {
   const [, repaint] = useReducer((count: number) => count + 1, 0);
   const shown = useRef(new Map<string, Shown>());
   const lastMode = useRef<string | null>(null);
@@ -25,7 +26,7 @@ export function useAnimatedLayout(layout: MapLayout | null): Map<string, Shown> 
     if (!layout) return;
     const { nodes, mode } = layout;
     const first = lastMode.current === null;
-    const still = prefersReducedMotion() || (!first && lastMode.current !== mode);
+    const still = prefersReducedMotion() || (first ? !growsIn : lastMode.current !== mode);
     lastMode.current = mode;
 
     if (still) {
@@ -68,6 +69,7 @@ export function useAnimatedLayout(layout: MapLayout | null): Map<string, Shown> 
       if (moving) frame = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(frame);
+    // `growsIn` only speaks of the first layout.
   }, [layout]);
 
   return shown.current;

@@ -1,12 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { DEFAULT_LOCALE, translate } from "../lib/i18n/config";
+import { DEFAULT_LOCALE } from "../lib/i18n/config";
+import { translate } from "../lib/i18n/translate";
 
 // Social card, generated once at build. Satori renders inline styles only (no CSS variables, no next/font), so the
 // house tokens are written as hex values from globals.css and the fonts are read from assets/og (OFL, unmodified).
 // Layout: docs/audit/2026-12-14/T2.13-card-shape.md.
-export const alt = translate(DEFAULT_LOCALE, "meta.og.alt");
+export const alt = translate(DEFAULT_LOCALE, "meta.card.alt");
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -30,7 +31,7 @@ export default async function OpengraphImage() {
   const lead = t("landing.hero.headline").split(" ");
   const accent = t("landing.hero.headlineAccent");
   const tail = t("landing.hero.headlineSuffix").split(" ");
-  const eyebrow = `${t("landing.hero.badge1")} · ${t("landing.hero.badge2")}`.toUpperCase();
+  const eyebrow = t("landing.hero.note").replace(/\.$/, "").toUpperCase();
 
   return new ImageResponse(
     (

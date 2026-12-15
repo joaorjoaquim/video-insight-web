@@ -1,8 +1,8 @@
 "use client";
 import type { ReactNode } from "react";
+import { clsx } from "clsx";
 import { useTheme } from "../../hooks/use-theme";
-import { useI18n, useT } from "../../lib/i18n";
-import { cn } from "../../lib/utils";
+import { preloadLocale, useI18n, useT } from "../../lib/i18n";
 
 // Drawn here instead of taken from the icon package, which the landing page would otherwise load for two icons.
 function Icon({ children }: { children: ReactNode }) {
@@ -24,14 +24,17 @@ function Icon({ children }: { children: ReactNode }) {
 }
 
 export function LanguageButton({ className }: { className?: string }) {
-  const { locale, setLocale } = useI18n();
-  const t = useT();
+  const { locale, setLocale, t } = useI18n();
+  const other = locale === "en" ? "pt-br" : "en";
+  const preload = () => preloadLocale(other);
   return (
     <button
       type="button"
-      onClick={() => setLocale(locale === "en" ? "pt-br" : "en")}
+      onPointerEnter={preload}
+      onFocus={preload}
+      onClick={() => setLocale(other)}
       aria-label={t("lang.switchTo")}
-      className={cn("header-control header-control-text", className)}
+      className={clsx("header-control header-control-text", className)}
     >
       {t("lang.toggle")}
     </button>
@@ -46,7 +49,7 @@ export function ThemeButton({ className }: { className?: string }) {
     <button
       type="button"
       onClick={toggleTheme}
-      className={cn("header-control", className)}
+      className={clsx("header-control", className)}
     >
       <span className="dark:hidden">
         <Icon>

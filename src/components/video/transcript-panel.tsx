@@ -16,9 +16,20 @@ interface TranscriptPanelProps {
   parts?: InsightSection[];
   playhead: Playhead;
   onSeek: (seconds: number) => void;
+  /** Whether the page scrolls to the line being spoken. */
+  follow?: boolean;
+  /** Language of the spoken words, when it is not the one around them. */
+  spokenLang?: string;
 }
 
-export function TranscriptPanel({ lines, parts, playhead, onSeek }: TranscriptPanelProps) {
+export function TranscriptPanel({
+  lines,
+  parts,
+  playhead,
+  onSeek,
+  follow = true,
+  spokenLang,
+}: TranscriptPanelProps) {
   const t = useT();
   const rootRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState("");
@@ -27,7 +38,7 @@ export function TranscriptPanel({ lines, parts, playhead, onSeek }: TranscriptPa
   const paragraphs = useMemo(() => toParagraphs(lines, parts), [lines, parts]);
   const starts = useMemo(() => paragraphs.flatMap(({ lines }) => lines.map((line) => line.at)), [paragraphs]);
   const current = useCurrentIndex(playhead, starts);
-  useFollow(rootRef, current, query === "");
+  useFollow(rootRef, current, follow && query === "");
 
   const matches = useMemo(() => {
     if (!query) return null;
@@ -82,6 +93,7 @@ export function TranscriptPanel({ lines, parts, playhead, onSeek }: TranscriptPa
               ranges={ranges}
               current={isHere ? current : -1}
               onSeek={onSeek}
+              lang={spokenLang}
             />
           );
         })}
@@ -95,6 +107,7 @@ interface TranscriptParagraphProps {
   ranges?: Range[];
   current: number;
   onSeek: (seconds: number) => void;
+  lang?: string;
 }
 
 /**
@@ -106,6 +119,7 @@ const TranscriptParagraph = memo(function TranscriptParagraph({
   ranges,
   current,
   onSeek,
+  lang,
 }: TranscriptParagraphProps) {
   const [isTouched, setIsTouched] = useState(false);
   const hasLines = paragraph.at !== undefined && (isTouched || current >= 0);
@@ -115,7 +129,7 @@ const TranscriptParagraph = memo(function TranscriptParagraph({
       {paragraph.heading && <h3>{paragraph.heading}</h3>}
       <div className="spoken" onPointerEnter={() => setIsTouched(true)}>
         {paragraph.at !== undefined && <SeekButton seconds={paragraph.at} onSeek={onSeek} />}
-        <p>
+        <p lang={lang}>
           {hasLines
             ? paragraph.lines.map((line) => (
                 <span key={line.index} data-at={line.at} data-now={line.index === current || undefined}>

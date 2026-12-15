@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
 import { useT } from "../../lib/i18n";
 import { cn } from "../../lib/utils";
+import { useCurrentStart, type Playhead } from "../../lib/video/playhead";
 import { stickyTop } from "../../lib/utils/sticky-top";
 import { prefersReducedMotion } from "../../lib/utils/reduced-motion";
 import { formatTime, stepMsFor, two } from "./idea-map-data";
@@ -18,6 +19,8 @@ interface IdeaCanvasProps {
   parts: IdeaPart[];
   centralIdea: string;
   onSeek?: (seconds: number) => void;
+  playhead?: Playhead;
+  initialOpen?: readonly number[];
 }
 
 // Below this stage width the two-sided map cannot stay readable: the tree hangs from a trunk in the page flow.
@@ -31,10 +34,16 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
  * The mind map: the central idea in the middle, one branch per part around it, one leaf per point,
  * every one joined by a drawn link. Positions come from `layoutMap`, never from measuring nodes.
  */
-export default function IdeaCanvas({ parts, centralIdea, onSeek }: IdeaCanvasProps) {
+export default function IdeaCanvas({ parts, centralIdea, onSeek, playhead, initialOpen }: IdeaCanvasProps) {
   const t = useT();
   const last = parts.length - 1;
   const withPoints = useMemo(() => parts.flatMap((part, index) => (part.points.length > 0 ? [index] : [])), [parts]);
+
+  const times = useMemo(
+    () => parts.flatMap((part) => [part.startSeconds, ...part.points.map((point) => point.startSeconds)]),
+    [parts]
+  );
+  const playing = useCurrentStart(playhead, times);
 
   // The stage's width and the window's height are the only things read from the page.
   const [stage, setStage] = useState<{ width: number; viewport: number } | null>(null);
@@ -61,6 +70,7 @@ export default function IdeaCanvas({ parts, centralIdea, onSeek }: IdeaCanvasPro
       const width = Math.round(element.getBoundingClientRect().width);
       setStage((previous) => (previous && previous.width === width ? previous : { width, viewport: window.innerHeight }));
     };
+    read();
     const observer = new ResizeObserver(read);
     observer.observe(element);
     return () => observer.disconnect();
@@ -81,15 +91,20 @@ export default function IdeaCanvas({ parts, centralIdea, onSeek }: IdeaCanvasPro
   // Decided once, when the stage is first measured: a short video opens whole when it fits readably.
   useLayoutEffect(() => {
     if (!stage || !mode || open !== null) return;
+    if (initialOpen) {
+      openRef.current = new Set(initialOpen);
+      setOpen(openRef.current);
+      return;
+    }
     const all = new Set(withPoints);
     let whole = parts.length <= 6;
     if (whole && mode === "sides") whole = fitScale(layoutFor(all, "sides").bounds, stage.width, stageHeight, HOME.pad) >= 0.7;
     openRef.current = whole ? all : new Set();
     setOpen(openRef.current);
-  }, [stage, mode, open, parts.length, withPoints, layoutFor, stageHeight]);
+  }, [stage, mode, open, initialOpen, parts.length, withPoints, layoutFor, stageHeight]);
 
   const layout = useMemo(() => (mode && open ? layoutFor(open, mode) : null), [mode, open, layoutFor]);
-  const shown = useAnimatedLayout(layout);
+  const shown = useAnimatedLayout(layout, initialOpen === undefined);
   const boxOf = (node: MapNode): Box => {
     const at = shown.get(node.id);
     return { x: at?.x ?? node.x, y: at?.y ?? node.y, w: node.w, h: node.h };
@@ -269,6 +284,7 @@ export default function IdeaCanvas({ parts, centralIdea, onSeek }: IdeaCanvasPro
         type="button"
         className="map-time"
         aria-label={`${t("map.seek")} ${text}`}
+        aria-current={seconds === playing || undefined}
         onClick={() => onSeek(seconds)}
         onFocus={(event) => {
           if (mode === "sides" && node && event.currentTarget.matches(":focus-visible")) camera.reveal(node, 24);

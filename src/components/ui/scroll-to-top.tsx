@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useT } from "../../lib/i18n";
+import { prefersReducedMotion } from "../../lib/utils/reduced-motion";
 
 export function ScrollToTop() {
   const t = useT();
@@ -14,7 +15,7 @@ export function ScrollToTop() {
 
   return (
     <button
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      onClick={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "instant" : "smooth" })}
       className={`scroll-top-btn${visible ? " visible" : ""}`}
       aria-label={t("scrollTop.label")}
     >

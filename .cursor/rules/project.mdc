@@ -13,7 +13,7 @@ Next.js 15 + React 19 SaaS app. Users submit public video URLs → AI generates 
 - Next.js 15 App Router + Turbopack
 - Redux Toolkit (client state) + TanStack Query v5 (server state)
 - Tailwind CSS v4 OKLCH tokens + shadcn/ui pattern
-- Radix UI primitives (Dialog, Accordion, Tabs, Label, Slot)
+- Radix UI primitives (Dialog, Tabs, Label)
 - @hugeicons/react + @hugeicons/core-free-icons (icon library)
 - Axios with Bearer token interceptor
 - jsPDF for export, dayjs for dates

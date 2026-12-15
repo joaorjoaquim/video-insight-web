@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useAppSelector } from "../../core/hooks";
 import { useHeaderRule } from "../../hooks/use-header-rule";
 import { useT } from "../../lib/i18n";
-import { formatDuration } from "../../lib/utils";
+import { formatDuration } from "../../lib/utils/format-duration";
 import { cleanTitle } from "../../lib/utils/clean-title";
 import { youtubeUrl } from "../../lib/utils/youtube";
 import { createPlayhead } from "../../lib/video/playhead";

@@ -44,7 +44,7 @@ function Sheet({ video }: { video: Submission }) {
   return (
     <article className="print-sheet">
       <header>
-        <img src="/logo-mark.webp" alt="" width={21} height={20} />
+        <img src="/logo-mark.svg" alt="" width={21} height={20} />
         <span>SummaryVideos</span>
         <span className="print-details">{details.join(" · ")}</span>
       </header>

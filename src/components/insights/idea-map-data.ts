@@ -63,7 +63,7 @@ export function centralIdeaOf(data: MindMap | undefined, title: string): string 
   return root && !GENERIC_ROOT.test(root) ? root : title;
 }
 
-export { formatDuration as formatTime } from "../../lib/utils";
+export { formatDuration as formatTime } from "../../lib/utils/format-duration";
 
 /** How long "Percorrer" stays on a part: longer when it has more points to read. */
 export const stepMsFor = (part: IdeaPart) => Math.min(6000, Math.max(3000, 2200 + 800 * part.points.length));

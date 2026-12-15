@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { useT } from "../../lib/i18n";
+import type { Playhead } from "../../lib/video/playhead";
 import type { MindMap } from "../../types/submission";
 import IdeaCanvas from "./idea-canvas";
 import { centralIdeaOf, toParts } from "./idea-map-data";
@@ -13,9 +14,13 @@ interface IdeaMapProps {
   title: string;
   onSeek?: (seconds: number) => void;
   onShowInsights: () => void;
+  /** Marks the point being played, on the map. */
+  playhead?: Playhead;
+  /** Parts the map starts with open, at once and in their places, when it takes over from a drawing of itself. */
+  initialOpen?: readonly number[];
 }
 
-export default function IdeaMap({ view, data, title, onSeek, onShowInsights }: IdeaMapProps) {
+export default function IdeaMap({ view, data, title, onSeek, onShowInsights, playhead, initialOpen }: IdeaMapProps) {
   const t = useT();
   const parts = useMemo(() => toParts(data), [data]);
 
@@ -43,7 +48,13 @@ export default function IdeaMap({ view, data, title, onSeek, onShowInsights }: I
         {pointTotal > 0 && ` · ${pointTotal} ${t(pointTotal === 1 ? "map.point" : "map.points")}`}
       </p>
       {view === "map" ? (
-        <IdeaCanvas parts={parts} centralIdea={centralIdea} onSeek={onSeek} />
+        <IdeaCanvas
+          parts={parts}
+          centralIdea={centralIdea}
+          onSeek={onSeek}
+          playhead={playhead}
+          initialOpen={initialOpen}
+        />
       ) : (
         <IdeaOutline parts={parts} centralIdea={centralIdea} onSeek={onSeek} />
       )}

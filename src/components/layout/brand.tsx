@@ -1,12 +1,12 @@
-import { cn } from "../../lib/utils";
+import { clsx } from "clsx";
 
 /** The mark and the name. `compact` drops the name on narrow phones, where the header's controls need the room. */
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <span className="flex items-center gap-2">
-      <img src="/logo-mark.webp" alt="" width={29} height={28} className="h-7 w-auto" />
+      <img src="/logo-mark.svg" alt="" width={29} height={28} className="h-7 w-auto" />
       <span
-        className={cn(
+        className={clsx(
           "font-[family-name:var(--font-display-br)] text-lg text-[var(--ink-1)]",
           compact && "max-[479px]:sr-only"
         )}

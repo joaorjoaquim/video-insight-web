@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SharedView } from "../../../components/video/shared-view";
 import { I18nProvider } from "../../../lib/i18n";
-import { LOCALE_TAG, translate } from "../../../lib/i18n/config";
+import { LOCALE_TAG } from "../../../lib/i18n/config";
+import { en } from "../../../lib/i18n/locales/en";
+import { translate } from "../../../lib/i18n/translate";
 import { localeOf, readShared } from "../../../lib/shared";
 import { cleanTitle } from "../../../lib/utils/clean-title";
 
@@ -55,7 +57,7 @@ export default async function SharedPage({ params }: SharedPageProps) {
 
   const locale = localeOf(shared);
   return (
-    <I18nProvider locale={locale}>
+    <I18nProvider locale={locale} words={locale === "en" ? en : undefined}>
       <div lang={LOCALE_TAG[locale]} className="shared-page">
         <SharedView id={id} shared={shared} />
       </div>

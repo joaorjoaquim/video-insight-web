@@ -5,7 +5,8 @@ import { AuthDialog } from '../components/AuthDialog';
 import { I18nProvider } from "../lib/i18n";
 import { ViewTransitions } from "next-view-transitions";
 import { SkipLink } from "../components/ui/skip-link";
-import { DEFAULT_LOCALE, LOCALE_TAG, translate } from "../lib/i18n/config";
+import { DEFAULT_LOCALE, LOCALE_TAG } from "../lib/i18n/config";
+import { translate } from "../lib/i18n/translate";
 import { THEME_SCRIPT } from "../lib/theme";
 import { FONT_VARIABLES } from "./fonts";
 
@@ -15,22 +16,14 @@ export const metadata: Metadata = {
     template: "%s | SummaryVideos",
   },
   description: translate(DEFAULT_LOCALE, "meta.description"),
-  keywords: [
-    "resumo de vídeo do youtube",
-    "resumir vídeo com ia",
-    "transcrição de vídeo",
-    "resumo de videoaula",
-    "mapa mental de vídeo",
-    "pontos-chave de vídeo",
-  ],
   authors: [{ name: "SummaryVideos" }],
   creator: "SummaryVideos",
   metadataBase: new URL("https://summaryvideos.com"),
   alternates: { canonical: "/" },
   // No `images` here: an explicit key would override the generated card (src/app/opengraph-image.tsx).
   openGraph: {
-    title: translate(DEFAULT_LOCALE, "meta.og.title"),
-    description: translate(DEFAULT_LOCALE, "meta.og.description"),
+    title: translate(DEFAULT_LOCALE, "meta.card.title"),
+    description: translate(DEFAULT_LOCALE, "meta.description"),
     url: "https://summaryvideos.com",
     siteName: "SummaryVideos",
     locale: "pt_BR",
@@ -39,8 +32,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: translate(DEFAULT_LOCALE, "meta.title"),
-    description: translate(DEFAULT_LOCALE, "meta.twitter.description"),
+    title: translate(DEFAULT_LOCALE, "meta.card.title"),
+    description: translate(DEFAULT_LOCALE, "meta.description"),
   },
   robots: {
     index: true,

@@ -11,7 +11,6 @@
   "dependencies": {
     "@hugeicons/core-free-icons": "^1.0.14",
     "@hugeicons/react": "^1.0.5",
-    "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-dialog": "^1.1.14",
     "@radix-ui/react-label": "^2.1.7",
     "@radix-ui/react-tabs": "^1.1.12",
@@ -22,8 +21,6 @@
     "@tanstack/react-query-devtools": "^5.83.0",
     "axios": "^1.10.0",
     "clsx": "^2.1.1",
-    "dayjs": "^1.11.13",
-    "lucide-react": "^0.525.0",
     "next": "15.5.18",
     "next-view-transitions": "^0.3.5",
     "react": "^19.0.0",
