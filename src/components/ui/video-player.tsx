@@ -72,11 +72,12 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
     const onTimeRef = useRef(onTime);
     onTimeRef.current = onTime;
 
-    const isFirst = useRef(true);
+    const toldActive = useRef(active);
     useEffect(() => {
-      if (isFirst.current) isFirst.current = false;
-      else onActiveChange?.(active);
-      // Only a change of state is news, not a new callback.
+      // Only a change of state is news: not a new callback, and not an effect that React runs again.
+      if (toldActive.current === active) return;
+      toldActive.current = active;
+      onActiveChange?.(active);
     }, [active]);
 
     useImperativeHandle(ref, () => ({
