@@ -8,14 +8,6 @@ const PROTECTED_ROUTES = [
   // Add other private routes here
 ];
 
-// Public routes that are always accessible
-const PUBLIC_ROUTES = [
-  "/",
-  "/auth",
-  "/api/auth",
-  // Add other public routes here
-];
-
 const isDev = process.env.NODE_ENV === "development";
 
 function originOf(url: string | undefined): string {
@@ -81,16 +73,6 @@ export function middleware(request: NextRequest) {
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
 
-  // Check if it's a public route
-  const isPublicRoute = PUBLIC_ROUTES.some(
-    (route) => pathname === route || pathname.startsWith(`${route}/`)
-  );
-
-  // If it's neither protected nor public, assume it's public
-  if (!isProtectedRoute && !isPublicRoute) {
-    return NextResponse.next();
-  }
-
   // For protected routes, check session cookies.
   // refresh_token is HttpOnly (set by API), sv_session is non-HttpOnly (set by frontend JS).
   // Either is sufficient to let the request through — the client will verify the actual
@@ -106,10 +88,9 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // For public routes, allow access
   const response = NextResponse.next();
 
-  // Add security headers
+  // On every page, the 404 included.
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "origin-when-cross-origin");

@@ -178,6 +178,7 @@ export const ptBr = {
 
   // Dashboard: composer, lectures in progress, list
   'common.retry': 'Tentar de novo',
+  'common.home': 'Ir para o início',
   'video.untitled': 'Vídeo do YouTube',
   'dashboard.title': 'Seus vídeos',
   'composer.label': 'Link do vídeo',
@@ -294,4 +295,12 @@ export const ptBr = {
   'credits.open': 'Feito por uma pessoa',
   'credits.open.text': 'O código é aberto. Se te ajudou, uma estrela no GitHub ajuda o projeto a ser achado.',
   'credits.open.link': 'Ver no GitHub',
+
+  // Missing page and errors
+  'notFound.title': 'Esta página não existe',
+  'notFound.text': 'O endereço mudou ou foi digitado errado.',
+  'notFound.videos': 'Ir para seus vídeos',
+  'error.title': 'Algo quebrou nesta página',
+  'error.text': 'Seus vídeos estão guardados. Tente de novo.',
+  'error.code': 'Código do erro: {code}',
 };

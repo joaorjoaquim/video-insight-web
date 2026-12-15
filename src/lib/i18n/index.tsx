@@ -14,7 +14,7 @@ interface I18nContextValue {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 /** Only an explicit choice switches the language; the browser language is not read (D-030). */
-function readSavedLocale(): Locale | null {
+export function readSavedLocale(): Locale | null {
   try {
     const saved = localStorage.getItem("locale");
     return saved === "en" || saved === "pt-br" ? saved : null;

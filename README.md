@@ -10,7 +10,7 @@ A modern Next.js 15 application for video analysis and insights with real-time p
 
 - **Authentication**: Email/password and OAuth (Google, Discord) login
 - **Real-time Polling**: Individual status polling for video processing
-- **Smart Error Handling**: Comprehensive 404, error boundaries, and auto-redirects
+- **Smart Error Handling**: A 404 and error pages with one clear way out
 - **Beautiful UI**: Modern design with dark mode support
 - **Redux Toolkit**: State management with authentication and dialog slices
 - **TypeScript**: Full type safety throughout the application
@@ -30,7 +30,7 @@ src/
 │   ├── auth/            # OAuth callback handling
 │   ├── error.tsx        # Client error boundary
 │   ├── global-error.tsx # Global error boundary
-│   ├── not-found.tsx    # 404 page with auto-redirect
+│   ├── not-found.tsx    # 404 page
 │   └── layout.tsx       # Root layout with providers
 ├── components/
 │   ├── ui/              # Reusable UI components (shadcn/ui)
@@ -104,10 +104,8 @@ The application integrates with the SummaryVideos API using **TanStack Query**:
 - **Smart Redirects**: Handles trailing slashes and common typos
 
 ### Error Boundaries
-- **404 Page**: Auto-redirects to home after 5 seconds
-- **Client Errors**: Auto-redirects after 8 seconds with retry options
-- **Global Errors**: Auto-redirects after 10 seconds for critical errors
-- **Development Mode**: Shows detailed error information
+- **404 Page**: Links to the videos of who is signed in, or to the start
+- **Client and Global Errors**: Retry, a link to the start and the error code when there is one; the message never shows
 
 ## 🎨 UI/UX Features
 

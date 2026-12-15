@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { GlobalProvider } from "../core/providers/GlobalProvider";
 import { AuthDialog } from '../components/AuthDialog';
@@ -9,24 +8,7 @@ import { JsonLd } from "./components/JsonLd";
 import { SkipLink } from "../components/ui/skip-link";
 import { DEFAULT_LOCALE, LOCALE_TAG, translate } from "../lib/i18n/config";
 import { THEME_SCRIPT } from "../lib/theme";
-
-const instrumentSerif = Instrument_Serif({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-display-br",
-});
-
-const ibmPlexSans = IBM_Plex_Sans({
-  weight: ["400", "500", "600"],
-  subsets: ["latin"],
-  variable: "--font-sans-br",
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  weight: ["400", "500"],
-  subsets: ["latin"],
-  variable: "--font-mono-br",
-});
+import { FONT_VARIABLES } from "./fonts";
 
 export const metadata: Metadata = {
   title: {
@@ -81,7 +63,7 @@ export default function RootLayout({
         <head>
           <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         </head>
-        <body className={`${instrumentSerif.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}>
+        <body className={FONT_VARIABLES}>
           <I18nProvider>
             <SkipLink />
             <GlobalProvider>

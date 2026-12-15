@@ -38,8 +38,8 @@ src/
 │   ├── page.tsx                        # Landing page (public) → redirects to /dashboard if authed
 │   ├── layout.tsx                      # Root layout: Inter font, GlobalProvider, AuthDialog
 │   ├── globals.css                     # Tailwind v4 @theme tokens + CSS variables (light/dark)
-│   ├── error.tsx                       # Error boundary page (auto-redirects home in 8s)
-│   ├── not-found.tsx                   # 404 page (auto-redirects home in 5s)
+│   ├── error.tsx                       # A page that broke: retry, way to the start, error code
+│   ├── not-found.tsx                   # 404: one link, to the videos or to the start
 │   ├── auth/callback/page.tsx          # OAuth callback handler (reads ?token= from URL)
 │   └── (private)/
 │       ├── layout.tsx                  # Private layout (passthrough, no auth guard)
@@ -54,6 +54,8 @@ src/
 │   │   ├── account-menu.tsx            # Account menu (role=menu, full keyboard), desktop
 │   │   ├── mobile-menu.tsx             # Phone menu in a Sheet, loaded on its own
 │   │   ├── header-controls.tsx         # LanguageButton and ThemeButton, shared with the landing
+│   │   ├── message-page.tsx            # Form of the 404, the error pages and SessionUnreachable; uses no provider
+│   │   ├── missing-page.tsx, broken-page.tsx   # What not-found.tsx, and error.tsx and global-error.tsx, show
 │   │   └── brand.tsx                   # Mark and name
 │   ├── submissions/
 │   │   ├── composer.tsx                # Link field: preview, price, every refusal in its own words
@@ -85,7 +87,6 @@ src/
 │   ├── faq/
 │   │   └── faq-accordion.tsx           # Radix Accordion with markdown-like rendering
 │   └── ui/
-│       ├── button.tsx                  # shadcn Button (CVA variants)
 │       ├── dialog.tsx                  # Radix Dialog wrapper
 │       ├── sheet.tsx                   # Modal: bottom sheet with pull-to-close below 768 px, centered dialog above
 │       ├── reveal.tsx                  # Scroll-triggered reveal wrapper (<Reveal delay={0-5}>)

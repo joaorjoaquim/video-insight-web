@@ -37,6 +37,14 @@ export const THEME_SCRIPT = `(function () {
   apply();
 })();`;
 
+/** For a page drawn without the server's <head>: React inserts scripts that never run, so this one is started by hand. */
+export function startTheme(): void {
+  if (window.__applyTheme) return window.__applyTheme();
+  const script = document.createElement("script");
+  script.textContent = THEME_SCRIPT;
+  document.head.appendChild(script).remove();
+}
+
 export function getTheme(): Theme {
   return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }

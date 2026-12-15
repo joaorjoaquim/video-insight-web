@@ -29,7 +29,7 @@ src/app/
 │       └── page.tsx
 ├── error.tsx           # Client error boundary
 ├── global-error.tsx    # Global error boundary
-├── not-found.tsx       # 404 page with auto-redirect
+├── not-found.tsx       # 404 page
 └── layout.tsx          # Root layout with providers
 ```
 
@@ -110,22 +110,13 @@ const PROTECTED_ROUTES = [
 ## Error Handling
 
 ### 404 Not Found (`src/app/not-found.tsx`)
-- **Auto-redirect**: 5-second countdown to home page
-- **Manual Actions**: "Go to Home" and "Go Back" buttons
-- **Beautiful Design**: Gradient background with robot emoji
-- **User-Friendly**: Clear messaging and helpful guidance
+- One link: to the videos of who is signed in, or to the start
 
-### Client Error Boundary (`src/app/error.tsx`)
-- **Auto-redirect**: 8-second countdown for client errors
-- **Multiple Actions**: Try Again, Go Back, Go Home
-- **Development Mode**: Shows error details in development
-- **Orange Theme**: Differentiates from 404 page
+### Error pages (`src/app/error.tsx`, `src/app/global-error.tsx`)
+- "Try again", a link to the start and the error code when there is one; the message never shows
+- `global-error.tsx` replaces the root layout when it breaks, so it has its own `<html>` and uses no provider
 
-### Global Error Boundary (`src/app/global-error.tsx`)
-- **Critical Errors**: 10-second redirect for server errors
-- **Full HTML Structure**: Handles complete app crashes
-- **Error Details**: Shows error message and digest
-- **Red Theme**: Indicates critical system errors
+No page moves the person by itself.
 
 ## Real-time Features
 
@@ -200,7 +191,7 @@ className={cn(
 
 ### 5. **User Experience**
 - Real-time status updates
-- Beautiful error pages with auto-redirects
+- Error pages with one clear way out
 - Active navigation indicators
 - Smooth transitions and animations
 
@@ -248,7 +239,7 @@ export default function NewRoutePage() {
 4. **Tokens**: Stored in secure cookies
 5. **Redirects**: Always to secure routes
 6. **Error Handling**: Comprehensive error boundaries
-7. **Auto-redirects**: Graceful handling of errors
+7. **No timed redirects**: Nobody is moved off an error page
 
 ## Performance Features
 

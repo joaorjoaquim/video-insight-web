@@ -178,6 +178,7 @@ export const en = {
 
   // Dashboard: composer, lectures in progress, list
   'common.retry': 'Try again',
+  'common.home': 'Go to the home page',
   'video.untitled': 'YouTube video',
   'dashboard.title': 'Your videos',
   'composer.label': 'Video link',
@@ -294,6 +295,14 @@ export const en = {
   'credits.open': 'Made by one person',
   'credits.open.text': 'The code is open. If it helped you, a star on GitHub helps others find it.',
   'credits.open.link': 'See it on GitHub',
+
+  // Missing page and errors
+  'notFound.title': "This page doesn't exist",
+  'notFound.text': 'The address changed or was mistyped.',
+  'notFound.videos': 'Go to your videos',
+  'error.title': 'Something broke on this page',
+  'error.text': 'Your videos are safe. Try again.',
+  'error.code': 'Error code: {code}',
 };
 
 export type TranslationKey = keyof typeof en;
