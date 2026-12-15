@@ -28,6 +28,7 @@ export const ptBr = {
   'landing.example.caption': 'Resultado real, gravado. Vídeo de {channel}: {title}.',
   'landing.example.otherLanguage': 'em português',
   'landing.example.hint': 'Toque em 7:01 e ouça.',
+  'landing.line.name': 'Linha do vídeo, por partes',
 
   'landing.map.title': 'O vídeo inteiro num mapa.',
   'landing.map.text': 'A ideia central no meio, uma parte em cada ramo. Abra um ramo, arraste, ou toque num tempo para ouvir aquele trecho.',

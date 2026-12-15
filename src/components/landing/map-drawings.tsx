@@ -66,7 +66,7 @@ function Drawing({ parts, central, open, mode }: DrawingProps) {
         <svg className="mm-links" width="1" height="1" aria-hidden="true">
           <g transform={`translate(${-bounds.x} ${-bounds.y})`}>
             {buildLinks(layout, (node) => node).map((link) => (
-              <path key={link.id} className={link.point < 0 ? "mm-link mm-link-part" : "mm-link"} d={link.d} />
+              <path key={link.id} className={link.point < 0 ? "mm-link mm-link-part" : "mm-link"} d={link.d} pathLength={1} />
             ))}
           </g>
         </svg>

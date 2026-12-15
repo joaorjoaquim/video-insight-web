@@ -28,6 +28,7 @@ export const en = {
   'landing.example.caption': 'A real result, recorded. Video by {channel}: {title}.',
   'landing.example.otherLanguage': 'in Portuguese',
   'landing.example.hint': 'Press 7:01 and listen.',
+  'landing.line.name': "The video's line, by parts",
 
   'landing.map.title': 'The whole video on one map.',
   'landing.map.text': 'The central idea in the middle, one part on each branch. Open a branch, drag it around, or press a time to hear that passage.',

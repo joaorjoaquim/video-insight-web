@@ -1,6 +1,8 @@
 import { DocumentSection } from "../components/landing/document-section";
 import { FreeSection } from "../components/landing/free-section";
 import { HeroSection } from "../components/landing/hero-section";
+import { RecordedResult } from "../components/landing/recorded-result";
+import { VideoLine } from "../components/landing/video-line";
 import { LandingEffects } from "../components/landing/landing-effects";
 import { LandingExample } from "../components/landing/example-provider";
 import { LandingFooter } from "../components/landing/landing-footer";
@@ -17,6 +19,7 @@ import { ScrollToTop } from "../components/ui/scroll-to-top";
 import { ANALYSIS, PASSAGE, VIDEO } from "../content/landing-example";
 import { DEFAULT_LOCALE } from "../lib/i18n/config";
 import { JsonLd } from "./components/JsonLd";
+import "./landing.css";
 
 const analysis = ANALYSIS[DEFAULT_LOCALE];
 
@@ -33,12 +36,16 @@ export default function LandingPage() {
           <LandingHeader />
           <main id="main">
             <HeroSection />
+            <VideoLine />
+            <RecordedResult />
             <MapSection />
             <ProofSection />
             <TranscriptSection />
             <DocumentSection />
-            <UsesSection />
-            <FreeSection />
+            <div className="landing-width landing-section landing-pair">
+              <UsesSection />
+              <FreeSection />
+            </div>
             <QuestionsSection />
             <LastSection />
           </main>

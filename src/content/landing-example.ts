@@ -16,6 +16,8 @@ export interface LandingVideo {
   lang: string;
   /** The point that opens the page. */
   openingSeconds: number;
+  /** Length of the video, in seconds. */
+  duration: number;
 }
 
 export interface LandingAnalysis {
@@ -31,6 +33,7 @@ export const VIDEO: LandingVideo = {
   channel: "Estude Já Concursos",
   lang: "pt-BR",
   openingSeconds: 421,
+  duration: 1872,
 };
 
 export const PASSAGE: TranscriptBlock[] = [

@@ -10,20 +10,22 @@ const QUESTIONS = [
 
 export function QuestionsSection() {
   return (
-    <section className="landing-section landing-width" aria-labelledby="questions-title">
+    <section className="landing-section landing-width landing-split" aria-labelledby="questions-title">
       <h2 id="questions-title" className="landing-title">
         <Text k="landing.questions.title" />
       </h2>
-      {QUESTIONS.map(({ question, answer }) => (
-        <details key={question} className="landing-question">
-          <summary>
-            <Text k={question} />
-          </summary>
-          <p>
-            <Text k={answer} />
-          </p>
-        </details>
-      ))}
+      <div>
+        {QUESTIONS.map(({ question, answer }) => (
+          <details key={question} className="landing-question">
+            <summary>
+              <Text k={question} />
+            </summary>
+            <p>
+              <Text k={answer} />
+            </p>
+          </details>
+        ))}
+      </div>
     </section>
   );
 }

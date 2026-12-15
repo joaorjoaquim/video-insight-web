@@ -320,6 +320,8 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 - `src/content/landing-example.ts` holds one real analysis in both languages, never edited, only cut. The browser must not import a value from it (it would carry both languages): Portuguese comes by props from the page, English through `english-example.tsx`, fetched when the page is in English
 - `landing-player.tsx` is one player and one playhead for the page: any time calls `usePlayer().seek(seconds)`. The player is a fixed dock, mounted at the first press and never moved
 - The map is drawn on the server in two shapes (`map-drawings.tsx`, the product's own layout) and a container query shows one. `explorable-map.tsx` puts the live map in the same box on request
+- Its form is the line of the example's video (`video-line.tsx`): a stretch per part, a notch per point, a mark where the player is. It sticks under the header, and the opening point hangs from its second on it (`--at`, `--tick-x` in `landing.css`). Direction and rules of motion: `docs/DECISIONS.md` D-044
+- Styles live in `src/app/landing.css`, loaded by this route only. Orange means "plays from here" and the main button, nothing else. Nothing moves by itself: only the player's time, a pointer or finger, or the scroll
 - Probe: `scripts/landing-check.mjs` in the workspace; it reads the copy from the table of `docs/specs/T3.1.md`
 
 ### Public page of a summary

@@ -3,7 +3,7 @@ import { Text } from "./text";
 
 export function LastSection() {
   return (
-    <section className="landing-section landing-width" aria-labelledby="last-title">
+    <section className="landing-width landing-last" aria-labelledby="last-title">
       <h2 id="last-title" className="landing-title">
         <Text k="landing.last.title" />
       </h2>

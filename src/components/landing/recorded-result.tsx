@@ -1,12 +1,15 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import { useT } from "../../lib/i18n";
 import { youtubeUrl } from "../../lib/utils/youtube";
 import { SummaryPanel } from "../video/summary-panel";
 import { useExample } from "./example-provider";
 import { PlayTime } from "./play-time";
 
-/** The finished result that opens the page: what it is, the thesis, one point with its words and its second, the summary. */
+/**
+ * The finished result, right under the video's line. On one side a single point hangs from its second on that line:
+ * the sentence, the words that prove it. On the other, the summary it belongs to.
+ */
 export function RecordedResult() {
   const t = useT();
   const { analysis, video, lang } = useExample();
@@ -15,28 +18,36 @@ export function RecordedResult() {
   const opening = points.flatMap((section) => section.items).find((item) => item.startSeconds === video.openingSeconds);
 
   return (
-    <article id="exemplo" tabIndex={-1} className="result" aria-labelledby="result-caption">
-      <Caption />
-      <div lang={lang}>
-        <p className="thesis">{summary.thesis}</p>
-        {opening && (
-          <div className="result-point">
-            <PlayTime seconds={video.openingSeconds} />
-            <div>
+    <div className="landing-width">
+      <article
+        id="exemplo"
+        tabIndex={-1}
+        className="example"
+        aria-labelledby="result-caption"
+        style={{ "--at": video.openingSeconds / video.duration } as CSSProperties}
+      >
+        <div className="example-proof">
+          {opening && (
+            <div className="result-point" lang={lang}>
+              <PlayTime seconds={video.openingSeconds} />
               <p className="insight-label">{opening.label}</p>
               <p className="insight-text">{opening.text}</p>
               <blockquote lang={video.lang} className="result-words">
                 {opening.evidence}
               </blockquote>
             </div>
+          )}
+          <p className="result-hint">{t("landing.example.hint")}</p>
+        </div>
+        <div className="example-summary">
+          <Caption />
+          <div lang={lang}>
+            <p className="thesis">{summary.thesis}</p>
+            <SummaryPanel summary={rest} />
           </div>
-        )}
-      </div>
-      <p className="result-hint">{t("landing.example.hint")}</p>
-      <div lang={lang}>
-        <SummaryPanel summary={rest} />
-      </div>
-    </article>
+        </div>
+      </article>
+    </div>
   );
 }
 

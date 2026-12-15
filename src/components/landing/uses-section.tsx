@@ -10,7 +10,7 @@ const USES = [
 
 export function UsesSection() {
   return (
-    <section className="landing-section landing-width" aria-labelledby="uses-title">
+    <section className="uses-section" aria-labelledby="uses-title">
       <h2 id="uses-title" className="landing-title">
         <Text k="landing.uses.title" />
       </h2>
