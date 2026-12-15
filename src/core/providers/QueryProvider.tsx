@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { useState } from 'react';
+import { NoSessionError } from '../../lib/api/axios';
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -12,6 +13,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
           queries: {
             staleTime: 60 * 1000, // 1 minute
             retry: (failureCount, error: any) => {
+              if (error instanceof NoSessionError) return false;
               // Don't retry on 4xx errors
               if (error?.response?.status >= 400 && error?.response?.status < 500) {
                 return false;

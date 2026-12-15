@@ -30,22 +30,18 @@ const directive = (name: string, ...sources: Array<string | false>) =>
   [name, ...sources.filter(Boolean)].join(" ");
 
 // 'unsafe-eval' and the WebSocket sources exist only under `next dev` (tooling and HMR).
-// publish.x.com is listed because publish.twitter.com/oembed answers with a redirect to it.
 const CONTENT_SECURITY_POLICY =
   [
     "default-src 'self'",
     directive("script-src", "'self'", "'unsafe-inline'", isDev && "'unsafe-eval'"),
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: https: https://img.youtube.com https://www.youtube.com https://i.vimeocdn.com",
+    "img-src 'self' data: https:",
     "font-src 'self' data:",
     directive(
       "connect-src",
       "'self'",
       originOf(process.env.NEXT_PUBLIC_API_BASE_URL),
       "https://www.youtube.com",
-      "https://vimeo.com",
-      "https://publish.twitter.com",
-      "https://publish.x.com",
       isDev && "ws://localhost:*",
       isDev && "ws://127.0.0.1:*"
     ),

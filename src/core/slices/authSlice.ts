@@ -22,6 +22,7 @@ const initialState: AuthState = {
   isAuthenticated: false,
   isLoading: false,
   isSessionLoading: true,
+  isSessionUnreachable: false,
   error: null,
 };
 
@@ -101,6 +102,7 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     logout: (state) => {
+      state.isSessionUnreachable = false;
       state.user = null;
       state.accessToken = null;
       state.isAuthenticated = false;
@@ -114,6 +116,7 @@ const authSlice = createSlice({
       state.user = action.payload.user;
       state.accessToken = action.payload.accessToken;
       state.isAuthenticated = true;
+      state.isSessionUnreachable = false;
       state.isSessionLoading = false;
       state.error = null;
     },
@@ -121,6 +124,7 @@ const authSlice = createSlice({
       state.user = action.payload.user as User;
       state.accessToken = action.payload.accessToken;
       state.isAuthenticated = true;
+      state.isSessionUnreachable = false;
     },
   },
   extraReducers: (builder) => {
@@ -134,6 +138,7 @@ const authSlice = createSlice({
         state.user = action.payload.user;
         state.accessToken = action.payload.accessToken;
         state.isAuthenticated = true;
+        state.isSessionUnreachable = false;
         state.isSessionLoading = false;
         state.error = null;
       })
@@ -150,6 +155,7 @@ const authSlice = createSlice({
         state.user = action.payload.user;
         state.accessToken = action.payload.accessToken;
         state.isAuthenticated = true;
+        state.isSessionUnreachable = false;
         state.isSessionLoading = false;
         state.error = null;
       })
@@ -160,17 +166,20 @@ const authSlice = createSlice({
       .addCase(fetchProfile.fulfilled, (state, action) => {
         state.user = action.payload;
         state.isAuthenticated = true;
+        state.isSessionUnreachable = false;
       })
       .addCase(refreshSession.fulfilled, (state, action) => {
         state.user = action.payload.user;
         state.accessToken = action.payload.accessToken;
         state.isAuthenticated = true;
+        state.isSessionUnreachable = false;
         state.isSessionLoading = false;
         state.error = null;
       })
       .addCase(refreshSession.rejected, (state, action) => {
         const payload = action.payload as { definitive: boolean } | undefined;
         state.isSessionLoading = false;
+        state.isSessionUnreachable = !payload?.definitive;
         if (payload?.definitive) {
           state.user = null;
           state.accessToken = null;

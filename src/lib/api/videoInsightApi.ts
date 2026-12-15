@@ -1,5 +1,4 @@
 import api from "./axios";
-import { Submission } from "@/types/submission";
 
 // API endpoints
 const ENDPOINTS = {
@@ -13,14 +12,34 @@ export interface SubmitVideoRequest {
   videoUrl: string;
 }
 
-export interface SubmitVideoResponse {
-  id: string;
-  status: "pending" | "processing" | "completed" | "failed";
-  message?: string;
+export type VideoStatus = "pending" | "downloaded" | "transcribing" | "completed" | "failed";
+
+/** What the list and a submission answer. The API sends "" and 0 for what it does not know yet. */
+export interface VideoSummary {
+  id: number;
+  videoUrl: string;
+  videoId?: string;
+  title?: string;
+  thumbnail?: string;
+  duration?: number;
+  status: VideoStatus;
+  failureCode?: string;
+  createdAt: string;
 }
 
 export interface VideosResponse {
-  videos: Submission[];
+  videos: VideoSummary[];
+}
+
+export interface VideoStatusResponse {
+  id: number;
+  status: VideoStatus;
+  title?: string;
+  thumbnail?: string;
+  duration?: number;
+  failureCode?: string;
+  step?: "queued" | "transcribing" | "analyzing";
+  progress?: number;
 }
 
 export interface VideoResponse {
@@ -73,7 +92,7 @@ export const videoInsightApi = {
   // Submit a new video
   submitVideo: async (
     data: SubmitVideoRequest
-  ): Promise<SubmitVideoResponse> => {
+  ): Promise<VideoSummary> => {
     const response = await api.post(ENDPOINTS.VIDEOS, data);
     return response.data;
   },
@@ -91,9 +110,7 @@ export const videoInsightApi = {
   },
 
   // Get video status (for polling)
-  getVideoStatus: async (
-    id: string
-  ): Promise<{ status: string; progress?: number }> => {
+  getVideoStatus: async (id: string): Promise<VideoStatusResponse> => {
     const response = await api.get(ENDPOINTS.VIDEO_STATUS(id));
     return response.data;
   },

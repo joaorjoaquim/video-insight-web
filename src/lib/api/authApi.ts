@@ -137,7 +137,8 @@ export const getGithubLinkUrl = async (): Promise<string> => {
 };
 
 export const refreshSession = async (): Promise<AuthResponse> => {
-  const response = await api.post('/auth/refresh');
+  // The whole first paint of a private page waits for this answer: it must always come.
+  const response = await api.post('/auth/refresh', undefined, { timeout: 20_000 });
   return response.data;
 };
 

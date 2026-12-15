@@ -1,105 +1,176 @@
-import React, { useState, useMemo } from "react";
-import { SubmissionCard, SubmissionStatus } from "./submission-card";
-import { useVideos } from "../../lib/api/hooks";
-import { formatSubmissionDate } from "../../lib/utils/date-formatter";
-import { useT, useI18n } from "../../lib/i18n";
-import { CustomSelect } from "../ui/custom-select";
-import { youtubeThumbnail } from "../../lib/utils/video-metadata";
+"use client";
+import { useMemo, useState } from "react";
+import { isInProgress, useVideos } from "../../lib/api/hooks";
+import type { VideoSummary } from "../../lib/api/videoInsightApi";
+import { NoSessionError } from "../../lib/api/axios";
+import { useT } from "../../lib/i18n";
 import type { TranslationKey } from "../../lib/i18n/locales/en";
+import { ProcessingCard } from "./processing-card";
+import { FailedCard, FinishedCard } from "./submission-card";
 
-type StatusOption = { labelKey: TranslationKey; value: SubmissionStatus | "all" };
+const TOOLBAR_FROM = 7;
 
-const STATUS_KEYS: StatusOption[] = [
-  { labelKey: "list.allStatuses", value: "all" },
-  { labelKey: "list.pending",     value: "pending" },
-  { labelKey: "list.downloaded",  value: "downloaded" },
-  { labelKey: "list.transcribing",value: "transcribing" },
-  { labelKey: "list.completed",   value: "completed" },
-  { labelKey: "list.failed",      value: "failed" },
+const FILTERS: Array<{ value: "all" | "completed" | "failed"; label: TranslationKey }> = [
+  { value: "all", label: "list.filter.all" },
+  { value: "completed", label: "list.filter.ready" },
+  { value: "failed", label: "list.filter.failed" },
 ];
 
-function getThumbnailFromUrl(url?: string): string | undefined {
-  if (!url) return undefined;
-  const match = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([^&\n?#]+)/);
-  return match ? youtubeThumbnail(match[1]) : undefined;
+// The API allows 100 requests a minute from one address, and this stays under 60 however many videos there are.
+const pollInterval = (inProgress: number) => (inProgress + 1) * 1000;
+
+const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+interface SubmissionListProps {
+  onRetry: (video: VideoSummary) => void;
+  onReady: (video: VideoSummary) => void;
+  firstUse: React.ReactNode;
 }
 
-export function SubmissionList() {
+export function SubmissionList({ onRetry, onReady, firstUse }: SubmissionListProps) {
   const t = useT();
-  const { locale } = useI18n();
-  const [status, setStatus] = useState<SubmissionStatus | "all">("all");
+  const { data, error, refetch } = useVideos();
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]["value"]>("all");
   const [search, setSearch] = useState("");
+  const [newest, setNewest] = useState<number | null>(null);
 
-  const { data: videosData, isLoading, error } = useVideos();
+  const { running, ended } = useMemo(() => {
+    const videos = data?.videos ?? [];
+    return {
+      running: videos.filter((video) => isInProgress(video.status)),
+      ended: videos.filter((video) => !isInProgress(video.status)),
+    };
+  }, [data]);
 
-  const filtered = useMemo(() => {
-    if (!videosData?.videos) return [];
-    return videosData.videos.filter((video: any) => {
-      const matchesStatus = status === "all" || video.status === status;
-      const matchesSearch = video.title.toLowerCase().includes(search.toLowerCase());
-      return matchesStatus && matchesSearch;
-    });
-  }, [videosData, status, search]);
-
-  if (isLoading) {
+  if (error && !data && !(error instanceof NoSessionError)) {
     return (
-      <div className="flex flex-col items-center gap-3 py-12">
-        <div className="bars-loader"><i/><i/><i/><i/></div>
-        <span className="br-eyebrow">{t("list.loading")}</span>
+      <div role="alert" className="notice">
+        <p>{t("list.error")}</p>
+        <button type="button" className="quiet-button" onClick={() => refetch()}>
+          {t("common.retry")}
+        </button>
       </div>
     );
   }
 
-  if (error) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-[var(--led-failed)] text-sm mb-1">{t("list.error.load")}</p>
-        <p className="br-eyebrow">{t("common.tryAgain")}</p>
-      </div>
-    );
-  }
+  if (!data) return <Skeletons label={t("common.loading")} />;
+  if (!data.videos.length) return firstUse;
+
+  const hasToolbar = ended.length >= TOOLBAR_FROM;
+  const shown = hasToolbar
+    ? ended.filter(
+        (video) =>
+          (filter === "all" || video.status === filter) && plain(video.title ?? "").includes(plain(search.trim()))
+      )
+    : ended;
 
   return (
-    <div>
-      {/* Filters */}
-      <div className="flex flex-col md:flex-row gap-2 mb-6">
-        <CustomSelect
-          value={status}
-          onChange={(v) => setStatus(v as SubmissionStatus | "all")}
-          options={STATUS_KEYS.map((o) => ({ value: o.value, label: t(o.labelKey) }))}
-        />
-        <input
-          placeholder={t("list.search")}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="flex-1 border border-[var(--rule-strong)] rounded-[6px] px-3 py-2 text-sm bg-[var(--surface-raised)] text-[var(--ink-1)] placeholder:text-[var(--ink-3)] transition-colors"
-        />
-        <span className="br-eyebrow self-center ml-1">
-          {filtered.length} {t("list.count.of")} {videosData?.videos?.length ?? 0}
-        </span>
-      </div>
-
-      {/* Grid */}
-      {filtered.length === 0 ? (
-        <div className="text-center py-14 border border-dashed border-[var(--rule)] rounded-[10px]">
-          <div className="br-eyebrow mb-2">{t("list.empty.title")}</div>
-          <p className="text-[var(--ink-2)] text-sm">{t("list.empty.sub")}</p>
-        </div>
-      ) : (
-        <div className="stagger-list grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((video: any) => (
-            <SubmissionCard
-              key={video.id}
-              id={video.id}
-              title={video.title}
-              status={video.status as SubmissionStatus}
-              thumbnail={video.thumbnail || video.thumbnailUrl || getThumbnailFromUrl(video.videoUrl)}
-              createdAt={formatSubmissionDate(video.createdAt, locale)}
-              progress={video.progress}
-            />
-          ))}
-        </div>
+    <div aria-busy="false">
+      {running.length > 0 && (
+        <section aria-labelledby="running-title" className="mb-10">
+          <h2 id="running-title" className="section-title">
+            {t("list.running")}
+          </h2>
+          <ul className="grid gap-3">
+            {running.map((video) => (
+              <ProcessingCard
+                key={video.id}
+                video={video}
+                interval={pollInterval(running.length)}
+                onEnded={(result) => {
+                  setNewest(result.id);
+                  if (result.status === "completed") onReady(result);
+                }}
+              />
+            ))}
+          </ul>
+          <p className="mt-3 text-[13px] text-[var(--ink-3)]">{t("list.closeTab")}</p>
+        </section>
       )}
+
+      {ended.length > 0 && (
+        <section aria-labelledby="ended-title">
+          <h2 id="ended-title" className={running.length ? "section-title" : "sr-only"}>
+            {t("list.earlier")}
+          </h2>
+
+          {hasToolbar && (
+            <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <label className="sr-only" htmlFor="video-search">
+                {t("list.search")}
+              </label>
+              <input
+                id="video-search"
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder={t("list.search")}
+                className="field sm:max-w-xs"
+              />
+              <div className="segmented" role="group" aria-label={t("list.filter")}>
+                {FILTERS.map(({ value, label }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={filter === value}
+                    onClick={() => setFilter(value)}
+                  >
+                    {t(label)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {shown.length > 0 ? (
+            <ul className="-mx-2 grid gap-x-3 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+              {shown.map((video) =>
+                video.status === "failed" ? (
+                  <FailedCard key={video.id} video={video} isNew={video.id === newest} onRetry={onRetry} />
+                ) : (
+                  <FinishedCard key={video.id} video={video} isNew={video.id === newest} />
+                )
+              )}
+            </ul>
+          ) : (
+            <div className="notice">
+              <p>{search.trim() ? t("list.nothing").replace("{q}", search.trim()) : t("list.nothingHere")}</p>
+              <button
+                type="button"
+                className="quiet-button"
+                onClick={() => {
+                  setSearch("");
+                  setFilter("all");
+                }}
+              >
+                {search.trim() ? t("list.clearSearch") : t("list.filter.all")}
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
+
+function Skeletons({ label }: { label: string }) {
+  return (
+    <div aria-busy="true">
+      <p role="status" className="sr-only">
+        {label}
+      </p>
+      <div aria-hidden="true" className="-mx-2 grid gap-x-3 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2].map((index) => (
+          <div key={index} className="video-card skeleton">
+            <div className="aspect-video rounded-[8px] bg-[var(--rule)]" />
+            <div className="px-1 pt-4">
+              <div className="h-4 w-5/6 rounded bg-[var(--rule)]" />
+              <div className="mt-2 h-4 w-1/2 rounded bg-[var(--rule)]" />
+              <div className="mt-4 h-3 w-24 rounded bg-[var(--rule-soft)]" />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

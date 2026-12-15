@@ -1,0 +1,50 @@
+"use client";
+import { useRef, useState } from "react";
+import { isAxiosError } from "axios";
+import { useSubmitVideo } from "../../lib/api/hooks";
+import type { VideoSummary } from "../../lib/api/videoInsightApi";
+import type { TranslationKey } from "../../lib/i18n/locales/en";
+
+export const VIDEO_PRICE = 5;
+
+const REFUSALS: Record<string, TranslationKey> = {
+  UNSUPPORTED_URL: "composer.error.notYoutube",
+  INSUFFICIENT_CREDITS: "composer.error.noCredits",
+  TOO_MANY_IN_PROGRESS: "composer.error.tooMany",
+  RATE_LIMITED: "composer.error.rateLimited",
+};
+
+function reasonOf(error: unknown): TranslationKey {
+  const code = isAxiosError(error) ? error.response?.data?.code : undefined;
+  return REFUSALS[code] ?? "composer.error.generic";
+}
+
+export interface VideoPreview {
+  title?: string;
+  thumbnail?: string;
+}
+
+/** One submission at a time, from wherever it starts: the field, "try again" on a failed card, or the example. */
+export function useSubmission() {
+  const mutation = useSubmitVideo();
+  const busy = useRef(false);
+  const [error, setError] = useState<TranslationKey | null>(null);
+
+  const submit = async (videoUrl: string, preview?: VideoPreview): Promise<VideoSummary | null> => {
+    if (busy.current) return null;
+    busy.current = true;
+    setError(null);
+    try {
+      return await mutation.mutateAsync({ videoUrl, ...preview });
+    } catch (refusal) {
+      setError(reasonOf(refusal));
+      return null;
+    } finally {
+      busy.current = false;
+    }
+  };
+
+  return { submit, isSending: mutation.isPending, error, setError };
+}
+
+export type Submission = ReturnType<typeof useSubmission>;

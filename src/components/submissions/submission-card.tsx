@@ -1,94 +1,79 @@
-import React from "react";
+"use client";
 import Link from "next/link";
-import { useVideoStatus } from "../../lib/api/hooks";
-import { useT } from "../../lib/i18n";
+import { previewOf, usePrefetchVideo } from "../../lib/api/hooks";
+import type { VideoSummary } from "../../lib/api/videoInsightApi";
+import { useI18n, useT } from "../../lib/i18n";
+import type { TranslationKey } from "../../lib/i18n/locales/en";
+import { formatSubmissionDate } from "../../lib/utils/date-formatter";
+import { VideoThumbnail } from "./video-thumbnail";
 
-export type SubmissionStatus =
-  | "pending"
-  | "downloaded"
-  | "transcribing"
-  | "completed"
-  | "failed";
+const FAILURES: Record<string, { reason: TranslationKey; canRetry: boolean }> = {
+  VIDEO_INACCESSIBLE: { reason: "failure.inaccessible", canRetry: false },
+  VIDEO_TOO_LONG: { reason: "failure.tooLong", canRetry: false },
+  DAILY_CAP_REACHED: { reason: "failure.dailyCap", canRetry: false },
+  ALL_TRANSCRIPT_PROVIDERS_FAILED: { reason: "failure.noTranscript", canRetry: true },
+  PROCESSING_TIMEOUT: { reason: "failure.timeout", canRetry: true },
+};
+const OTHER_FAILURE = { reason: "failure.other", canRetry: true } as const;
 
-export interface SubmissionCardProps {
-  id: string;
-  title: string;
-  status: SubmissionStatus;
-  thumbnail?: string;
-  createdAt: string;
-  progress?: number;
+const TITLE = "line-clamp-3 text-[19px] leading-[1.2] tracking-[-0.01em] [overflow-wrap:anywhere] font-[family-name:var(--font-display-br)]";
+
+interface CardProps {
+  video: VideoSummary;
+  isNew: boolean;
 }
 
-export function SubmissionCard({ id, title, status, thumbnail, createdAt, progress }: SubmissionCardProps) {
+export function FinishedCard({ video, isNew }: CardProps) {
   const t = useT();
-  const shouldPoll = status === "pending" || status === "downloaded" || status === "transcribing";
-  const { data: statusData, isLoading: isPolling } = useVideoStatus(id, shouldPoll);
-
-  const currentStatus = (statusData?.status || status) as SubmissionStatus;
-  const currentProgress = statusData?.progress ?? progress;
-
-  const isCompleted = currentStatus === "completed";
-  const isFailed = currentStatus === "failed";
-  const inFlight = !isCompleted && !isFailed;
+  const { locale } = useI18n();
+  const prefetch = usePrefetchVideo();
+  const warm = () => void prefetch(video.id);
 
   return (
-    <div className="card-wrap h-full">
-      <div className={`card-tab ${currentStatus}`} />
-      <div
-        className="bg-[var(--surface-raised)] border border-[var(--rule)] rounded-[10px] p-5 pl-6 flex flex-col h-full"
-        style={{ fontFamily: "var(--font-sans-br, system-ui, sans-serif)" }}
-      >
-        {/* Top meta row */}
-        <div className="flex items-center justify-between mb-3">
-          <div className="br-eyebrow">{createdAt}</div>
-          {isPolling && shouldPoll && (
-            <div className="bars-loader scale-[0.7] origin-right"><i/><i/><i/><i/></div>
-          )}
-        </div>
+    <li
+      className="video-card"
+      data-new={isNew || undefined}
+      onPointerEnter={warm}
+      onTouchStart={warm}
+      onFocus={warm}
+    >
+      <VideoThumbnail video={video} duration={video.duration} />
+      <div className="flex flex-1 flex-col px-1 pt-3">
+        <h3 className={TITLE}>
+          <Link href={`/submissions/${video.id}`} className="stretched-link">
+            {video.title || previewOf(video.id)?.title || t("video.untitled")}
+          </Link>
+        </h3>
+        <p className="mt-auto pt-2 text-[13px] text-[var(--ink-3)]">
+          {formatSubmissionDate(video.createdAt, locale)}
+        </p>
+      </div>
+    </li>
+  );
+}
 
-        {/* Thumbnail */}
-        {thumbnail && (
-          <div className="aspect-video bg-[var(--rule-soft)] rounded-[6px] mb-3 overflow-hidden">
-            <img src={thumbnail} alt={title} referrerPolicy="no-referrer" className="object-cover w-full h-full" />
-          </div>
-        )}
+export function FailedCard({ video, isNew, onRetry }: CardProps & { onRetry: (video: VideoSummary) => void }) {
+  const t = useT();
+  const { locale } = useI18n();
+  const { reason, canRetry } = FAILURES[video.failureCode ?? ""] ?? OTHER_FAILURE;
 
-        {/* Title */}
-        <div
-          style={{ fontFamily: "var(--font-display-br, Georgia, serif)", fontSize: "1.15rem", lineHeight: 1.2, letterSpacing: "-0.01em" }}
-          className="text-[var(--ink-1)] mb-3 flex-1 min-w-0 line-clamp-3 [overflow-wrap:anywhere]"
-          title={title}
-        >
-          {title}
-        </div>
-
-        {/* Progress bar for in-flight */}
-        {inFlight && typeof currentProgress === "number" && (
-          <div className="mb-3">
-            <div className="progress-rule">
-              <i style={{ width: `${currentProgress}%` }} />
-            </div>
-            <div className="br-eyebrow mt-1.5">{currentProgress}%</div>
-          </div>
-        )}
-
-        {/* Footer row */}
-        <div className="mt-auto pt-3 border-t border-[var(--rule)]">
-          <div className="flex items-center justify-between">
-            <span className={`led ${currentStatus}`}>{t(`list.${currentStatus}`)}</span>
-            {isCompleted && (
-              <Link href={`/submissions/${id}`}>
-                <button className="br-eyebrow border border-[var(--ink-1)] dark:border-[var(--rule-strong)] px-3 py-1.5 rounded-[4px] hover:bg-[var(--ink-1)] hover:text-[var(--briefing-bg)]! transition-colors">
-                  {t("card.view")}
-                </button>
-              </Link>
-            )}
-          </div>
-          {isFailed && (
-            <p className="br-eyebrow text-[var(--led-failed)] mt-1.5">{t("card.creditsRefunded")}</p>
+  return (
+    <li className="video-card video-card-failed" data-new={isNew || undefined}>
+      <VideoThumbnail video={video} duration={video.duration} className="opacity-50 grayscale" />
+      <div className="flex flex-1 flex-col px-1 pt-3">
+        <h3 className={TITLE}>{video.title || previewOf(video.id)?.title || t("video.untitled")}</h3>
+        <p className="mt-2 text-sm leading-snug text-[var(--ink-2)]">
+          <span className="text-[var(--led-failed)]">{t(reason)}</span> {t("failure.refunded")}
+        </p>
+        <div className="mt-auto flex min-h-11 items-end justify-between pt-2">
+          <span className="text-[13px] text-[var(--ink-3)]">{formatSubmissionDate(video.createdAt, locale)}</span>
+          {canRetry && (
+            <button type="button" className="quiet-button" onClick={() => onRetry(video)}>
+              {t("failure.retry")}
+            </button>
           )}
         </div>
       </div>
-    </div>
+    </li>
   );
 }

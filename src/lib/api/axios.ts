@@ -40,13 +40,36 @@ export function setTokenRefreshedHandler(
 
 const REFRESH_ENDPOINT = '/auth/refresh';
 
+/** A request that had no session to run with. It never reached the network. */
+export class NoSessionError extends Error {
+  constructor() {
+    super('No session');
+    this.name = 'NoSessionError';
+  }
+}
+
+let settleSession: () => void;
+const sessionReady = new Promise<void>((resolve) => {
+  settleSession = resolve;
+});
+/** Called once the first session check has finished, whatever its result. */
+export const markSessionReady = () => settleSession();
+
+const WITHOUT_SESSION = [REFRESH_ENDPOINT, '/auth/login', '/auth/signup', '/auth/logout'];
+
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000',
   withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
 });
 
-api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+// Pages paint before the session is known, so their requests wait for it here. Without a token they stop: sent
+// anyway, they would get a 401 and start a second refresh, and the API answers two refreshes at once with a logout.
+api.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
+  if (!WITHOUT_SESSION.includes(config.url ?? '')) {
+    if (!_accessToken) await sessionReady;
+    if (!_accessToken) throw new NoSessionError();
+  }
   if (_accessToken) {
     config.headers.Authorization = `Bearer ${_accessToken}`;
   }

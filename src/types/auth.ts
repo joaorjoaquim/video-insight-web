@@ -21,6 +21,8 @@ export interface AuthState {
   isAuthenticated: boolean;
   isLoading: boolean;
   isSessionLoading: boolean;
+  /** The session check got no answer, which says nothing about whether the person is signed in. */
+  isSessionUnreachable: boolean;
   error: string | null;
 }
 

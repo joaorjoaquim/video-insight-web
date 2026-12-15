@@ -2,7 +2,7 @@
 
 ## What This Is
 
-SummaryVideos is a Next.js 15 web app that lets users submit public video URLs (YouTube, Vimeo, Twitter) and receive AI-generated summaries, timestamped transcripts, key insights, and mind maps. Credits are consumed per submission. Users can buy credits via a wallet page.
+SummaryVideos is a Next.js 15 web app that lets users submit public YouTube links and receive AI-generated summaries, timestamped transcripts, key insights, and mind maps. Credits are consumed per submission. Users can buy credits via a wallet page.
 
 Production URL: https://summaryvideos.com  
 API base: configured via `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:5000`)
@@ -43,7 +43,7 @@ src/
 │   ├── auth/callback/page.tsx          # OAuth callback handler (reads ?token= from URL)
 │   └── (private)/
 │       ├── layout.tsx                  # Private layout (passthrough, no auth guard)
-│       ├── dashboard/page.tsx          # Main dashboard: URL form + submissions list + FAQ
+│       ├── dashboard/page.tsx          # Dashboard: composer, videos in progress, shelf
 │       ├── wallet/page.tsx             # Credits balance + transaction history + buy credits dialog
 │       └── submissions/[id]/page.tsx   # Submission detail: Summary / Mind map / Outline / Insights / Transcript tabs
 │
@@ -56,12 +56,15 @@ src/
 │   │   ├── header-controls.tsx         # LanguageButton and ThemeButton, shared with the landing
 │   │   └── brand.tsx                   # Mark and name
 │   ├── submissions/
-│   │   ├── submission-list.tsx         # Filtered + searchable grid of SubmissionCards
-│   │   ├── submission-card.tsx         # Card with status badge, thumbnail, polling for in-progress
+│   │   ├── composer.tsx                # Link field: preview, price, every refusal in its own words
+│   │   ├── use-submission.ts           # One submission at a time, refusal code → message, VIDEO_PRICE
+│   │   ├── submission-list.tsx         # In progress, then the shelf; toolbar from 7 videos on; states
+│   │   ├── processing-card.tsx         # A video followed live: step, percentage, what went wrong
+│   │   ├── submission-card.tsx         # FinishedCard and FailedCard (reason and retry by failureCode)
+│   │   ├── video-thumbnail.tsx         # Picture from the link, duration badge
 │   │   ├── submission-header.tsx       # Detail page header: thumbnail, title, status, metadata
 │   │   ├── summary-metrics.tsx         # Metric grid (Duration, Topics, Insights, Complexity)
-│   │   ├── transcript-view.tsx         # Timestamped transcript list
-│   │   └── video-preview.tsx           # Thumbnail + metadata before submission (from oEmbed)
+│   │   └── transcript-view.tsx         # Timestamped transcript list
 │   ├── insights/
 │   │   ├── insights-list.tsx           # Confidence-badged insights with section icons
 │   │   ├── idea-map.tsx                # Shell of the Mapa and Roteiro tabs: data, empty state, renders the view it is given
@@ -123,8 +126,7 @@ src/
 │   │       └── pt-br.ts               # Portuguese (Brazil) translations
 │   └── utils/
 │       ├── date-formatter.ts           # formatSubmissionDate(iso, locale) → "24 de nov. de 2026" / "Nov 24, 2026"
-│       ├── video-metadata.ts           # Platform detection + oEmbed fetch (YouTube/Vimeo/Twitter)
-│       ├── youtube-metadata.ts         # (legacy) YouTube-specific oEmbed helpers
+│       ├── youtube.ts                  # Link → id (same rules as the API), picture, oEmbed
 │       └── export-utils.ts            # downloadAsPDF, copyToClipboard, shareContent (jsPDF)
 │
 └── types/
@@ -140,7 +142,7 @@ src/
 | Route | Auth | Description |
 |---|---|---|
 | `/` | Public | Landing page; auto-redirects to `/dashboard` if authenticated |
-| `/dashboard` | Private | URL input form + submissions grid + FAQ |
+| `/dashboard` | Private | Composer + videos in progress + shelf. Paints before the session is known |
 | `/wallet` | Private | Credits balance, transaction history, buy credits dialog |
 | `/submissions/[id]` | Private | Summary / Mind map / Outline / Insights / Transcript tabs for a completed video |
 | `/auth/callback` | Public | Handles OAuth redirect with `?token=` param |
@@ -169,8 +171,8 @@ store
 | Query key | Hook | Description |
 |---|---|---|
 | `["videos"]` | `useVideos` | All user submissions (30s stale) |
-| `["video", id]` | `useVideo` | Single video details (60s stale) |
-| `["video-status", id]` | `useVideoStatus` | Poll status every 10s while pending/transcribing/downloaded |
+| `["video", id]` | `useVideo`, `usePrefetchVideo` | Single video: 5 min when completed, never from cache otherwise; fetched on hover, focus or touch of its card |
+| `["video-status", id]` | `useVideoStatus` | Every 2 s with one video in progress and one more second for each other; stops while the tab is hidden and asks at once when it returns |
 | `["credits"]` | `useCredits` | Credits + transaction list (30s stale) |
 | `["referral"]` | `useReferralInfo` | Referral code, URL, count, credits earned (5 min stale, no retry) |
 
@@ -364,13 +366,15 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 
 ## Data Flow: Video Submission
 
-1. User pastes URL in dashboard input
-2. 1s debounce → `getVideoMetadata()` fetches oEmbed data → shows `VideoPreview`
-3. User clicks "Process Video" → `useSubmitVideo()` POSTs to `/video`
-4. Optimistic update adds card to `["videos"]` cache with status `pending`
-5. `SubmissionCard` detects `pending/downloaded/transcribing` → `useVideoStatus` polls every 10s
-6. On `completed` → card shows "View Details" link → `/submissions/:id`
-7. Submission detail page loads via `useVideo(id)` → renders Summary/Transcript/Insights
+1. Paste: the id comes out of the link at once (`extractYouTubeId`) and shows its picture; the title follows from oEmbed. Nothing of this blocks sending
+2. `useSubmission().submit()` → `POST /video`. A refusal carries a `code`, and each code has a sentence (`composer.error.*`)
+3. The answer goes to the top of `["videos"]` (the same link twice is the same video) and `ProcessingCard` follows `/video/:id/status`
+4. On the end, `useSettleVideo` moves it to the shelf and fetches the finished video, so that it opens already loaded; a failure refreshes the balance
+
+### Session and requests
+- Every request waits for the first `/auth/refresh` unless there is a token already; without a session it ends in `NoSessionError` and never reaches the network (`src/lib/api/axios.ts`)
+- Only a 401 from the refresh signs the person out. No answer at all (API down, offline) shows `SessionUnreachable` on private pages
+- A logout clears the query cache
 
 ---
 

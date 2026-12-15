@@ -1,125 +1,126 @@
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
+import { useAppDispatch } from "../../core/hooks";
+import { fetchProfile } from "../../core/slices/authSlice";
 import {
   videoInsightApi,
   queryKeys,
   SubmitVideoRequest,
+  type VideosResponse,
+  type VideoStatus,
+  type VideoSummary,
 } from "./videoInsightApi";
 import { getCredits } from "./authApi";
 
+const FINISHED_VIDEO_STALE_MS = 5 * 60 * 1000;
+
+export const isInProgress = (status: VideoStatus) => status !== "completed" && status !== "failed";
+
 type SubmitVideoVariables = SubmitVideoRequest & {
-  thumbnail?: string;
   title?: string;
+  thumbnail?: string;
 };
 
-// Hook for submitting a new video
+// The API learns a video's title a moment after the submission. Until then the card keeps what the preview showed.
+const previews = new Map<string, Pick<SubmitVideoVariables, "title" | "thumbnail">>();
+export const previewOf = (id: number) => previews.get(String(id));
+
 export const useSubmitVideo = () => {
   const queryClient = useQueryClient();
+  const dispatch = useAppDispatch();
 
   return useMutation({
-    mutationFn: (data: SubmitVideoVariables) =>
-      videoInsightApi.submitVideo({ videoUrl: data.videoUrl }),
-    onSuccess: (data, variables) => {
+    mutationFn: ({ videoUrl }: SubmitVideoVariables) => videoInsightApi.submitVideo({ videoUrl }),
+    onSuccess: (video, { title, thumbnail }) => {
+      previews.set(String(video.id), { title, thumbnail });
+      // The same link sent twice comes back as the same video.
+      queryClient.setQueryData<VideosResponse>(queryKeys.videos, (old) => ({
+        ...old,
+        videos: [video, ...(old?.videos ?? []).filter((other) => String(other.id) !== String(video.id))],
+      }));
       queryClient.invalidateQueries({ queryKey: queryKeys.videos });
-
-      queryClient.setQueryData(queryKeys.videos, (old: any) => {
-        if (!old) return old;
-        return {
-          ...old,
-          videos: [
-            {
-              id: data.id,
-              title: variables.title || "Processing...",
-              status: data.status,
-              thumbnail: variables.thumbnail,
-              videoUrl: variables.videoUrl,
-              createdAt: new Date().toISOString(),
-              duration: "",
-              platform: "unknown",
-              steps: [],
-              summary: { text: "", metrics: [] },
-              transcript: [],
-              insights: { chips: [], sections: [] },
-            },
-            ...old.videos,
-          ],
-        };
-      });
-    },
-    onError: (error) => {
-      console.error("Error submitting video:", error);
+      queryClient.invalidateQueries({ queryKey: ["credits"] });
+      dispatch(fetchProfile());
     },
   });
 };
 
-// Hook for fetching all videos
 export const useVideos = () => {
   return useQuery({
     queryKey: queryKeys.videos,
     queryFn: () => videoInsightApi.getVideos(),
-    staleTime: 30 * 1000, // 30 seconds
+    staleTime: 30 * 1000,
     refetchOnWindowFocus: true,
   });
 };
 
-// Hook for fetching a specific video
+// A finished video does not change. One still being processed does, so it is never served from the cache.
+const videoQuery = (id: string) => ({
+  queryKey: queryKeys.video(id),
+  queryFn: () => videoInsightApi.getVideo(id),
+});
+
 export const useVideo = (id: string) => {
   return useQuery({
-    queryKey: queryKeys.video(id),
-    queryFn: () => videoInsightApi.getVideo(id),
+    ...videoQuery(id),
     enabled: !!id,
-    staleTime: 60 * 1000, // 1 minute
+    staleTime: (query) => (query.state.data?.status === "completed" ? FINISHED_VIDEO_STALE_MS : 0),
   });
 };
 
-// Hook for polling video status (for processing videos)
-export const useVideoStatus = (id: string, enabled = true) => {
-  return useQuery({
-    queryKey: queryKeys.videoStatus(id),
-    queryFn: () => videoInsightApi.getVideoStatus(id),
-    enabled: enabled && !!id,
-    refetchInterval: (query) => {
-      // Stop polling if status is completed or failed
-      const data = query.state.data;
-      if (data?.status === "completed" || data?.status === "failed") {
-        return false;
-      }
-      // Poll every 10 seconds for pending, downloaded, and transcribing videos
-      return 10000;
-    },
-    refetchIntervalInBackground: true,
-    staleTime: 0, // Always consider data stale for status
-  });
-};
-
-// Hook for optimistic updates when video status changes
-export const useVideoStatusUpdate = () => {
+/** Fetches a finished video when the person is about to open it, so that it opens already loaded. */
+export const usePrefetchVideo = () => {
   const queryClient = useQueryClient();
+  return (id: number) =>
+    queryClient.prefetchQuery({ ...videoQuery(String(id)), staleTime: FINISHED_VIDEO_STALE_MS });
+};
 
-  return {
-    updateVideoStatus: (id: string, status: string, progress?: number) => {
-      // Update the video in the cache
-      queryClient.setQueryData(queryKeys.video(id), (old: any) => {
-        if (!old) return old;
-        return {
-          ...old,
-          video: {
-            ...old.video,
-            status,
-          },
-        };
-      });
+/**
+ * Follows a video in progress. Asks every `interval` ms with the tab visible, not at all while it is hidden, and at
+ * once when it comes back. `lostTouch` is true after three failed answers in a row.
+ */
+export const useVideoStatus = (id: number, enabled: boolean, interval: number) => {
+  const query = useQuery({
+    queryKey: queryKeys.videoStatus(String(id)),
+    queryFn: () => videoInsightApi.getVideoStatus(String(id)),
+    enabled,
+    retry: false,
+    staleTime: 0,
+    refetchInterval: ({ state }) => (state.data && !isInProgress(state.data.status) ? false : interval),
+    refetchOnWindowFocus: "always",
+  });
 
-      // Update the videos list
-      queryClient.setQueryData(queryKeys.videos, (old: any) => {
-        if (!old) return old;
-        return {
-          ...old,
-          videos: old.videos.map((video: any) =>
-            video.id === id ? { ...video, status } : video
-          ),
-        };
+  const { errorUpdateCount, dataUpdatedAt } = query;
+  const [failures, setFailures] = useState(0);
+  useEffect(() => setFailures(0), [dataUpdatedAt]);
+  useEffect(() => {
+    if (errorUpdateCount > 0) setFailures((count) => count + 1);
+  }, [errorUpdateCount]);
+
+  return { data: query.data, lostTouch: failures >= 3 };
+};
+
+/** Moves a video that has just ended to where it belongs in the list, and refreshes what depends on it. */
+export const useSettleVideo = () => {
+  const queryClient = useQueryClient();
+  const dispatch = useAppDispatch();
+
+  return (id: number, ended: Partial<VideoSummary>) => {
+    queryClient.setQueryData<VideosResponse>(queryKeys.videos, (old) =>
+      old && {
+        ...old,
+        videos: old.videos.map((video) => (String(video.id) === String(id) ? { ...video, ...ended } : video)),
+      }
+    );
+    queryClient.invalidateQueries({ queryKey: queryKeys.videos });
+    if (ended.status === "completed") {
+      queryClient.fetchQuery({ ...videoQuery(String(id)), staleTime: 0 }).catch(() => {
+        // The page fetches it again when opened.
       });
-    },
+    } else {
+      dispatch(fetchProfile());
+      queryClient.invalidateQueries({ queryKey: ["credits"] });
+    }
   };
 };
 

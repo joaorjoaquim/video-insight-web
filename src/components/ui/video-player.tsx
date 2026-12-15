@@ -4,7 +4,7 @@ import type { SyntheticEvent } from 'react';
 import { PlayIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useT } from '../../lib/i18n';
-import { youtubeThumbnail } from '../../lib/utils/video-metadata';
+import { extractYouTubeId, youtubeThumbnail } from '../../lib/utils/youtube';
 
 // The player is a plain youtube-nocookie.com iframe: nothing from YouTube loads until the user asks for the
 // video, and the page itself never loads a YouTube script. It is driven with the message protocol YouTube's own
@@ -13,19 +13,6 @@ import { youtubeThumbnail } from '../../lib/utils/video-metadata';
 const PLAYER_ORIGIN = 'https://www.youtube-nocookie.com';
 const FAILURE_TIMEOUT_MS = 12000;
 const HANDSHAKE_INTERVAL_MS = 250;
-
-function extractYouTubeId(url: string): string | null {
-  const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
-    /youtube\.com\/v\/([^&\n?#]+)/,
-    /youtube\.com\/shorts\/([^&\n?#]+)/,
-  ];
-  for (const p of patterns) {
-    const m = url.match(p);
-    if (m && /^[A-Za-z0-9_-]{11}$/.test(m[1])) return m[1];
-  }
-  return null;
-}
 
 export interface VideoPlayerHandle {
   seekTo: (seconds: number) => void;
