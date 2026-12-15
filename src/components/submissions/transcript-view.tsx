@@ -18,7 +18,7 @@ export default function TranscriptView({ transcript, onSeek }: TranscriptViewPro
     <div className="space-y-3">
       {transcript.map((block, i) => (
         <div key={i} className="flex gap-4 items-start">
-          {onSeek ? (
+          {!block.time ? null : onSeek ? (
             <button
               type="button"
               onClick={() => onSeek(timeToSeconds(block.time))}

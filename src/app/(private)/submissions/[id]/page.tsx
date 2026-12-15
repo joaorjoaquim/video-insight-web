@@ -243,10 +243,14 @@ export default function SubmissionDetailPage() {
                 </div>
               </article>
               <aside>
-                <h3 className="br-eyebrow mb-4">{t("detail.metadata")}</h3>
-                <div className="border-t border-[var(--rule)]">
-                  <SummaryMetrics metrics={transformedData.summary?.metrics || []} />
-                </div>
+                {transformedData.summary.metrics.length > 0 && (
+                  <>
+                    <h3 className="br-eyebrow mb-4">{t("detail.metadata")}</h3>
+                    <div className="border-t border-[var(--rule)]">
+                      <SummaryMetrics metrics={transformedData.summary.metrics} />
+                    </div>
+                  </>
+                )}
                 {transformedData.summary?.topics?.length > 0 && (
                   <>
                     <h3 className="br-eyebrow mt-8 mb-3">{t("detail.topics")}</h3>

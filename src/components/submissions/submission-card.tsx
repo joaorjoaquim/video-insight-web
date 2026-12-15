@@ -12,6 +12,7 @@ const FAILURES: Record<string, { reason: TranslationKey; canRetry: boolean }> = 
   VIDEO_TOO_LONG: { reason: "failure.tooLong", canRetry: false },
   DAILY_CAP_REACHED: { reason: "failure.dailyCap", canRetry: false },
   ALL_TRANSCRIPT_PROVIDERS_FAILED: { reason: "failure.noTranscript", canRetry: true },
+  ANALYSIS_FAILED: { reason: "failure.analysis", canRetry: true },
   PROCESSING_TIMEOUT: { reason: "failure.timeout", canRetry: true },
 };
 const OTHER_FAILURE = { reason: "failure.other", canRetry: true } as const;

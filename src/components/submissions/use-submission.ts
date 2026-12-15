@@ -3,6 +3,8 @@ import { useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { useSubmitVideo } from "../../lib/api/hooks";
 import type { VideoSummary } from "../../lib/api/videoInsightApi";
+import { useI18n } from "../../lib/i18n";
+import { LOCALE_TAG } from "../../lib/i18n/config";
 import type { TranslationKey } from "../../lib/i18n/locales/en";
 
 export const VIDEO_PRICE = 5;
@@ -26,6 +28,7 @@ export interface VideoPreview {
 
 /** One submission at a time, from wherever it starts: the field, "try again" on a failed card, or the example. */
 export function useSubmission() {
+  const { locale } = useI18n();
   const mutation = useSubmitVideo();
   const busy = useRef(false);
   const [error, setError] = useState<TranslationKey | null>(null);
@@ -35,7 +38,7 @@ export function useSubmission() {
     busy.current = true;
     setError(null);
     try {
-      return await mutation.mutateAsync({ videoUrl, ...preview });
+      return await mutation.mutateAsync({ videoUrl, language: LOCALE_TAG[locale], ...preview });
     } catch (refusal) {
       setError(reasonOf(refusal));
       return null;

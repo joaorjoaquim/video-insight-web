@@ -9,6 +9,7 @@ export interface SummaryMetric {
 }
 
 export interface Summary {
+  thesis?: string;
   text: string;
   metrics: SummaryMetric[];
   topics?: string[];
@@ -22,6 +23,10 @@ export interface TranscriptBlock {
 
 export interface InsightItem {
   text: string;
+  label?: string;
+  /** The words spoken, copied from the transcript. */
+  evidence?: string;
+  startSeconds?: number;
   confidence?: number;
   key?: boolean;
   quote?: boolean;
@@ -29,6 +34,7 @@ export interface InsightItem {
 
 export interface InsightSection {
   title: string;
+  startSeconds?: number;
   icon: string;
   items: InsightItem[];
 }
@@ -75,4 +81,7 @@ export interface Submission {
   insights: Insights;
   mindMap?: MindMap;
   errorMessage?: string;
+  failureCode?: string;
+  /** Absent on analyses older than version 2. */
+  analysisVersion?: number;
 }

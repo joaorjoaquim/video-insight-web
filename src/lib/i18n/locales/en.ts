@@ -338,6 +338,7 @@ export const en = {
   'failure.tooLong': 'The video is over the 90-minute limit.',
   'failure.dailyCap': "Today's limit is used up. Try tomorrow.",
   'failure.noTranscript': "We couldn't transcribe this video.",
+  'failure.analysis': 'The video was transcribed, but the summary failed.',
   'failure.timeout': 'It took too long and we stopped.',
   'failure.other': "We couldn't process this video.",
   'failure.refunded': 'Your credits are back.',

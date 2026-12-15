@@ -10,6 +10,8 @@ const ENDPOINTS = {
 // Types for API responses
 export interface SubmitVideoRequest {
   videoUrl: string;
+  /** The language the analysis is written in. */
+  language: string;
 }
 
 export type VideoStatus = "pending" | "downloaded" | "transcribing" | "completed" | "failed";

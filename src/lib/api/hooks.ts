@@ -30,7 +30,8 @@ export const useSubmitVideo = () => {
   const dispatch = useAppDispatch();
 
   return useMutation({
-    mutationFn: ({ videoUrl }: SubmitVideoVariables) => videoInsightApi.submitVideo({ videoUrl }),
+    mutationFn: ({ videoUrl, language }: SubmitVideoVariables) =>
+      videoInsightApi.submitVideo({ videoUrl, language }),
     onSuccess: (video, { title, thumbnail }) => {
       previews.set(String(video.id), { title, thumbnail });
       // The same link sent twice comes back as the same video.

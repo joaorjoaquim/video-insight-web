@@ -314,8 +314,11 @@ export const downloadFullReportPDF = (data: any, videoTitle: string, locale: Loc
       pdf.setTextColor(...BRAND.ink1);
       pdf.setFontSize(12);
       pdf.setFont("helvetica", "bold");
-      pdf.text(mindMap.root, margin, y);
-      y += 10;
+      for (const line of pdf.splitTextToSize(mindMap.root, pw - margin * 2)) {
+        pdf.text(line, margin, y);
+        y += 6;
+      }
+      y += 4;
       pdf.setFontSize(10);
       pdf.setFont("helvetica", "normal");
       for (const branch of (mindMap.branches || [])) {
@@ -427,7 +430,7 @@ export const formatContentForExport = (
     const text   = data.summary?.text || "";
     const metrics = (data.summary?.metrics || []).map((m: any) => `${m.label}: ${m.value}`).join("\n");
     const topics  = (data.summary?.topics || []).join("\n");
-    return `${header}SUMMARY\n${"─".repeat(40)}\n${text}\n\nMETRICS\n${"─".repeat(40)}\n${metrics}\n\nTOPICS\n${"─".repeat(40)}\n${topics}`;
+    return `${header}SUMMARY\n${"─".repeat(40)}\n${text}${metrics && `\n\nMETRICS\n${"─".repeat(40)}\n${metrics}`}\n\nTOPICS\n${"─".repeat(40)}\n${topics}`;
   }
 
   if (type === "transcript") {
