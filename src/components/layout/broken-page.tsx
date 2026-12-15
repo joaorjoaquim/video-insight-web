@@ -1,6 +1,4 @@
-import { useLayoutEffect } from "react";
 import type { TranslationKey } from "../../lib/i18n/locales/en";
-import { startTheme } from "../../lib/theme";
 import { MessagePage } from "./message-page";
 
 interface BrokenPageProps {
@@ -11,9 +9,6 @@ interface BrokenPageProps {
 
 /** What error.tsx and global-error.tsx show. */
 export function BrokenPage({ t, digest, onRetry }: BrokenPageProps) {
-  // After an error on the server, Next sends an empty page and the whole document is drawn here, layout included.
-  useLayoutEffect(startTheme, []);
-
   return (
     <MessagePage role="alert" title={t("error.title")} text={t("error.text")}>
       <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">

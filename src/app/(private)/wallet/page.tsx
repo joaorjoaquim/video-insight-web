@@ -29,7 +29,7 @@ export default function CreditsPage() {
         {typeof credits === "number" ? (
           <div className="mt-2">
             <p className="balance">{credits}</p>
-            <p className="mt-3 text-[17px] leading-relaxed">{enoughFor(Math.floor(credits / VIDEO_PRICE))}</p>
+            <p className="mt-3 text-pretty text-[17px] leading-relaxed">{enoughFor(Math.floor(credits / VIDEO_PRICE))}</p>
             <p className="text-[15px] leading-relaxed text-[var(--ink-3)]">
               {t(credits < WEEKLY_FLOOR ? "credits.restore.below" : "credits.restore.above").replace(
                 "{day}",

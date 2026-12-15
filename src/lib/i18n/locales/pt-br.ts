@@ -156,7 +156,7 @@ export const ptBr = {
   'video.untitled': 'Vídeo do YouTube',
   'dashboard.title': 'Seus vídeos',
   'composer.label': 'Link do vídeo',
-  'composer.placeholder': 'Cole o link de um vídeo do YouTube',
+  'composer.placeholder': 'Cole um link do YouTube',
   'composer.submit': 'Resumir',
   'composer.sending': 'Enviando…',
   'composer.clear': 'Limpar',

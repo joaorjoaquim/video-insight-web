@@ -35,7 +35,7 @@ export function SummaryPanel({ summary }: { summary?: Summary }) {
       {!!summary?.topics?.length && (
         <p className="topics">
           <span className="sr-only">{t("video.topics")}: </span>
-          {summary.topics.join(" · ")}
+          {summary.topics.join("\u00a0· ")}
         </p>
       )}
     </article>

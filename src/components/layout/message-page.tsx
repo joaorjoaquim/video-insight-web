@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
+import { startTheme } from "../../lib/theme";
 import { Brand } from "./brand";
 
 interface MessagePageProps {
@@ -10,6 +11,10 @@ interface MessagePageProps {
 
 /** A whole page with one thing to say and the way out. Uses no provider, so it also works where those are broken. */
 export function MessagePage({ title, text, role, children }: MessagePageProps) {
+  // After an error, or a page that turns out not to exist, Next sends an empty document and draws all of it in the
+  // browser, without the script that picks the theme.
+  useLayoutEffect(startTheme, []);
+
   return (
     <main id="main" className="flex min-h-dvh flex-col bg-[var(--briefing-bg)] px-6 py-5 text-[var(--ink-1)]">
       <Brand />
