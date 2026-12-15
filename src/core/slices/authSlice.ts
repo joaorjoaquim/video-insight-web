@@ -3,6 +3,7 @@ import { AuthError, AuthMode, AuthState, User, LoginFormData, SignupFormData } f
 import * as authApi from '../../lib/api/authApi';
 import { setAccessToken as setAxiosToken, whenSessionReady } from '../../lib/api/axios';
 import { toAuthError } from '../../lib/auth/auth-error';
+import { requestRefresh, SessionCheckError, signIn, signOut, type Session } from '../../lib/auth/session';
 
 function setSessionCookie(): void {
   if (typeof window !== 'undefined') {
@@ -40,7 +41,7 @@ function getInThunk<Data>(mode: AuthMode, request: (data: Data) => Promise<authA
       await whenSessionReady();
       if (getState().auth.isAuthenticated) return rejectWithValue(null);
       try {
-        const response = await request(data);
+        const response = await signIn(() => request(data));
         setAxiosToken(response.accessToken);
         setSessionCookie();
         return response;
@@ -77,31 +78,31 @@ export const fetchProfile = createAsyncThunk(
   }
 );
 
-export const refreshSession = createAsyncThunk(
+export const refreshSession = createAsyncThunk<Session, void, { rejectValue: SessionCheckError['reason'] }>(
   'auth/refreshSession',
   async (_, { rejectWithValue }) => {
     try {
-      const response = await authApi.refreshSession();
-      setAxiosToken(response.accessToken);
+      const session = await requestRefresh();
+      setAxiosToken(session.accessToken);
       setSessionCookie();
-      return response;
-    } catch (error: any) {
-      const status = error.response?.status;
-      const definitive = status === 401;
-      return rejectWithValue({ definitive, message: definitive ? 'Session expired' : 'Network error' });
+      return session;
+    } catch (error) {
+      return rejectWithValue(error instanceof SessionCheckError ? error.reason : 'unanswered');
     }
   }
 );
 
-export const logoutUser = createAsyncThunk(
-  'auth/logoutUser',
-  async (_, { dispatch }) => {
-    authApi.logoutApi().catch(() => {});
-    setAxiosToken(null);
-    clearSessionCookie();
-    dispatch(logout());
-  }
-);
+/** Forgets the person in this tab. The session itself ends in `logoutUser`. */
+export const forgetSession = createAsyncThunk('auth/forgetSession', async (_, { dispatch }) => {
+  setAxiosToken(null);
+  clearSessionCookie();
+  dispatch(logout());
+});
+
+export const logoutUser = createAsyncThunk('auth/logoutUser', async (_, { dispatch }) => {
+  signOut();
+  await dispatch(forgetSession());
+});
 
 const authSlice = createSlice({
   name: 'auth',
@@ -118,16 +119,8 @@ const authSlice = createSlice({
     clearError: (state) => {
       state.error = null;
     },
-    setOAuthSession: (state, action: PayloadAction<{ user: User; accessToken: string }>) => {
+    applyRefreshedToken: (state, action: PayloadAction<Session>) => {
       state.user = action.payload.user;
-      state.accessToken = action.payload.accessToken;
-      state.isAuthenticated = true;
-      state.isSessionUnreachable = false;
-      state.isSessionLoading = false;
-      state.error = null;
-    },
-    applyRefreshedToken: (state, action: PayloadAction<{ user: User; accessToken: string }>) => {
-      state.user = action.payload.user as User;
       state.accessToken = action.payload.accessToken;
       state.isAuthenticated = true;
       state.isSessionUnreachable = false;
@@ -183,10 +176,11 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(refreshSession.rejected, (state, action) => {
-        const payload = action.payload as { definitive: boolean } | undefined;
+        // Somebody got in or out while it was asked: the state already says who.
+        if (action.payload === 'superseded') return;
         state.isSessionLoading = false;
-        state.isSessionUnreachable = !payload?.definitive;
-        if (payload?.definitive) {
+        state.isSessionUnreachable = action.payload !== 'refused';
+        if (action.payload === 'refused') {
           state.user = null;
           state.accessToken = null;
           state.isAuthenticated = false;
@@ -196,5 +190,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout, clearError, setOAuthSession, applyRefreshedToken } = authSlice.actions;
+export const { logout, clearError, applyRefreshedToken } = authSlice.actions;
 export default authSlice.reducer;

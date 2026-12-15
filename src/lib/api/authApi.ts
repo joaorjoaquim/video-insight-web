@@ -112,13 +112,3 @@ export const getReferralInfo = async (): Promise<ReferralInfo> => {
   const response = await api.get("/user/referral");
   return response.data;
 };
-
-export const refreshSession = async (): Promise<AuthResponse> => {
-  // The whole first paint of a private page waits for this answer.
-  const response = await api.post('/auth/refresh', undefined, ANSWER_LIMIT);
-  return response.data;
-};
-
-export const logoutApi = async (): Promise<void> => {
-  await api.post('/auth/logout');
-};

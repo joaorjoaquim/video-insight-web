@@ -45,7 +45,7 @@ export interface SignupFormData {
   referralCode?: string;
 }
 
-export type AuthNotice = "oauthFailed";
+export type AuthNotice = "oauthFailed" | "emailUnverified";
 
 export interface AuthDialogState {
   isOpen: boolean;

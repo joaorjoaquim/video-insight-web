@@ -1,66 +1,37 @@
-"use client"
-import React, { useEffect, Suspense } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
-import { useAppDispatch } from '../../../core/hooks';
-import { setOAuthSession } from '../../../core/slices/authSlice';
-import { setAccessToken } from '../../../lib/api/axios';
-import * as authApi from '../../../lib/api/authApi';
-import { useT } from '../../../lib/i18n';
-import { usePageTitle } from '../../../hooks/use-page-title';
+"use client";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import SessionUnreachable from "../../../components/layout/session-unreachable";
+import { useAppSelector } from "../../../core/hooks";
+import { usePageTitle } from "../../../hooks/use-page-title";
+import { confirmSignIn } from "../../../lib/auth/session";
+import { useT } from "../../../lib/i18n";
 
-function AuthCallbackContent() {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const dispatch = useAppDispatch();
-  const t = useT();
-  usePageTitle(t('title.signingIn'));
-
-  useEffect(() => {
-    const handleOAuthCallback = async () => {
-      const accessToken = searchParams.get('access_token');
-      const error = searchParams.get('error');
-
-      if (accessToken) {
-        try {
-          setAccessToken(accessToken);
-          const user = await authApi.getProfile();
-          dispatch(setOAuthSession({ user, accessToken }));
-
-          router.push('/dashboard');
-        } catch {
-          router.push('/dashboard');
-        }
-      } else if (error) {
-        router.replace('/?error=oauth_failed');
-      } else {
-        router.push('/');
-      }
-    };
-
-    handleOAuthCallback();
-  }, [searchParams, router, dispatch]);
-
-  return (
-    <main id="main" className="min-h-screen bg-[var(--briefing-bg)] flex items-center justify-center">
-      <h1 className="sr-only">{t('title.signingIn')}</h1>
-      <div className="text-center flex flex-col items-center gap-4">
-        <div className="bars-loader"><i/><i/><i/><i/></div>
-        <p className="br-eyebrow">{t('title.signingIn')}</p>
-      </div>
-    </main>
-  );
-}
-
+/**
+ * Where a provider's sign-in lands. The API has already set the session cookie, and the check that runs on every page
+ * reads it. Nothing in the address says who the person is.
+ */
 export default function AuthCallbackPage() {
   const t = useT();
+  const router = useRouter();
+  const { user, isSessionLoading, isSessionUnreachable } = useAppSelector((state) => state.auth);
+  usePageTitle(t("title.signingIn"));
+
+  useEffect(() => {
+    const error = new URLSearchParams(window.location.search).get("error");
+    if (error) return router.replace(`/?error=${error === "email_unverified" ? error : "oauth_failed"}`);
+    if (isSessionLoading || isSessionUnreachable) return;
+    if (!user) return router.replace("/?error=oauth_failed");
+    confirmSignIn(user.id);
+    router.replace("/dashboard");
+  }, [user, isSessionLoading, isSessionUnreachable, router]);
+
+  if (isSessionUnreachable) return <SessionUnreachable />;
+
   return (
-    <Suspense fallback={
-      <main id="main" className="min-h-screen bg-[var(--briefing-bg)] flex items-center justify-center">
-        <h1 className="sr-only">{t('title.signingIn')}</h1>
-        <div className="bars-loader"><i/><i/><i/><i/></div>
-      </main>
-    }>
-      <AuthCallbackContent />
-    </Suspense>
+    <main id="main" className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[var(--briefing-bg)]">
+      <div className="bars-loader"><i /><i /><i /><i /></div>
+      <h1 role="status" className="text-[17px] text-[var(--ink-2)]">{t("title.signingIn")}</h1>
+    </main>
   );
 }

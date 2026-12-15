@@ -1,28 +1,9 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import { currentTurn, requestRefresh, SessionCheckError, type Session } from '../auth/session';
 
 let _accessToken: string | null = null;
 let _onLogout: (() => void) | null = null;
-let _onTokenRefreshed: ((data: { accessToken: string; user: unknown }) => void) | null = null;
-
-type QueueEntry = {
-  resolve: (token: string) => void;
-  reject: (err: unknown) => void;
-};
-
-let isRefreshing = false;
-const pendingQueue: QueueEntry[] = [];
-
-function flushQueue(token: string): void {
-  pendingQueue.splice(0).forEach(({ resolve }) => resolve(token));
-}
-
-function rejectQueue(err: unknown): void {
-  pendingQueue.splice(0).forEach(({ reject }) => reject(err));
-}
-
-function enqueue(): Promise<string> {
-  return new Promise((resolve, reject) => pendingQueue.push({ resolve, reject }));
-}
+let _onTokenRefreshed: ((session: Session) => void) | null = null;
 
 export function setAccessToken(token: string | null): void {
   _accessToken = token;
@@ -32,13 +13,9 @@ export function setLogoutHandler(fn: () => void): void {
   _onLogout = fn;
 }
 
-export function setTokenRefreshedHandler(
-  fn: (data: { accessToken: string; user: unknown }) => void
-): void {
+export function setTokenRefreshedHandler(fn: (session: Session) => void): void {
   _onTokenRefreshed = fn;
 }
-
-const REFRESH_ENDPOINT = '/auth/refresh';
 
 /** A request that had no session to run with. It never reached the network. */
 export class NoSessionError extends Error {
@@ -57,7 +34,9 @@ export const markSessionReady = () => settleSession();
 /** Resolves once that check has finished. */
 export const whenSessionReady = () => sessionReady;
 
-const WITHOUT_SESSION = [REFRESH_ENDPOINT, '/auth/login', '/auth/signup', '/auth/logout'];
+const WITHOUT_SESSION = ['/auth/login', '/auth/signup'];
+
+type SessionRequest = InternalAxiosRequestConfig & { _retry?: boolean; _turn?: AbortSignal };
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000',
@@ -66,12 +45,13 @@ const api = axios.create({
 });
 
 // Pages paint before the session is known, so their requests wait for it here. Without a token they stop: sent
-// anyway, they would get a 401 and start a second refresh, and the API answers two refreshes at once with a logout.
-api.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
+// anyway, they would get a 401 and start a refresh that nobody needs.
+api.interceptors.request.use(async (config: SessionRequest) => {
   if (!WITHOUT_SESSION.includes(config.url ?? '')) {
     if (!_accessToken) await sessionReady;
     if (!_accessToken) throw new NoSessionError();
   }
+  config._turn = currentTurn();
   if (_accessToken) {
     config.headers.Authorization = `Bearer ${_accessToken}`;
   }
@@ -81,60 +61,25 @@ api.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    const original = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
-
-    if (!error.response) {
-      // Network/timeout — transient, do not clear session
-      return Promise.reject(error);
-    }
-
-    const { status } = error.response;
-
-    if (status !== 401 || original._retry) {
-      return Promise.reject(error);
-    }
-
-    // Auth endpoints (login, signup, refresh) returning 401 means credential/token failure —
-    // not an expired access token. Skip the refresh-retry entirely to prevent the interceptor
-    // from calling /auth/refresh and then triggering a logout on bad-password errors.
-    const AUTH_SKIP_URLS = [REFRESH_ENDPOINT, '/auth/login', '/auth/signup'];
-    if (AUTH_SKIP_URLS.some(u => original.url?.includes(u))) {
-      return Promise.reject(error);
-    }
+    const original = error.config as SessionRequest;
+    const isExpired =
+      error.response?.status === 401 && !original._retry && !WITHOUT_SESSION.includes(original.url ?? '');
+    if (!isExpired) return Promise.reject(error);
+    // Asked before somebody got in or out: the answer is about a session that is no longer this one.
+    if (original._turn?.aborted) return Promise.reject(new NoSessionError());
 
     original._retry = true;
-
-    if (isRefreshing) {
-      return enqueue().then((token) => {
-        original.headers.Authorization = `Bearer ${token}`;
-        return api(original);
-      });
-    }
-
-    isRefreshing = true;
-
     try {
-      const res = await api.post<{ accessToken: string; user: unknown }>(REFRESH_ENDPOINT);
-      const { accessToken: newToken, user } = res.data;
-      _accessToken = newToken;
-      _onTokenRefreshed?.({ accessToken: newToken, user });
-      flushQueue(newToken);
-      original.headers.Authorization = `Bearer ${newToken}`;
-      return api(original);
-    } catch (refreshErr: unknown) {
-      const refreshAxiosErr = refreshErr as AxiosError;
-      if (refreshAxiosErr.response?.status === 401) {
-        // Definitive — refresh token rejected
-        rejectQueue(refreshErr);
-        performLogout();
-      } else {
-        // Network/5xx during refresh — transient, preserve session state
-        rejectQueue(refreshErr);
-      }
-      return Promise.reject(refreshErr);
-    } finally {
-      isRefreshing = false;
+      const session = await requestRefresh();
+      _accessToken = session.accessToken;
+      _onTokenRefreshed?.(session);
+    } catch (refreshError) {
+      const reason = refreshError instanceof SessionCheckError && refreshError.reason;
+      if (reason === 'superseded') return Promise.reject(new NoSessionError());
+      if (reason === 'refused') performLogout();
+      return Promise.reject(error);
     }
+    return api(original);
   }
 );
 

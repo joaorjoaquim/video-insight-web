@@ -5,8 +5,15 @@ import { useAppDispatch, useAppSelector } from "../core/hooks";
 import { closeAuthDialog, openAuthDialog } from "../core/slices/dialogSlice";
 import { keepInvite } from "../lib/auth/invite";
 import { useT } from "../lib/i18n";
+import type { AuthNotice } from "../types/auth";
 import type { AuthSheet } from "./auth/auth-sheet";
 import { focusOpener, loadAuthSheet } from "./auth/open-auth";
+
+/** What a provider's sign-in may bring back in the address. */
+const NOTICE: Partial<Record<string, AuthNotice>> = {
+  oauth_failed: "oauthFailed",
+  email_unverified: "emailUnverified",
+};
 
 /** Mounted once for every page. The form itself is loaded on demand, and the landing page does not pay for it. */
 export function AuthDialog() {
@@ -28,10 +35,11 @@ export function AuthDialog() {
   useEffect(() => {
     if (pathname !== "/" || isSessionLoading || isAuthenticated) return;
     const url = new URL(window.location.href);
-    if (url.searchParams.get("error") !== "oauth_failed") return;
+    const notice = NOTICE[url.searchParams.get("error") ?? ""];
+    if (!notice) return;
     url.searchParams.delete("error");
     window.history.replaceState(null, "", url);
-    dispatch(openAuthDialog({ mode: "login", notice: "oauthFailed" }));
+    dispatch(openAuthDialog({ mode: "login", notice }));
   }, [pathname, isSessionLoading, isAuthenticated, dispatch]);
 
   useEffect(() => {

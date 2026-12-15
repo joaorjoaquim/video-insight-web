@@ -322,6 +322,7 @@ export const ptBr = {
   'auth.error.server.login': 'Não deu para entrar agora. O problema é do nosso lado; tente de novo em instantes.',
   'auth.error.server.signup': 'Não deu para criar a conta agora. O problema é do nosso lado; tente de novo em instantes.',
   'auth.notice.oauthFailed': 'O login não foi concluído. Tente de novo ou use e-mail e senha.',
+  'auth.notice.emailUnverified': "Esse serviço ainda não confirmou seu e-mail. Confirme por lá e tente de novo, ou entre com e-mail e senha.",
   'auth.unavailable': 'Não deu para abrir o login. Confira a internet e tente de novo.',
   'auth.close': 'Fechar',
 };

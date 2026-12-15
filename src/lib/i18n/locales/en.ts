@@ -322,6 +322,7 @@ export const en = {
   'auth.error.server.login': "We couldn't sign you in right now. The problem is on our side; try again in a moment.",
   'auth.error.server.signup': "We couldn't create your account right now. The problem is on our side; try again in a moment.",
   'auth.notice.oauthFailed': "Sign-in didn't finish. Try again, or use your email and password.",
+  'auth.notice.emailUnverified': "That service hasn't confirmed your email yet. Confirm it there and try again, or sign in with your email and password.",
   'auth.unavailable': "We couldn't open sign-in. Check your connection and try again.",
   'auth.close': 'Close',
 };

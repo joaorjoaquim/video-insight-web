@@ -40,7 +40,7 @@ src/
 │   ├── globals.css                     # Tailwind v4 @theme tokens + CSS variables (light/dark)
 │   ├── error.tsx                       # A page that broke: retry, way to the start, error code
 │   ├── not-found.tsx                   # 404: one link, to the videos or to the start
-│   ├── auth/callback/page.tsx          # OAuth callback handler (reads ?token= from URL)
+│   ├── auth/callback/page.tsx          # Where a provider's sign-in lands: waits for the session check, reads only ?error=
 │   └── (private)/
 │       ├── layout.tsx                  # Private layout (passthrough, no auth guard)
 │       ├── dashboard/page.tsx          # Dashboard: composer, videos in progress, shelf
@@ -120,11 +120,11 @@ src/
 ├── lib/
 │   ├── utils.ts                        # cn() (clsx+twMerge), formatDuration(seconds→"M:SS")
 │   ├── api/
-│   │   ├── axios.ts                    # Axios instance with Bearer token interceptor + 401 redirect
+│   │   ├── axios.ts                    # Axios instance: waits for the session, adds the token, renews it once on a 401
 │   │   ├── authApi.ts                  # signup, login, getProfile, getOAuthUrl, getCredits, redeemPromoCode, getReferralInfo
 │   │   ├── videoInsightApi.ts          # submitVideo, getVideos, getVideo, getVideoStatus
 │   │   └── hooks.ts                    # TanStack Query hooks: useVideos, useVideo, useVideoStatus, useSubmitVideo, useCredits, useRedeemPromoCode, useReferralInfo
-│   ├── auth/                           # password-rules.ts, auth-error.ts (answer of the API → code), invite.ts (?ref=)
+│   ├── auth/                           # session.ts (see Session), password-rules.ts, auth-error.ts (answer of the API → code), invite.ts (?ref=)
 │   ├── credits/                        # video-price.ts, history.ts
 │   ├── i18n/
 │   │   ├── config.ts                   # Plain module (server-safe): Locale, DEFAULT_LOCALE ("pt-br"), LOCALE_TAG, translate()
@@ -153,7 +153,7 @@ src/
 | `/dashboard` | Private | Composer + videos in progress + shelf. Paints before the session is known |
 | `/wallet` | Private | Credits ("Créditos"): balance, history by video, invitation, promo code |
 | `/submissions/[id]` | Private | Summary / Mind map / Outline / Insights / Transcript tabs for a completed video |
-| `/auth/callback` | Public | Handles OAuth redirect with `?token=` param |
+| `/auth/callback` | Public | End of a provider's sign-in. The cookie says who it is, never the address |
 
 > **Note:** The `(private)` route group layout is a passthrough — it has no auth guard. Auth is enforced implicitly by Redux state and the `GlobalProvider` `AuthInitializer`, but there is no middleware-level route protection.
 
@@ -303,6 +303,7 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 
 ### Session and requests
 - Every request waits for the first `/auth/refresh` unless there is a token already; without a session it ends in `NoSessionError` and never reaches the network (`src/lib/api/axios.ts`)
+- `src/lib/auth/session.ts` is the only place that renews, opens or ends a session: one refresh per tab, in turn across tabs (`navigator.locks`), and an answer asked before somebody got in or out is dropped. Signing out shows at once and reaches the API on its own; until it does, `localStorage.sv_signed_out` keeps the next load from refreshing. Tabs tell each other by `BroadcastChannel`. Proved by `scripts/session-check.mjs` in the workspace, with the real API and a local Postgres
 - Only a 401 from the refresh signs the person out. No answer at all (API down, offline) shows `SessionUnreachable` on private pages
 - A logout clears the query cache
 

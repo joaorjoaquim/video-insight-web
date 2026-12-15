@@ -6,8 +6,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { store } from '../store';
 import { useAppDispatch, useAppSelector } from '../hooks';
-import { logout, applyRefreshedToken, refreshSession } from '../slices/authSlice';
-import { markSessionReady, setLogoutHandler, setTokenRefreshedHandler, setAccessToken } from '../../lib/api/axios';
+import { applyRefreshedToken, forgetSession, refreshSession } from '../slices/authSlice';
+import { markSessionReady, setLogoutHandler, setTokenRefreshedHandler } from '../../lib/api/axios';
+import { finishSignOut, forgetSignOut, leaveThisTab, listenToOtherTabs } from '../../lib/auth/session';
 import { QueryProvider } from './QueryProvider';
 
 const PROTECTED_PREFIXES = ['/dashboard', '/wallet', '/submissions'];
@@ -30,31 +31,46 @@ function AuthInitializer({ children }: { children: ReactNode }) {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const pathname = usePathname();
-  const { isSessionLoading, isSessionUnreachable, isAuthenticated } = useAppSelector((state: any) => state.auth);
+  const { isSessionLoading, isSessionUnreachable, isAuthenticated, user } = useAppSelector((state) => state.auth);
   const queryClient = useQueryClient();
-  const wasAuthenticated = useRef(false);
+  const personId = user?.id ?? null;
+  const lastPersonId = useRef<number | null>(null);
 
   useEffect(() => {
     setLogoutHandler(() => {
-      setAccessToken(null);
-      store.dispatch(logout());
-      if (typeof window !== 'undefined') {
-        window.location.href = '/';
+      dispatch(forgetSession());
+      window.location.href = '/';
+    });
+    setTokenRefreshedHandler((session) => dispatch(applyRefreshedToken(session)));
+
+    // Here and not in that page, which may run later than this.
+    const isBackFromProvider =
+      window.location.pathname === '/auth/callback' && !new URLSearchParams(window.location.search).has('error');
+    if (isBackFromProvider) forgetSignOut();
+
+    const check = finishSignOut() ? dispatch(forgetSession()) : dispatch(refreshSession());
+    check.finally(markSessionReady);
+
+    return listenToOtherTabs((news) => {
+      if (news.type === 'out') {
+        leaveThisTab();
+        dispatch(forgetSession());
+      } else if (news.userId !== store.getState().auth.user?.id) {
+        dispatch(refreshSession());
       }
     });
-
-    setTokenRefreshedHandler((data) => {
-      store.dispatch(applyRefreshedToken(data as any));
-    });
-
-    dispatch(refreshSession()).finally(markSessionReady);
   }, [dispatch]);
 
   // The next person to sign in on this tab must not see what this one had on screen.
   useEffect(() => {
-    if (wasAuthenticated.current && !isAuthenticated) queryClient.clear();
-    wasAuthenticated.current = isAuthenticated;
-  }, [isAuthenticated, queryClient]);
+    if (lastPersonId.current !== null && lastPersonId.current !== personId) {
+      void queryClient.cancelQueries();
+      // With somebody else here, what is on screen asks again.
+      if (personId === null) queryClient.clear();
+      else void queryClient.resetQueries();
+    }
+    lastPersonId.current = personId;
+  }, [personId, queryClient]);
 
   // After session check resolves: if unauthenticated on a protected route, redirect to home.
   // This handles expired/invalid sessions without an infinite navigation loop (public routes
