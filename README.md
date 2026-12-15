@@ -1,190 +1,61 @@
-# SummaryVideos Web
+# SummaryVideos
 
-A modern Next.js 15 application for video analysis and insights with real-time processing status updates.
+Paste the link of a YouTube video and get a summary you can check: every point keeps the words that were spoken and the second they were said.
 
-**Live Demo**: [https://summaryvideos.com/](https://summaryvideos.com/)  
-**API Repository**: [https://github.com/joaorjoaquim/video-insight-api](https://github.com/joaorjoaquim/video-insight-api)  
-**API Endpoint**: [https://api.summaryvideos.com/](https://api.summaryvideos.com/)
+**[summaryvideos.com](https://summaryvideos.com)** · [API repository](https://github.com/joaorjoaquim/video-insight-api)
 
-## 🚀 Features
+![A finished summary: the central idea in large type, the text under it, and the video with its parts at the side](docs/images/public-page.webp)
 
-- **Authentication**: Email/password and OAuth (Google, Discord) login
-- **Real-time Polling**: Individual status polling for video processing
-- **Smart Error Handling**: A 404 and error pages with one clear way out
-- **Beautiful UI**: Modern design with dark mode support
-- **Redux Toolkit**: State management with authentication and dialog slices
-- **TypeScript**: Full type safety throughout the application
-- **Tailwind CSS**: Modern styling with utility classes
-- **TanStack Query**: Advanced API integration with caching and polling
+It is free, in Portuguese and English, and made by one person.
 
-## 📁 Project Structure
+## What it does
 
-```
-src/
-├── app/
-│   ├── (public)/        # Public landing page
-│   ├── (private)/       # Protected dashboard pages
-│   │   ├── dashboard/   # Main dashboard with submissions
-│   │   ├── wallet/      # Credits and account management
-│   │   └── submissions/ # Individual submission details
-│   ├── auth/            # OAuth callback handling
-│   ├── error.tsx        # Client error boundary
-│   ├── global-error.tsx # Global error boundary
-│   ├── not-found.tsx    # 404 page
-│   └── layout.tsx       # Root layout with providers
-├── components/
-│   ├── ui/              # Reusable UI components (shadcn/ui)
-│   ├── submissions/     # Submission-related components
-│   ├── insights/        # Analysis and insights components
-│   ├── layout/          # Layout components
-│   └── faq/            # FAQ accordion component
-├── core/
-│   ├── slices/          # Redux Toolkit slices
-│   ├── providers/       # Global providers (Redux, Query)
-│   ├── hooks.ts         # Typed Redux hooks
-│   └── store.ts         # Redux store configuration
-├── lib/
-│   ├── api/             # API client and functions
-│   │   ├── hooks.ts     # TanStack Query hooks
-│   │   ├── videoInsightApi.ts # API functions
-│   │   └── axios.ts     # HTTP client configuration
-│   └── utils/           # Utility functions
-├── types/               # TypeScript type definitions
-└── middleware.ts        # Next.js middleware for auth & security
+- **Summary that teaches.** A thesis, the content in order, and the points of each part. Not "the speaker talks about".
+- **Proof.** Each point carries a quote found in the transcript. A point whose quote is not there is thrown away.
+- **Mind map** drawn with plain DOM and SVG: pan, pinch, keyboard, and a press on any time plays the video there.
+- **Transcript** that follows the video and can be searched without accents.
+- **Take it away** as a PDF or Markdown, with a link for every time.
+- **Public links** the owner opens and closes, each with its own card.
+
+![The card of a shared summary: its central idea, and the line of the video split by its parts](docs/images/card.webp)
+
+## How it is built
+
+```mermaid
+flowchart LR
+  P[Browser] --> W[Next.js 15 on Vercel]
+  P --> A[Fastify API on Vercel, São Paulo]
+  A --> D[(Postgres on Neon, São Paulo)]
+  A --> G[Gemini: transcript and analysis]
+  A -. when Gemini fails .-> O[OpenAI]
+  A -. missing passages .-> S[Supadata captions]
 ```
 
-## 🛠️ Setup
+This repository is the site: Next.js 15 (App Router), React 19, Tailwind 4, Redux for the session and TanStack Query for the data.
 
-1. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+Some decisions worth reading in the code:
 
-2. **Create environment file**:
-   Create `.env.local` with:
-   ```
-   NEXT_PUBLIC_API_BASE_URL=https://api.summaryvideos.com
-   ```
+| decision | where |
+|---|---|
+| Private pages paint at once and their requests wait for the session, instead of the other way round | `src/core/providers/GlobalProvider.tsx`, `src/lib/api/axios.ts` |
+| One refresh at a time across tabs, and a sign-out that survives a lost request | `src/lib/auth/session.ts` |
+| The mind map lays itself out without measuring the page, so the same drawing works on screen and on paper | `src/components/insights/idea-map-layout.ts`, `src/components/video/print-map.tsx` |
+| One clock for the player, the parts and the transcript, without re-rendering them | `src/lib/video/playhead.ts` |
+| A public page is cached until its owner closes the link, and the purge needs no secret because it only does what the API confirms | `src/app/v/[id]`, `src/app/api/shared/[id]/purge` |
+| Colors, type and motion come from one set of tokens, checked for AA contrast in both themes | `src/app/globals.css` |
 
-3. **Start the development server**:
-   ```bash
-   npm run dev
-   ```
+## Run it
 
-## 🔐 Authentication Flow
-
-1. **Public Access**: Users can visit the landing page without authentication
-2. **Sign Up/Login**: Users can create accounts or sign in via email/password or OAuth
-3. **Protected Routes**: `/dashboard`, `/wallet`, `/submissions/*` require authentication
-4. **Session Management**: JWT tokens stored in cookies and headers
-5. **Auto-redirect**: Unauthenticated users → home page
-
-## 🎯 API Integration
-
-The application integrates with the SummaryVideos API using **TanStack Query**:
-
-### Core Endpoints
-- **Authentication**: `/auth/signup`, `/auth/login`, `/auth/oauth/:provider`
-- **User Profile**: `/user/profile`
-- **Video Processing**: `/video`, `/video/:id`, `/video/:id/status`
-- **Credits**: `/credits` (for wallet management)
-
-### Real-time Features
-- **Individual Polling**: Each submission card polls its own status
-- **Smart Caching**: Automatic cache invalidation and background updates
-- **Optimistic Updates**: Immediate UI feedback for video submissions
-- **Error Handling**: Sophisticated retry logic and error states
-
-## 🛡️ Security & Error Handling
-
-### Middleware Protection
-- **Protected Routes**: `/dashboard`, `/wallet`, `/submissions/*`
-- **Token Validation**: Checks `auth_token` cookie or `Authorization` header
-- **Security Headers**: CSP, X-Frame-Options, Content-Type-Options
-- **Smart Redirects**: Handles trailing slashes and common typos
-
-### Error Boundaries
-- **404 Page**: Links to the videos of who is signed in, or to the start
-- **Client and Global Errors**: Retry, a link to the start and the error code when there is one; the message never shows
-
-## 🎨 UI/UX Features
-
-### Modern Design
-- **Dark Mode**: Full dark/light theme support
-- **Responsive**: Mobile-first design with responsive components
-- **Loading States**: Beautiful loading animations and skeletons
-- **Interactive Elements**: Hover effects, transitions, and micro-interactions
-
-### User Experience
-- **Real-time Updates**: Live status updates for video processing
-- **Progress Indicators**: Visual progress bars for processing videos
-- **Smart Navigation**: Active state indicators in navigation
-- **Accessibility**: ARIA labels, keyboard navigation, screen reader support
-
-## 🔧 Development Features
-
-- **Redux DevTools**: Available in development mode
-- **React Query DevTools**: For API debugging and cache inspection
-- **TypeScript**: Strict type checking enabled
-- **ESLint**: Code quality and consistency
-- **Tailwind**: Utility-first CSS framework
-
-## 🚀 Deployment
-
-The application is ready for deployment on Vercel, Netlify, or any Next.js-compatible platform.
-
-### Environment Variables
-```env
-NEXT_PUBLIC_API_BASE_URL=https://api.summaryvideos.com
+```bash
+npm install
+cp .env.example .env.local   # NEXT_PUBLIC_API_BASE_URL, http://localhost:5000 by default
+npm run dev
 ```
 
-## 📊 Performance Features
+It needs the [API](https://github.com/joaorjoaquim/video-insight-api) running. Types and the build are checked on every push.
 
-- **Code Splitting**: Automatic route-based code splitting
-- **Image Optimization**: Next.js Image component with optimization
-- **Caching**: TanStack Query smart caching strategies
-- **Background Updates**: Automatic background refetching
-- **Lazy Loading**: Component and route lazy loading
+More about the structure, routes and conventions: [CLAUDE.md](CLAUDE.md).
 
-## 🔄 Real-time Processing
+## License
 
-### Individual Polling System
-- **Smart Polling**: Only polls pending, downloaded, transcribing videos
-- **Auto-stop**: Stops polling when status becomes completed/failed
-- **Visual Feedback**: Spinning indicators during polling
-- **Progress Updates**: Real-time progress percentage display
-
-### Status Management
-- **Status Types**: pending, downloaded, transcribing, completed, failed
-- **Progress Tracking**: Percentage completion for processing videos
-- **Error Handling**: Graceful handling of processing failures
-- **Cache Management**: Automatic cache updates on status changes
-
-## 🎯 Key Technologies
-
-- **Next.js 15**: App Router with route groups
-- **React 18**: Concurrent features and Suspense
-- **TypeScript**: Full type safety
-- **TanStack Query**: Advanced API state management
-- **Redux Toolkit**: Global state management
-- **Tailwind CSS**: Utility-first styling
-- **shadcn/ui**: High-quality component library
-- **Hugeicons**: Modern icon library
-
-## 📈 Scalability
-
-- **Modular Architecture**: Clean separation of concerns
-- **Reusable Components**: Component library with consistent design
-- **API Abstraction**: Centralized API layer with hooks
-- **Type Safety**: Comprehensive TypeScript coverage
-- **Testing Ready**: Easy to add unit and integration tests
-
-## 👨‍💻 Author
-
-**João Ricardo Joaquim** - [@joaorjoaquim](https://github.com/joaorjoaquim)
-
-- **GitHub**: [https://github.com/joaorjoaquim](https://github.com/joaorjoaquim)
-- **Live Demo**: [https://summaryvideos.com/](https://summaryvideos.com/)
-- **API Repository**: [https://github.com/joaorjoaquim/video-insight-api](https://github.com/joaorjoaquim/video-insight-api)
-
-This implementation demonstrates **senior-level architecture decisions** with production-ready features, excellent user experience, and maintainable code structure.
+[MIT](LICENSE)
