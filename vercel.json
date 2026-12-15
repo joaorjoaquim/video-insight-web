@@ -13,5 +13,8 @@
     "src/app/**/*.tsx": {
       "maxDuration": 30
     }
-  }
-} 
+  },
+  "regions": [
+    "gru1"
+  ]
+}
