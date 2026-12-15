@@ -43,6 +43,8 @@ export function FinishedView({ video }: { video: Submission }) {
   // A video left without an analysis still has its transcript: the page opens on what there is.
   const [tab, setTab] = useState<VideoTab>(video.summary?.text ? "summary" : "transcript");
   const [isPlayerOn, setIsPlayerOn] = useState(false);
+  // A tab fades in only once the person has pressed one: the first is there when the page arrives.
+  const [hasMoved, setHasMoved] = useState(false);
   const [playhead] = useState(createPlayhead);
   const playerRef = useRef<VideoPlayerHandle>(null);
   const insightsTabRef = useRef<HTMLButtonElement>(null);
@@ -62,7 +64,7 @@ export function FinishedView({ video }: { video: Submission }) {
   }, [tab]);
 
   return (
-    <div className="video-page" data-tab={tab} data-playing={isPlayerOn || undefined}>
+    <div className="video-page" data-tab={tab} data-playing={isPlayerOn || undefined} data-moved={hasMoved || undefined}>
       <header className="video-top">
         <h1 className="video-title">{title}</h1>
         <p className="mt-2 text-sm text-[var(--ink-3)]">
@@ -102,7 +104,14 @@ export function FinishedView({ video }: { video: Submission }) {
         )}
       </div>
 
-      <Tabs value={tab} onValueChange={(value) => setTab(value as VideoTab)} className="video-body gap-0">
+      <Tabs
+        value={tab}
+        onValueChange={(value) => {
+          setTab(value as VideoTab);
+          setHasMoved(true);
+        }}
+        className="video-body gap-0"
+      >
         <TabsList
           ref={tabListRef}
           className="detail-tabs mb-7 h-auto w-full justify-start gap-0 rounded-none bg-transparent p-0"

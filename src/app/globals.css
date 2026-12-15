@@ -245,13 +245,15 @@
   border-radius: 1.5px;
   background: var(--bars);
   transform-origin: left;
-  animation: bar-stagger 1.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: bar-stagger 1.2s var(--ease-out) infinite;
 }
 .bars-loader i:nth-child(1) { width: 100%; animation-delay: 0ms; }
 .bars-loader i:nth-child(2) { width: 75%;  animation-delay: 80ms; }
 .bars-loader i:nth-child(3) { width: 55%;  animation-delay: 160ms; }
 .bars-loader i:nth-child(4) { width: 35%;  animation-delay: 240ms; }
 
+/* With reduced motion the loader only breathes. */
+@keyframes loader-breathe { 50% { opacity: 0.35; } }
 @keyframes bar-stagger {
   0%   { transform: scaleX(0.2); opacity: 0.3; }
   50%  { transform: scaleX(1);   opacity: 1; }
@@ -405,7 +407,7 @@
   background: var(--surface-raised);
   box-shadow: var(--shadow-pop);
   transform-origin: top right;
-  animation: menu-in 140ms var(--ease-out) backwards;
+  animation: menu-in var(--d-instant) var(--ease-out) backwards;
 }
 @keyframes menu-in {
   from { opacity: 0; transform: translateY(-4px) scale(0.98); }
@@ -472,7 +474,7 @@
   padding: 8px;
   border-radius: 10px;
   background: var(--rule-soft);
-  animation: rise-in 220ms var(--ease-out) backwards;
+  animation: rise-in var(--d-fast) var(--ease-out) backwards;
 }
 .composer-foot { padding: 8px 14px 6px; font-size: 13px; }
 @keyframes rise-in { from { opacity: 0; transform: translateY(-6px); } }
@@ -582,7 +584,7 @@
 .video-card:has(.stretched-link):active { transform: none; box-shadow: var(--shadow-card); }
 .video-card:has(.stretched-link:focus-visible),
 .processing-card:has(.stretched-link:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-.video-card[data-new] { animation: video-in 400ms var(--ease-out) backwards; }
+.video-card[data-new] { animation: video-in var(--d-normal) var(--ease-out) backwards; }
 @keyframes video-in { from { opacity: 0; background: color-mix(in srgb, var(--play) 22%, transparent); transform: translateY(8px); } }
 @keyframes skeleton-breathe { 50% { opacity: 0.55; } }
 .duration-badge {
@@ -637,7 +639,6 @@
   transition-property: transform;
   transition-timing-function: linear;
 }
-.processing-bar i[data-ended] { transition-duration: 300ms !important; }
 
 /* ─── A video's page ─── */
 .back-link {
@@ -866,7 +867,7 @@
   .spoken > p:only-child { grid-column: 2; }
 }
 
-.processing-view { display: grid; gap: 28px; max-width: 920px; padding-top: 8px; animation: rise-in 300ms var(--ease-out) backwards; }
+.processing-view { display: grid; gap: 28px; max-width: 920px; padding-top: 8px; }
 @media (min-width: 768px) {
   .processing-view { grid-template-columns: 320px minmax(0, 1fr); gap: 40px; }
 }
@@ -1124,10 +1125,10 @@ a.movement-name:hover { text-decoration-color: var(--play); }
   padding: 0 20px calc(20px + env(safe-area-inset-bottom));
 }
 /* No `to` on the way in and no `from` on the way out: the finger's own transform is never covered. */
-.sheet[data-state="open"] { animation: sheet-in 280ms var(--ease-out) backwards; }
-.sheet[data-state="closed"] { animation: sheet-out 200ms var(--ease-out) forwards; }
-.sheet-scrim[data-state="open"] { animation: scrim-in 200ms var(--ease-out) backwards; }
-.sheet-scrim[data-state="closed"] { animation: scrim-out 200ms var(--ease-out) forwards; }
+.sheet[data-state="open"] { animation: sheet-in var(--d-fast) var(--ease-out) backwards; }
+.sheet[data-state="closed"] { animation: sheet-out var(--d-fast) var(--ease-out) forwards; }
+.sheet-scrim[data-state="open"] { animation: scrim-in var(--d-fast) var(--ease-out) backwards; }
+.sheet-scrim[data-state="closed"] { animation: scrim-out var(--d-fast) var(--ease-out) forwards; }
 @keyframes sheet-in { from { transform: translateY(100%); } }
 @keyframes sheet-out { to { transform: translateY(100%); } }
 @keyframes scrim-in { from { opacity: 0; } }
@@ -1231,10 +1232,10 @@ a.movement-name:hover { text-decoration-color: var(--play); }
 
 /* ─── View transitions (page navigation) ─── */
 ::view-transition-old(root) {
-  animation: vt-exit 160ms var(--ease-in-out) both;
+  animation: vt-exit var(--d-instant) var(--ease-out) both;
 }
 ::view-transition-new(root) {
-  animation: vt-enter 280ms var(--ease-out) both;
+  animation: vt-enter var(--d-fast) var(--ease-out) both;
 }
 @keyframes vt-exit {
   from { opacity: 1; transform: translateY(0); }
@@ -1245,16 +1246,8 @@ a.movement-name:hover { text-decoration-color: var(--play); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ─── Page mount animation ─── */
-.page-animate {
-  animation: page-rise var(--d-normal) var(--ease-out) both;
-}
-@keyframes page-rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* ─── Scroll-to-top button ─── */
+/* ─── Scroll-to-top button ───
+   Hidden, it is also out of the Tab order: `visibility` waits for the fade to end before it goes. */
 .scroll-top-btn {
   position: fixed;
   bottom: 2rem;
@@ -1270,24 +1263,29 @@ a.movement-name:hover { text-decoration-color: var(--play); }
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  visibility: hidden;
   opacity: 0;
   transform: translateY(12px);
   transition: opacity var(--d-fast) var(--ease-out),
               transform var(--d-fast) var(--ease-out),
-              background var(--d-instant);
+              background var(--d-instant) var(--ease-out),
+              visibility 0s linear var(--d-fast);
   pointer-events: none;
 }
 .scroll-top-btn.visible {
+  visibility: visible;
   opacity: 1;
   transform: translateY(0);
+  transition-delay: 0s;
   pointer-events: auto;
 }
 .scroll-top-btn::after { content: ''; position: absolute; inset: -2px; }
 .scroll-top-btn:hover { background: var(--play); color: var(--on-play); }
 
-/* ─── Tab content cross-fade ─── */
-[role="tabpanel"] {
-  animation: tab-in var(--d-fast) var(--ease-out) both;
+/* ─── Tab content cross-fade ───
+   Only for a tab the person pressed: the one that is there when the page arrives does not enter. */
+@media (prefers-reduced-motion: no-preference) {
+  .video-page[data-moved] [role="tabpanel"] { animation: tab-in var(--d-fast) var(--ease-out) both; }
 }
 @keyframes tab-in {
   from { opacity: 0; transform: translateY(6px); }
@@ -1875,10 +1873,10 @@ a.movement-name:hover { text-decoration-color: var(--play); }
   .map-fill { top: -6px; border-top: 6px solid Highlight; }
 }
 
-/* ─── Button / interactive micro-interactions ─── */
+/* ─── The answer of every control: at once, unless a rule of its own says how ─── */
 button, a {
   transition-property: color, background-color, border-color, opacity, box-shadow;
-  transition-duration: 300ms;
+  transition-duration: var(--d-instant);
   transition-timing-function: var(--ease-out);
 }
 input, select, textarea {
@@ -1886,19 +1884,21 @@ input, select, textarea {
               box-shadow var(--d-instant) var(--ease-out);
 }
 
-/* ─── Reduced motion ─── */
+/* ─── Reduced motion ───
+   Nothing travels: no transition at all, and no animation but the fade of what the person has just opened or closed
+   and the loader, which breathes (D-045). This block is the net for the whole app, Tailwind utilities and inline
+   styles included; new code keeps its own motion inside `prefers-reduced-motion: no-preference`. */
 @media (prefers-reduced-motion: reduce) {
   html, body { scroll-behavior: auto; }
-  /* Heavy page-motion animations off — can cause vestibular issues */
-  .page-animate,
-  [role="tabpanel"],
+  *, *::before, *::after { transition: none !important; }
+  .bars-loader i { animation-name: loader-breathe; transform: none; }
   ::view-transition-old(root),
   ::view-transition-new(root) { animation: none; transition: none; opacity: 1; transform: none; }
   /* The sheet, the dialog and the account menu fade in place; the pull still follows the finger. */
   .sheet[data-state], .account-menu { animation-name: scrim-in; }
   .sheet[data-state="closed"] { animation-name: scrim-out; }
   .header-control:active, .composer-button:active, .outline-button:active, .video-card:hover { transform: none !important; }
-  .composer-preview, .video-card[data-new], .skeleton, .processing-view { animation: none; }
+  .composer-preview, .video-card[data-new], .skeleton { animation: none; }
   /* LED pulse off — repetitive flash */
   .led.transcribing::before { animation: none; }
   /* Idea map: everything is visible at once and nothing moves; "Percorrer" still steps. */

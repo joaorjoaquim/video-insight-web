@@ -1,23 +1,18 @@
 "use client";
 import type { MouseEvent } from "react";
 import { useT } from "../../lib/i18n";
+import { focusMain } from "../../lib/utils/focus-main";
 
 /**
  * First tab stop of every page. Focuses the page's <main id="main"> without touching the URL or the history; the
- * href is only the fallback before hydration. `main` gets a tabindex just for this focus and loses it on blur, so a
- * mouse click inside the content never moves focus to the container.
+ * href is only the fallback before hydration.
  */
 export function SkipLink() {
   const t = useT();
 
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
-    const main = document.getElementById("main");
-    if (!main) return;
-    main.setAttribute("tabindex", "-1");
-    main.addEventListener("blur", () => main.removeAttribute("tabindex"), { once: true });
-    main.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: "instant" });
+    if (focusMain()) window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   return (

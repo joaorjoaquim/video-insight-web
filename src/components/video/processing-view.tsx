@@ -65,7 +65,7 @@ export function ProcessingView({ video, onFailed, onLost }: ProcessingViewProps)
           aria-valuenow={progress}
           className="processing-line"
         >
-          <i style={{ transform: `scaleX(${progress / 100})`, transitionDuration: hasEnded ? "300ms" : `${POLL_MS}ms` }} />
+          <i style={{ transform: `scaleX(${progress / 100})`, transitionDuration: hasEnded ? "var(--d-fast)" : `${POLL_MS}ms` }} />
         </div>
         <ol className="processing-steps">
           {Object.entries(STEPS).map(([name, label], index) => (

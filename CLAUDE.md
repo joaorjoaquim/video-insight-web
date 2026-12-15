@@ -365,11 +365,14 @@ When adding new UI strings, add the key to both locale files before using `t("ke
 
 ## Motion & Animations
 
-All motion is CSS-transition-based — no animation library.
+CSS only, no animation library. Three rules (`docs/DECISIONS.md` D-044 and D-045), probed by `scripts/motion-check.mjs` in the workspace:
 
-- **Page transitions:** `next-view-transitions` wraps `<html>` in `layout.tsx`; uses the native View Transitions API for cross-page fade.
-- **Loaders:** `.bars-loader` is a pure CSS keyframe animation defined in `globals.css`.
-- **Motion tokens:** `--d-fast`, `--d-normal`, `--d-slow`, `--ease-out` defined in `globals.css`.
+1. **Nothing moves by itself.** The only loop is a loader (`.bars-loader`, `.skeleton`, the LED of a video being transcribed). What is on the page when it arrives does not animate in; what a person's action brings (sheet, menu, a tab they pressed, the card of a video just sent, the next page) may enter.
+2. **One curve, three durations.** `--ease-out` with `--d-instant` (100 ms), `--d-fast` (200 ms) or `--d-normal` (350 ms). What follows time and not a gesture (a progress bar, the mark of the player) moves linearly. Every `button` and `a` answers in 100 ms by default.
+3. **Reduced motion: nothing travels.** `globals.css` ends with one block that switches off every transition and every animation but the fade of what the person opened or closed and the loader, which breathes. It is the net for the whole app; new code keeps its own motion inside `@media (prefers-reduced-motion: no-preference)`, as `landing.css` does. JS scrolls ask `prefersReducedMotion()` (`src/lib/utils/reduced-motion.ts`) at each press.
+
+- **Page transitions:** `next-view-transitions` wraps `<html>` in `layout.tsx` (native View Transitions API).
+- **Not under these rules yet:** the idea map block of `globals.css` (its own timings, already still under reduced motion) and the settle of the sheet's pull (`hooks/use-sheet-drag.ts`).
 
 
 ---

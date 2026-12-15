@@ -65,10 +65,7 @@ export function ProcessingCard({ video, interval, onEnded }: ProcessingCardProps
         aria-valuenow={progress}
         className="processing-bar"
       >
-        <i
-          style={{ transform: `scaleX(${progress / 100})`, transitionDuration: `${interval}ms` }}
-          data-ended={hasEnded || undefined}
-        />
+        <i style={{ transform: `scaleX(${progress / 100})`, transitionDuration: hasEnded ? "var(--d-fast)" : `${interval}ms` }} />
       </div>
       <p role="status" className="sr-only">
         {t(STEPS[step])}
