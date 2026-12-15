@@ -152,6 +152,7 @@ src/
 | `/` | Public | Landing page; auto-redirects to `/dashboard` if authenticated |
 | `/dashboard` | Private | Composer + videos in progress + shelf. Paints before the session is known |
 | `/wallet` | Private | Credits ("Créditos"): balance, history by video, invitation, promo code |
+| `/account` | Private | Takes a copy of everything (`lib/api/account.ts`, ten videos a page) and deletes the account, which asks for the e-mail typed |
 | `/submissions/[id]` | Private | Summary / Mind map / Outline / Insights / Transcript tabs for a completed video |
 | `/auth/callback` | Public | End of a provider's sign-in. The cookie says who it is, never the address |
 

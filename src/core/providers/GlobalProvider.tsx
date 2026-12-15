@@ -11,7 +11,7 @@ import { markSessionReady, setLogoutHandler, setTokenRefreshedHandler } from '..
 import { finishSignOut, forgetSignOut, leaveThisTab, listenToOtherTabs } from '../../lib/auth/session';
 import { QueryProvider } from './QueryProvider';
 
-const PROTECTED_PREFIXES = ['/dashboard', '/wallet', '/submissions'];
+const PROTECTED_PREFIXES = ['/dashboard', '/wallet', '/submissions', '/account'];
 
 function isProtectedPath(path: string | null): boolean {
   if (!path) return false;
@@ -21,7 +21,7 @@ function isProtectedPath(path: string | null): boolean {
 const SessionUnreachable = dynamic(() => import('../../components/layout/session-unreachable'));
 
 // These pages bring their own skeletons and hold no data of their own, so they show at once.
-const PAINTS_BEFORE_SESSION = /^\/(dashboard$|wallet$|submissions\/)/;
+const PAINTS_BEFORE_SESSION = /^\/(dashboard$|wallet$|account$|submissions\/)/;
 
 interface GlobalProviderProps {
   children: ReactNode;

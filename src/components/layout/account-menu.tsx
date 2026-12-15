@@ -5,6 +5,7 @@ import {
   CreditCardIcon,
   Github01Icon,
   Logout01Icon,
+  UserCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useT } from "../../lib/i18n";
@@ -113,6 +114,16 @@ export function AccountMenu({ user, onLogout }: AccountMenuProps) {
             >
               <HugeiconsIcon icon={CreditCardIcon} size={16} aria-hidden="true" />
               {t("nav.wallet")}
+            </Link>
+            <Link
+              href="/account"
+              role="menuitem"
+              tabIndex={-1}
+              className="account-menu-item"
+              onClick={() => setOpen(false)}
+            >
+              <HugeiconsIcon icon={UserCircleIcon} size={16} aria-hidden="true" />
+              {t("nav.account")}
             </Link>
             <a
               href={REPO_URL}

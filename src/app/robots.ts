@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: ["/"],
-        disallow: ["/dashboard", "/wallet", "/submissions/", "/auth/"],
+        disallow: ["/dashboard", "/wallet", "/submissions/", "/account", "/auth/"],
       },
     ],
     sitemap: "https://summaryvideos.com/sitemap.xml",

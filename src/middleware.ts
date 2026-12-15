@@ -5,7 +5,7 @@ const PROTECTED_ROUTES = [
   "/dashboard",
   "/wallet",
   "/submissions",
-  // Add other private routes here
+  "/account",
 ];
 
 const isDev = process.env.NODE_ENV === "development";

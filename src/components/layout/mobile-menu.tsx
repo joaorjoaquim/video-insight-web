@@ -7,6 +7,7 @@ import {
   Github01Icon,
   DashboardSquare01Icon,
   Logout01Icon,
+  UserCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useT } from "../../lib/i18n";
@@ -78,6 +79,10 @@ export default function MobileMenu({
           <HugeiconsIcon icon={CreditCardIcon} size={20} aria-hidden="true" />
           {t("nav.wallet")}
           <span className="ml-auto tabular-nums text-[var(--ink-3)]">{credits}</span>
+        </Link>
+        <Link href="/account" className="menu-row" aria-current={current("/account")} onClick={close}>
+          <HugeiconsIcon icon={UserCircleIcon} size={20} aria-hidden="true" />
+          {t("nav.account")}
         </Link>
         <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="menu-row" onClick={close}>
           <HugeiconsIcon icon={Github01Icon} size={20} aria-hidden="true" />

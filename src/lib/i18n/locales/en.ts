@@ -325,6 +325,29 @@ export const en = {
   'auth.notice.emailUnverified': "That service hasn't confirmed your email yet. Confirm it there and try again, or sign in with your email and password.",
   'auth.unavailable': "We couldn't open sign-in. Check your connection and try again.",
   'auth.close': 'Close',
+
+  // Account
+  'account.data': 'Your data',
+  'account.data.text': 'One file with your account, videos, summaries, transcripts and credit history.',
+  'account.download': 'Download my data',
+  'account.download.start': 'Gathering your data…',
+  'account.download.progress': '{n} videos so far…',
+  'account.download.done': 'File saved.',
+  'account.download.failed': "Couldn't gather your data right now. Try again.",
+  'account.provider': 'Signs in with {p}',
+  'account.password': 'Signs in with email and password',
+  'account.delete': 'Delete account',
+  'account.delete.text': 'Deletes the account and everything in it, right away and for good.',
+  'account.delete.open': 'Delete my account',
+  'account.delete.what': "Gone now: your videos, summaries and transcripts, your credits and the links you shared. This can't be undone. If you want a copy, download your data first.",
+  'account.delete.confirm': 'To confirm, type',
+  'account.delete.mismatch': "That isn't this account's email.",
+  'account.delete.signInAgain': 'Your session changed. Sign out, sign in again and repeat this.',
+  'account.delete.failed': "We couldn't confirm it. Try again: if the account is already gone, nothing bad happens.",
+  'account.delete.button': 'Delete for good',
+  'account.delete.busy': 'Deleting…',
+  'account.delete.cancel': 'Cancel',
+  'account.delete.done': 'Your account has been deleted.',
 };
 
 export type TranslationKey = keyof typeof en;

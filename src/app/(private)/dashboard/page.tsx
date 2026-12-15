@@ -27,7 +27,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-[var(--briefing-bg)]">
       <PrivateHeader />
-      <main id="main" className="mx-auto max-w-6xl px-4 pb-24 pt-8 sm:pt-12">
+      <main id="main" className="mx-auto max-w-7xl px-4 pb-24 pt-8 sm:pt-12">
         <h1 className="mb-5 text-[2rem] leading-tight tracking-[-0.015em] text-[var(--ink-1)] sm:text-[2.5rem] font-[family-name:var(--font-display-br)]">
           {t("dashboard.title")}
         </h1>
