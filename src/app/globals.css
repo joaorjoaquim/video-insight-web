@@ -572,7 +572,7 @@
 .quiet-button::after { content: ''; position: absolute; inset: -4px 0; }
 .quiet-button:hover { background: var(--rule-soft); }
 .outline-button {
-  min-height: 46px;
+  min-height: 44px;
   padding-inline: 18px;
   border: 1px solid var(--ink-1);
   border-radius: 10px;
@@ -998,6 +998,22 @@
   .print-point blockquote::after { content: close-quote; }
   .print-sheet footer { margin-top: 28pt; padding-top: 8pt; border-top: 0.5pt solid #d9d5ca; font-size: 8.5pt; color: #6b6e76; }
 }
+
+/* ─── Credits ─── */
+.balance {
+  font-family: var(--font-display-br), Georgia, serif;
+  font-size: clamp(4.5rem, 12vw, 7rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.movement { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; padding-block: 10px; }
+.movement + .movement { border-top: 1px solid var(--rule); }
+.movement-name { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: 500; line-height: 1.4; }
+a.movement-name { position: relative; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
+a.movement-name:hover { text-decoration-color: var(--play); }
+.movement time { font-size: 13px; color: var(--ink-3); }
+.movement-amount { flex-shrink: 0; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* ─── Sheet: rises from the bottom on a phone, centered dialog from 768 px ─── */
 .sheet-root { position: fixed; inset: 0; z-index: 50; }
@@ -1824,15 +1840,6 @@ input, select, textarea {
 @keyframes modal-drop {
   from { opacity: 1; transform: translateY(0) scale(1); }
   to   { opacity: 0; transform: translateY(8px) scale(0.98); }
-}
-
-/* ─── Custom select dropdown ─── */
-.custom-select-panel {
-  animation: select-in 160ms var(--ease-out) both;
-}
-@keyframes select-in {
-  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 /* ─── Reduced motion ─── */

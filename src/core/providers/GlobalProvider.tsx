@@ -20,7 +20,7 @@ function isProtectedPath(path: string | null): boolean {
 const SessionUnreachable = dynamic(() => import('../../components/layout/session-unreachable'));
 
 // These pages bring their own skeletons and hold no data of their own, so they show at once.
-const PAINTS_BEFORE_SESSION = /^\/(dashboard$|submissions\/)/;
+const PAINTS_BEFORE_SESSION = /^\/(dashboard$|wallet$|submissions\/)/;
 
 interface GlobalProviderProps {
   children: ReactNode;

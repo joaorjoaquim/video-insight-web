@@ -145,7 +145,6 @@ export const useCredits = (limit = 20) => {
 
 import {
   redeemPromoCode,
-  claimGithubCredits,
   getReferralInfo,
 } from "./authApi";
 
@@ -155,18 +154,6 @@ export const useRedeemPromoCode = () => {
     mutationFn: (code: string) => redeemPromoCode(code),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["credits"] });
-    },
-  });
-};
-
-export const useClaimGithubCredits = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ action, repo }: { action: "star" | "fork"; repo: "web" | "api" }) =>
-      claimGithubCredits(action, repo),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["credits"] });
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
     },
   });
 };

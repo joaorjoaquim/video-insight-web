@@ -26,28 +26,11 @@ function AuthCallbackContent() {
           const user = await authApi.getProfile();
           dispatch(setOAuthSession({ user, accessToken }));
 
-          // If this was opened as a popup (GitHub link flow), notify opener and close
-          if (window.opener && !window.opener.closed) {
-            window.opener.postMessage({ type: 'github_linked', success: true }, window.location.origin);
-            window.close();
-            return;
-          }
-
           router.push('/dashboard');
         } catch {
-          if (window.opener && !window.opener.closed) {
-            window.opener.postMessage({ type: 'github_linked', success: false }, window.location.origin);
-            window.close();
-            return;
-          }
           router.push('/dashboard');
         }
       } else if (error) {
-        if (window.opener && !window.opener.closed) {
-          window.opener.postMessage({ type: 'github_linked', success: false, error }, window.location.origin);
-          window.close();
-          return;
-        }
         router.push('/?error=oauth_failed');
       } else {
         router.push('/');

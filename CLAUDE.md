@@ -2,7 +2,7 @@
 
 ## What This Is
 
-SummaryVideos is a Next.js 15 web app that lets users submit public YouTube links and receive AI-generated summaries, timestamped transcripts, key insights, and mind maps. Credits are consumed per submission. Users can buy credits via a wallet page.
+SummaryVideos is a Next.js 15 web app that lets users submit public YouTube links and receive AI-generated summaries, timestamped transcripts, key insights, and mind maps. Credits are consumed per submission and go back to 100 once a week; nothing is for sale.
 
 Production URL: https://summaryvideos.com  
 API base: configured via `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:5000`)
@@ -44,7 +44,7 @@ src/
 │   └── (private)/
 │       ├── layout.tsx                  # Private layout (passthrough, no auth guard)
 │       ├── dashboard/page.tsx          # Dashboard: composer, videos in progress, shelf
-│       ├── wallet/page.tsx             # Credits balance + transaction history + buy credits dialog
+│       ├── wallet/page.tsx             # Credits: balance, what it buys, when it comes back, history, invitation, code
 │       └── submissions/[id]/page.tsx   # Submission detail: Summary / Mind map / Outline / Insights / Transcript tabs
 │
 ├── components/
@@ -64,6 +64,7 @@ src/
 │   │   ├── video-thumbnail.tsx         # Picture from the link, duration badge
 │   │   ├── use-progress.ts             # A video followed live, for its row and for its page
 │   │   └── failures.ts                 # failureCode → reason and whether retrying helps
+│   ├── credits/                        # The credits page: history.tsx, redeem-code.tsx, invite.tsx
 │   ├── video/                          # A video's page
 │   │   ├── finished-view.tsx           # Title, player, tabs, parts; where each thing goes is CSS (.video-page)
 │   │   ├── summary-panel.tsx, insights-panel.tsx, transcript-panel.tsx
@@ -85,7 +86,6 @@ src/
 │   │   └── faq-accordion.tsx           # Radix Accordion with markdown-like rendering
 │   └── ui/
 │       ├── button.tsx                  # shadcn Button (CVA variants)
-│       ├── custom-select.tsx           # Design-system dropdown (replaces native <select>)
 │       ├── dialog.tsx                  # Radix Dialog wrapper
 │       ├── sheet.tsx                   # Modal: bottom sheet with pull-to-close below 768 px, centered dialog above
 │       ├── reveal.tsx                  # Scroll-triggered reveal wrapper (<Reveal delay={0-5}>)
@@ -115,9 +115,9 @@ src/
 │   ├── utils.ts                        # cn() (clsx+twMerge), formatDuration(seconds→"M:SS")
 │   ├── api/
 │   │   ├── axios.ts                    # Axios instance with Bearer token interceptor + 401 redirect
-│   │   ├── authApi.ts                  # signup, login, getProfile, getOAuthUrl, getCredits, redeemPromoCode, claimGithubCredits, getReferralInfo
+│   │   ├── authApi.ts                  # signup, login, getProfile, getOAuthUrl, getCredits, redeemPromoCode, getReferralInfo
 │   │   ├── videoInsightApi.ts          # submitVideo, getVideos, getVideo, getVideoStatus
-│   │   └── hooks.ts                    # TanStack Query hooks: useVideos, useVideo, useVideoStatus, useSubmitVideo, useCredits, useRedeemPromoCode, useClaimGithubCredits, useReferralInfo
+│   │   └── hooks.ts                    # TanStack Query hooks: useVideos, useVideo, useVideoStatus, useSubmitVideo, useCredits, useRedeemPromoCode, useReferralInfo
 │   ├── i18n/
 │   │   ├── config.ts                   # Plain module (server-safe): Locale, DEFAULT_LOCALE ("pt-br"), LOCALE_TAG, translate()
 │   │   ├── index.tsx                   # I18nProvider, useT(), useI18n() hooks; saved choice in localStorage, no browser detection
@@ -143,7 +143,7 @@ src/
 |---|---|---|
 | `/` | Public | Landing page; auto-redirects to `/dashboard` if authenticated |
 | `/dashboard` | Private | Composer + videos in progress + shelf. Paints before the session is known |
-| `/wallet` | Private | Credits balance, transaction history, buy credits dialog |
+| `/wallet` | Private | Credits ("Créditos"): balance, history by video, invitation, promo code |
 | `/submissions/[id]` | Private | Summary / Mind map / Outline / Insights / Transcript tabs for a completed video |
 | `/auth/callback` | Public | Handles OAuth redirect with `?token=` param |
 
@@ -191,7 +191,6 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 | GET | `/auth/oauth/:provider` | OAuth redirect (`google` \| `discord` \| `github`) |
 | GET | `/credits` | Credits balance + paginated transactions |
 | POST | `/credits/redeem` | Redeem a promo code → `{ credits, coinsAdded, message }` |
-| POST | `/credits/claim/github` | Claim star/fork credits → `{ credits, coinsAdded, message }` |
 | POST | `/video` | Submit video URL |
 | GET | `/video` | List all user videos |
 | GET | `/video/:id` | Get video detail (summary, transcript, insights, mindMap) |
@@ -222,11 +221,6 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 **Likely cause:** `useSubmitVideo` mutation triggered more than once — possible double-render or missing guard in the submit handler.  
 **Fix:** Added `submitVideoMutation.isPending` guard to `handleProcessVideo` function to prevent re-firing mutations during in-flight requests.
 
-### 3. ✅ Fixed: Wallet pagination is fake
-**File:** `src/app/(private)/wallet/page.tsx`  
-**Issue:** Pagination UI is rendered but non-functional. Always shows first N transactions.  
-**Fix:** Added `page` state, `ITEMS_PER_PAGE = 20`, updated `useCredits(page, ITEMS_PER_PAGE)` hook signature to pass `limit`/`offset` to the API, and replaced the static "Showing X of Y" line with real Prev/Next pagination buttons.
-
 ### 5. ✅ Fixed: No route-level auth guard
 **File:** `src/middleware.ts`  
 **Fix:** `src/middleware.ts` added with `PROTECTED_ROUTES` array covering `/dashboard`, `/wallet`, `/submissions`. Checks `auth_token` cookie (with Authorization header fallback), redirects to `/` if absent. Includes security headers and legacy URL redirects.
@@ -250,21 +244,6 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 **Issue:** The API supports GitHub OAuth (`GET /auth/oauth/github`) but the auth dialog only shows Google and Discord buttons. `getOAuthUrl()` in `authApi.ts` is typed for `"google" | "discord"` only. Users can still link GitHub manually via the wallet claim form.  
 **Fix:** Widened `getOAuthUrl` type to include `"github"`, updated `handleOAuth` parameter type, changed grid from 2 to 3 columns, and added GitHub button with SVG icon next to Discord button.
 
-### 13. ✅ Fixed: Wallet GitHub claim targets only web repo
-**File:** `src/app/(private)/wallet/page.tsx`, `src/lib/api/authApi.ts`  
-**Issue:** The UI only links to `video-insight-web` and sends no `repo` field to the API (API defaults to `"web"`). Users cannot claim credits for starring/forking `video-insight-api` from the frontend.  
-**Fix:** Added four claim rows (star/fork × web/api), updated `claimGithubCredits` to accept `repo` param, replaced GitHub OAuth link flow with linked-account detection and CTA.
-
-### 14. ✅ Fixed: No success/error distinction on GitHub claim
-**File:** `src/app/(private)/wallet/page.tsx`  
-**Issue:** `handleClaimGithub` shows a single generic error string on failure. No distinction between "not found" (404), "already claimed" (409), and "rate limited" (429). No success state shown after claim — the credits update silently via query invalidation.  
-**Fix:** `handleClaimGithub` now maps HTTP status codes (404/409/429/other) to distinct i18n error messages. Claimed state is shown per-row via `user.githubStar/ForkClaimedWeb/Api` flags.
-
-### 15. ✅ Fixed — converted to Earn Credits section: "Buy Credits" dialog has no payment integration
-**File:** `src/app/(private)/wallet/page.tsx`  
-**Issue:** The package selection UI is complete but the "Buy Now" button just closes the dialog. No Stripe or other payment processor is wired.  
-**Fix:** Removed `creditPackages` array, `usd` formatter, `dialogOpen`/`selected` state, and the entire Dialog block. Replaced "Buy Credits" button with a smooth-scroll anchor `<a href="#earn-credits">`. Added a "Weekly Restore" informational card as the first card in the Earn Credits section (4-column grid). Added `getNextSundayLabel()` helper. Added i18n keys for weekly restore in both locales.
-
 ### 16. ✅ Fixed: Referral URL param not parsed on signup
 **File:** `src/components/AuthDialog.tsx`, `src/types/auth.ts`, `src/lib/api/authApi.ts`  
 **Issue:** The API accepts `referralCode` in `POST /auth/signup`, but the frontend never reads `?ref=` from the URL when the signup dialog opens. Users who follow a referral link get no referral attribution.  
@@ -280,39 +259,10 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 **Issue:** Private routes (`/dashboard`, `/wallet`, `/submissions/*`) had no Next.js middleware guard. Auth was enforced only via Redux state + Axios 401 interceptor. Unauthenticated direct-URL access would hit the API before being redirected.  
 **Fix:** Added `src/middleware.ts` with `matcher` for `/dashboard/:path*`, `/wallet/:path*`, `/submissions/:path*`; redirects to `/` if no `auth_token` cookie. Also includes legacy URL redirects (trailing slashes, common typos), header-based Bearer token fallback, and security headers (CSP, X-Frame-Options, Referrer-Policy).
 
-### 19. ✅ Fixed: Wallet GitHub claim section only shows web repo
-**File:** `src/app/(private)/wallet/page.tsx`  
-**Fix:** Done as part of bug #13 — four claim rows now shown (star/fork × web/api). See bug #13 for full details.
-
 ### 20. ✅ Fixed: "Process Video" button text hardcoded in `video-preview.tsx`
 **File:** `src/components/submissions/video-preview.tsx` line ~96  
 **Issue:** Button label is a hardcoded English string, not using the i18n `t()` hook.  
 **Fix:** Replaced "Process Video" with `t("dashboard.submit.button")` and "Cancel" with `t("dashboard.submit.cancel")`. Added `useT()` hook import and initialization. Added `dashboard.submit.cancel` key to both en.ts and pt-br.ts locale files.
-
-### 21. ✅ Fixed: GitHub link navigated away from wallet page, no loading state, no popup
-**File:** `src/app/(private)/wallet/page.tsx`  
-**Issue:** Clicking "Connect GitHub Account" called `window.location.href = url`, navigating the user away. No loading indicator while the OAuth URL was being fetched. After returning, no visual confirmation that the link succeeded. `target="_blank"` is not viable — GitHub OAuth requires a same-context redirect.  
-**Fix:** Changed to `window.open(url, "github-oauth", "width=600,height=700,...")` to open a popup. After OAuth completes, the callback page detects `window.opener` and sends a `postMessage({ type: "github_linked", success: true|false })` then closes. Main wallet page listens for the message, dispatches `fetchProfile()`, and shows a 5-second success indicator. If popup is blocked, falls back to `window.location.href`. Added `githubLinking` state that disables the button and shows the bars-loader spinner while the popup is open.
-
-### 22. ✅ Fixed: Weekly restore date used browser locale instead of app locale
-**File:** `src/app/(private)/wallet/page.tsx`  
-**Issue:** `getNextSundayLabel()` called `toLocaleDateString()` without a locale argument, so the day/month names followed the OS/browser locale regardless of the user's selected in-app language.  
-**Fix:** Added `locale` param from `useI18n()`; since T2.13 the helper takes a `Locale` and uses `LOCALE_TAG[locale]`.
-
-### 23. ✅ Fixed: Transaction table VALOR column misaligned
-**File:** `src/app/(private)/wallet/page.tsx`  
-**Issue:** Amount and status table cells had inconsistent left padding vs. their headers, causing visual misalignment.  
-**Fix:** Added explicit `w-24`/`w-28` to header `<th>` columns, matched `pl-4` padding on amount/status `<td>` cells, and wrapped the table in `<div className="overflow-x-auto -mx-1 px-1">` with `min-w-[480px]` on `<table>` to prevent column collapse on small screens.
-
-### 24. ✅ Fixed: Pagination Next button enabled but clicking shows empty list
-**File:** `src/app/(private)/wallet/page.tsx`  
-**Issue:** The server returns paginated results but the wallet page also applied a client-side 30-day date filter. On page 2+, transactions were older than 30 days and all filtered out, yielding an empty list even though `hasNextPage` was true.  
-**Fix:** When any period filter is active (`filterPeriod !== "all"`), use `limit=200, page=1` (effectively "load all, filter client-side"). Pagination controls are hidden when a period filter is active. Page state resets to 1 on filter change via `useEffect`.
-
-### 25. ✅ Fixed: CustomSelect dropdown options had excessive Y-axis padding
-**File:** `src/components/ui/custom-select.tsx`  
-**Issue:** Option buttons used `py-2.5`, making the dropdown feel overly tall and visually off.  
-**Fix:** Changed to `py-1.5` for tighter, more standard option spacing.
 
 ### 26. ✅ Fixed: Smooth scroll not working
 **File:** `src/app/globals.css`  
@@ -324,20 +274,10 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 **Issue:** `fetchProfile.pending` set `state.isLoading = true` on every background refresh, causing unnecessary re-renders and UI flicker. Multiple in-flight dispatches could also race.  
 **Fix:** Removed `state.isLoading = true` from `fetchProfile.pending` case (only initial auth sets it). Added `condition` option to `fetchProfile` thunk to skip dispatch if `auth.isLoading` is already true, preventing concurrent fetches.
 
-### 28. ✅ Fixed: Earn Credits cards shrink text at mid-width (4-column grid too dense)
-**File:** `src/app/(private)/wallet/page.tsx`  
-**Issue:** The 4-column earn credits grid at `lg` breakpoints squeezed card text (GitHub button labels, descriptions) and made the layout hard to read.  
-**Fix:** Changed from `grid-cols-1 md:grid-cols-2 lg:grid-cols-4` to `grid-cols-1 sm:grid-cols-2` (permanent 2×2 layout on ≥640px). Cards now have enough width to display text without wrapping.
-
 ### 29. ✅ Fixed: Dashboard submit form not responsive (horizontal row only)
 **File:** `src/app/(private)/dashboard/page.tsx`  
 **Issue:** URL input + submit button always rendered as a flex row, causing the button to shrink below usable tap size on mobile.  
 **Fix:** Changed submit row to `flex-col sm:flex-row` with `w-full sm:w-auto` on the button so it stacks vertically on xs and returns to row layout on ≥640px.
-
-### 30. ✅ Fixed: Wallet pagination client/server conflict + load-more UX
-**Files:** `src/lib/api/authApi.ts`, `src/lib/api/hooks.ts`, `src/app/(private)/wallet/page.tsx`  
-**Issue:** Server paginates with LIMIT/OFFSET; client applied an additional 30-day filter after receiving each page. Page 2+ returned older transactions that all got filtered out → empty list despite "Next" button being enabled. `useCredits` used `useQuery` with `page` state; query key `["credits"]` didn't include `limit`, causing cache collisions between `limit=20` (all-time mode) and `limit=200` (filtered mode). `refetchOnWindowFocus: true` on the paginated query caused multi-page refetch storms on tab return.  
-**Fix:** Replaced with `useInfiniteQuery` using compound cursor pagination (matching API's new cursor format). `queryKey: ["credits", limit]` includes limit for cache identity. `refetchOnWindowFocus: false`. Filter-period change resets the query; filter-type change is client-side only (no reset). UI changed from Prev/Next to "Load more" button. Stats row dims (`opacity-50`) while loading additional pages to signal partial totals.
 
 ---
 

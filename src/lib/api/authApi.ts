@@ -28,30 +28,21 @@ export interface User {
   githubForkClaimedApi?: boolean;
 }
 
-export interface Video {
-  id: number;
-  title: string;
-  duration: number;
-  status: string;
-}
-
-export interface Transaction {
+export interface CreditMovement {
   id: number;
   amount: number;
-  type: "spend" | "purchase" | "refund";
-  status: "completed" | "pending" | "failed";
-  description: string;
-  userId: number;
+  type: string;
   createdAt: string;
-  referenceId: string;
-  referenceType: string;
-  tokensUsed: number;
-  video?: Video;
+  /** The video's id, for what was charged or given back for a video. */
+  referenceId?: string;
+  referenceType?: string;
+  /** Arrives empty when the video was deleted. */
+  video?: { id?: number; title?: string };
 }
 
 export interface CreditsResponse {
   credits: number;
-  transactions: Transaction[];
+  transactions: CreditMovement[];
   pagination: {
     nextCursor: string | null;
     limit: number;
@@ -105,20 +96,6 @@ export const redeemPromoCode = async (code: string): Promise<RedeemPromoResponse
   return response.data;
 };
 
-export interface ClaimGithubResponse {
-  credits: number;
-  coinsAdded: number;
-  message: string;
-}
-
-export const claimGithubCredits = async (
-  action: "star" | "fork",
-  repo: "web" | "api"
-): Promise<ClaimGithubResponse> => {
-  const response = await api.post("/credits/claim/github", { action, repo });
-  return response.data;
-};
-
 export interface ReferralInfo {
   referralCode: string;
   referralUrl: string;
@@ -129,11 +106,6 @@ export interface ReferralInfo {
 export const getReferralInfo = async (): Promise<ReferralInfo> => {
   const response = await api.get("/user/referral");
   return response.data;
-};
-
-export const getGithubLinkUrl = async (): Promise<string> => {
-  const response = await api.get('/auth/link/github');
-  return response.data.url;
 };
 
 export const refreshSession = async (): Promise<AuthResponse> => {

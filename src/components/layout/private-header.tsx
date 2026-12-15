@@ -72,7 +72,6 @@ export default function PrivateHeader() {
           <Link
             href="/wallet"
             className="header-control header-balance"
-            aria-label={`${t("nav.wallet")}: ${credits} ${t("nav.credits")}`}
           >
             <span className="tabular-nums">{credits}</span>
             <span className="text-[var(--ink-3)]">{t("nav.credits")}</span>
