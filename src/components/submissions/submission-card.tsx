@@ -35,7 +35,7 @@ export function SubmissionCard({ id, title, status, thumbnail, createdAt, progre
     <div className="card-wrap h-full">
       <div className={`card-tab ${currentStatus}`} />
       <div
-        className="bg-white dark:bg-zinc-900 border border-[var(--rule)] rounded-[10px] p-5 pl-6 flex flex-col h-full"
+        className="bg-[var(--surface-raised)] border border-[var(--rule)] rounded-[10px] p-5 pl-6 flex flex-col h-full"
         style={{ fontFamily: "var(--font-sans-br, system-ui, sans-serif)" }}
       >
         {/* Top meta row */}
@@ -48,7 +48,7 @@ export function SubmissionCard({ id, title, status, thumbnail, createdAt, progre
 
         {/* Thumbnail */}
         {thumbnail && (
-          <div className="aspect-video bg-zinc-100 dark:bg-zinc-800 rounded-[6px] mb-3 overflow-hidden">
+          <div className="aspect-video bg-[var(--rule-soft)] rounded-[6px] mb-3 overflow-hidden">
             <img src={thumbnail} alt={title} referrerPolicy="no-referrer" className="object-cover w-full h-full" />
           </div>
         )}

@@ -44,7 +44,7 @@ export function CustomSelect({ options, value, onChange, className }: CustomSele
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex items-center justify-between gap-3 border border-[var(--rule-strong)] rounded-[6px] px-3 py-2 min-w-[170px] text-[11px] font-medium tracking-[0.1em] bg-white dark:bg-zinc-900 text-[var(--ink-2)] transition-colors"
+        className="flex items-center justify-between gap-3 border border-[var(--rule-strong)] rounded-[6px] px-3 py-2 min-w-[170px] text-[11px] font-medium tracking-[0.1em] bg-[var(--surface-raised)] text-[var(--ink-2)] transition-colors"
         style={{ fontFamily: "var(--font-mono-br, monospace)" }}
       >
         <span>{selected?.label ?? ""}</span>
@@ -62,7 +62,7 @@ export function CustomSelect({ options, value, onChange, className }: CustomSele
       {open && (
         <ul
           role="listbox"
-          className="custom-select-panel absolute top-full mt-1 left-0 z-50 min-w-full bg-white dark:bg-zinc-900 border border-[var(--rule)] rounded-[8px] shadow-lg py-1 overflow-hidden"
+          className="custom-select-panel absolute top-full mt-1 left-0 z-50 min-w-full bg-[var(--surface-raised)] border border-[var(--rule)] rounded-[8px] shadow-lg py-1 overflow-hidden"
         >
           {options.map((opt) => {
             const isSelected = opt.value === value;

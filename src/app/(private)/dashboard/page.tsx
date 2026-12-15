@@ -118,7 +118,7 @@ export default function DashboardPage() {
                     {...register("url", { required: true })}
                     placeholder={t("dashboard.submit.placeholder")}
                     disabled={isSubmitting || isLoadingMetadata}
-                    className="flex-1 border border-[var(--rule-strong)] rounded-[6px] px-3 py-2.5 text-sm bg-white dark:bg-zinc-900 text-[var(--ink-1)] placeholder:text-[var(--ink-3)] transition-colors"
+                    className="flex-1 border border-[var(--rule-strong)] rounded-[6px] px-3 py-2.5 text-sm bg-[var(--surface-raised)] text-[var(--ink-1)] placeholder:text-[var(--ink-3)] transition-colors"
                   />
                   {!videoMetadata && (
                     <button

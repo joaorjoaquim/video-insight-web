@@ -72,7 +72,7 @@ export function SubmissionList() {
           placeholder={t("list.search")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="flex-1 border border-[var(--rule-strong)] rounded-[6px] px-3 py-2 text-sm bg-white dark:bg-zinc-900 text-[var(--ink-1)] placeholder:text-[var(--ink-3)] transition-colors"
+          className="flex-1 border border-[var(--rule-strong)] rounded-[6px] px-3 py-2 text-sm bg-[var(--surface-raised)] text-[var(--ink-1)] placeholder:text-[var(--ink-3)] transition-colors"
         />
         <span className="br-eyebrow self-center ml-1">
           {filtered.length} {t("list.count.of")} {videosData?.videos?.length ?? 0}

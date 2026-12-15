@@ -1,5 +1,5 @@
 import { useLayoutEffect, useReducer, useRef } from "react";
-import { prefersReducedMotion } from "./idea-map-data";
+import { prefersReducedMotion } from "../../lib/utils/reduced-motion";
 import type { MapLayout, MapNode } from "./idea-map-layout";
 
 export interface Shown {

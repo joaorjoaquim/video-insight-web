@@ -50,7 +50,11 @@ src/
 ├── components/
 │   ├── AuthDialog.tsx                  # Login/signup modal (Redux-controlled, custom implementation)
 │   ├── layout/
-│   │   └── private-header.tsx          # Sticky header: logo, nav, credits, theme toggle, profile dropdown
+│   │   ├── private-header.tsx          # Sticky header: brand, nav, balance, language, theme, account
+│   │   ├── account-menu.tsx            # Account menu (role=menu, full keyboard), desktop
+│   │   ├── mobile-menu.tsx             # Phone menu in a Sheet, loaded on its own
+│   │   ├── header-controls.tsx         # LanguageButton and ThemeButton, shared with the landing
+│   │   └── brand.tsx                   # Mark and name
 │   ├── submissions/
 │   │   ├── submission-list.tsx         # Filtered + searchable grid of SubmissionCards
 │   │   ├── submission-card.tsx         # Card with status badge, thumbnail, polling for in-progress
@@ -79,6 +83,7 @@ src/
 │       ├── card.tsx                    # shadcn Card
 │       ├── custom-select.tsx           # Design-system dropdown (replaces native <select>)
 │       ├── dialog.tsx                  # Radix Dialog wrapper
+│       ├── sheet.tsx                   # Modal: bottom sheet with pull-to-close below 768 px, centered dialog above
 │       ├── reveal.tsx                  # Scroll-triggered reveal wrapper (<Reveal delay={0-5}>)
 │       ├── scroll-to-top.tsx           # Fixed scroll-to-top button (appears after 400px scroll)
 │       ├── tabs.tsx                    # Radix Tabs wrapper
@@ -88,6 +93,9 @@ src/
 │       └── label.tsx                   # Form label
 │
 ├── hooks/
+│   ├── use-theme.ts                    # Current theme + toggle
+│   ├── use-sheet-drag.ts               # Pull-to-close gesture of the Sheet
+│   ├── use-header-rule.ts              # True once the page scrolled under the header
 │   └── use-intersection.ts             # IntersectionObserver hook for scroll-triggered reveals
 │
 ├── core/
@@ -197,7 +205,8 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 - **Colors:** Tailwind CSS v4 OKLCH tokens via CSS variables in `globals.css`. Primary accent: indigo/purple (`#6366f1`, `#7E1DFD`). Brand gradient: orange→purple (`#F2A240 → #af65ab → #7E1DFD`).
 - **Radius:** `--radius: 0.625rem` (base), with `sm/md/lg/xl` scale
 - **Typography:** Inter (Google Fonts)
-- **Dark mode:** CSS class-based (`.dark`), defined in `globals.css`
+- **Dark mode:** class `.dark` on `<html>`, set before the first paint by `THEME_SCRIPT` (`src/lib/theme.ts`): the saved choice (`localStorage.theme`) or the device's scheme, in sync between tabs. Components use `useTheme()`; nothing else touches the class
+- **Surfaces:** page `--briefing-bg`, cards and fields `--surface-raised`, hover `--surface-hover`, `--shadow-card` and `--shadow-pop`. No `bg-white`/`zinc-*`
 - **Spacing/layout:** max-w-7xl containers with px-4 padding, responsive grid layouts
 - **Component style:** shadcn/ui pattern — CVA variants, Radix primitives, `cn()` utility
 

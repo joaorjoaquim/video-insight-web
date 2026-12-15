@@ -76,4 +76,3 @@ export const stepMsFor = (part: IdeaPart) => Math.min(6000, Math.max(3000, 2200 
 
 export const two = (index: number) => String(index + 1).padStart(2, "0");
 
-export const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;

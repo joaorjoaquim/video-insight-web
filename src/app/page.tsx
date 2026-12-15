@@ -3,7 +3,11 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppSelector, useAppDispatch } from '../core/hooks';
 import { openAuthDialog } from '../core/slices/dialogSlice';
-import { useT, useI18n } from '../lib/i18n';
+import { useT } from '../lib/i18n';
+import { REPO_URL } from '../lib/links';
+import { Brand } from '../components/layout/brand';
+import { LanguageButton, ThemeButton } from '../components/layout/header-controls';
+import { useHeaderRule } from '../hooks/use-header-rule';
 import { Reveal } from '../components/ui/reveal';
 import { ScrollToTop } from '../components/ui/scroll-to-top';
 import { usePageTitle } from '../hooks/use-page-title';
@@ -23,7 +27,7 @@ export default function RootPage() {
 
 function LandingPage() {
   const t = useT();
-  const { locale, setLocale } = useI18n();
+  const scrolled = useHeaderRule();
   usePageTitle(t('meta.title'), { suffix: false });
   const dispatch = useAppDispatch();
   const open = () => dispatch(openAuthDialog('login'));
@@ -31,35 +35,18 @@ function LandingPage() {
   return (
     <div className="min-h-screen bg-[var(--briefing-bg)]" style={{ fontFamily: 'var(--font-sans-br, system-ui, sans-serif)' }}>
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-[var(--briefing-bg)] border-b border-[var(--rule)]">
-        <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <img src="/summary_videos_logo.png" alt="SummaryVideos" className="h-7 w-auto" />
-            <span style={{ fontFamily: 'var(--font-display-br, Georgia, serif)' }} className="text-[var(--ink-1)] text-lg">
-              SummaryVideos
+      <header className="site-header" data-scrolled={scrolled || undefined}>
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
+          <Brand compact />
+          <nav aria-label={t('nav.main')} className="flex items-center gap-2 sm:gap-3">
+            <span className="mr-2 hidden sm:block">
+              <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="nav-link">
+                {t('nav.github')}
+              </a>
             </span>
-          </div>
-          <nav aria-label={t('nav.main')} className="flex items-center gap-3 sm:gap-6">
-            <a
-              href="https://github.com/joaorjoaquim/video-insight-web"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center min-h-6 br-eyebrow hover:text-[var(--ink-1)] transition-colors"
-            >
-              {t('nav.github')}
-            </a>
-            <button
-              onClick={() => setLocale(locale === 'en' ? 'pt-br' : 'en')}
-              aria-label={t('lang.switchTo')}
-              className="inline-flex items-center justify-center min-h-6 min-w-6 font-[var(--font-mono-br,monospace)] text-[11px] font-medium tracking-[0.12em] uppercase text-[var(--ink-2)] hover:text-[var(--play-text)] border border-[var(--rule)] rounded px-1.5 py-0.5 transition-colors"
-            >
-              {t('lang.toggle')}
-            </button>
-            <button
-              onClick={open}
-              className="whitespace-nowrap border border-[var(--ink-1)] dark:border-[var(--rule-strong)] text-[var(--ink-1)] px-4 py-1.5 text-[11px] font-medium tracking-[0.1em] uppercase hover:bg-[var(--ink-1)] hover:text-[var(--briefing-bg)] transition-colors rounded-[4px]"
-              style={{ fontFamily: 'var(--font-mono-br, monospace)' }}
-            >
+            <LanguageButton />
+            <ThemeButton />
+            <button type="button" onClick={open} className="header-signin">
               {t('nav.signIn')}
             </button>
           </nav>
@@ -224,7 +211,7 @@ function LandingPage() {
       {/* Footer */}
       <footer className="border-t border-[var(--rule)] px-6 py-8 max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
         <div className="flex items-center gap-2">
-          <img src="/summary_videos_logo.png" alt="" className="h-5 w-auto" />
+          <img src="/logo-mark.webp" alt="" width={20} height={20} className="h-5 w-auto" />
           <span style={{ fontFamily: 'var(--font-display-br, Georgia, serif)' }} className="text-[var(--ink-1)] text-base">SummaryVideos</span>
         </div>
         <span className="br-eyebrow">{t('landing.footer.copy')}</span>

@@ -39,7 +39,7 @@ export default function VideoPreview({
   const t = useT();
   return (
     <div
-      className="border border-[var(--rule)] rounded-[8px] p-4 bg-[var(--briefing-bg)] dark:bg-zinc-900"
+      className="border border-[var(--rule)] rounded-[8px] p-4 bg-[var(--surface-raised)]"
       style={{ fontFamily: "var(--font-sans-br, system-ui, sans-serif)" }}
     >
       <div className="flex gap-4">

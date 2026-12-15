@@ -8,6 +8,7 @@ import { ViewTransitions } from "next-view-transitions";
 import { JsonLd } from "./components/JsonLd";
 import { SkipLink } from "../components/ui/skip-link";
 import { DEFAULT_LOCALE, LOCALE_TAG, translate } from "../lib/i18n/config";
+import { THEME_SCRIPT } from "../lib/theme";
 
 const instrumentSerif = Instrument_Serif({
   weight: "400",
@@ -75,7 +76,11 @@ export default function RootLayout({
 }>) {
   return (
     <ViewTransitions>
-      <html lang={LOCALE_TAG[DEFAULT_LOCALE]} data-scroll-behavior="smooth">
+      {/* The script below sets the class before React sees the element. */}
+      <html lang={LOCALE_TAG[DEFAULT_LOCALE]} data-scroll-behavior="smooth" suppressHydrationWarning>
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        </head>
         <body className={`${instrumentSerif.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}>
           <I18nProvider>
             <SkipLink />

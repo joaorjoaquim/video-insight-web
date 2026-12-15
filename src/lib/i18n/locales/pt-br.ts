@@ -15,7 +15,10 @@ export const ptBr = {
   'nav.logout': 'Sair',
   'nav.openMenu': 'Abrir menu',
   'nav.closeMenu': 'Fechar menu',
-  'nav.toggleTheme': 'Alternar tema',
+  'nav.theme.toDark': 'Usar tema escuro',
+  'nav.theme.toLight': 'Usar tema claro',
+  'nav.menu': 'Menu',
+  'nav.credits': 'créditos',
 
   // Landing
   'landing.hero.section': 'Introdução',

@@ -15,7 +15,10 @@ export const en = {
   'nav.logout': 'Logout',
   'nav.openMenu': 'Open menu',
   'nav.closeMenu': 'Close menu',
-  'nav.toggleTheme': 'Toggle theme',
+  'nav.theme.toDark': 'Switch to dark theme',
+  'nav.theme.toLight': 'Switch to light theme',
+  'nav.menu': 'Menu',
+  'nav.credits': 'credits',
 
   // Landing
   'landing.hero.section': 'Introduction',

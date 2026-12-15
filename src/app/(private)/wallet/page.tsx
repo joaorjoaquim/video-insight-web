@@ -401,7 +401,7 @@ export default function WalletPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                 {/* Weekly Restore */}
-                <div className="border border-[var(--rule)] rounded-[10px] p-5 bg-white dark:bg-zinc-900 flex flex-col gap-3">
+                <div className="border border-[var(--rule)] rounded-[10px] p-5 bg-[var(--surface-raised)] flex flex-col gap-3">
                   <div>
                     <h3 className="br-eyebrow mb-1">{t("wallet.earn.weekly.title")}</h3>
                     <p className="text-[var(--ink-2)] text-xs leading-relaxed">{t("wallet.earn.weekly.sub")}</p>
@@ -416,7 +416,7 @@ export default function WalletPage() {
                 </div>
 
                 {/* Promo Code */}
-                <div className="border border-[var(--rule)] rounded-[10px] p-5 bg-white dark:bg-zinc-900 flex flex-col gap-3">
+                <div className="border border-[var(--rule)] rounded-[10px] p-5 bg-[var(--surface-raised)] flex flex-col gap-3">
                   <div>
                     <h3 className="br-eyebrow mb-1">{t("wallet.earn.promo.title")}</h3>
                     <p className="text-[var(--ink-2)] text-xs leading-relaxed">{t("wallet.earn.promo.sub")}</p>
@@ -426,7 +426,7 @@ export default function WalletPage() {
                     onChange={(e) => { setPromoCode(e.target.value.toUpperCase()); setPromoResult(null); }}
                     onKeyDown={(e) => e.key === "Enter" && handleRedeemPromo()}
                     placeholder={t("wallet.earn.promo.placeholder")}
-                    className="border border-[var(--rule-strong)] rounded-[6px] px-3 py-2 text-sm bg-white dark:bg-zinc-900 text-[var(--ink-1)] placeholder:text-[var(--ink-3)] transition-colors"
+                    className="border border-[var(--rule-strong)] rounded-[6px] px-3 py-2 text-sm bg-[var(--surface-raised)] text-[var(--ink-1)] placeholder:text-[var(--ink-3)] transition-colors"
                     style={{ fontFamily: "var(--font-mono-br, monospace)" }}
                   />
                   {promoResult && (
@@ -447,7 +447,7 @@ export default function WalletPage() {
                 </div>
 
                 {/* GitHub */}
-                <div className="border border-[var(--rule)] rounded-[10px] p-5 bg-white dark:bg-zinc-900 flex flex-col gap-3">
+                <div className="border border-[var(--rule)] rounded-[10px] p-5 bg-[var(--surface-raised)] flex flex-col gap-3">
                   <div>
                     <h3 className="br-eyebrow mb-1">{t("wallet.earn.github.title")}</h3>
                     <p className="text-[var(--ink-2)] text-xs leading-relaxed">{t("wallet.earn.github.sub")}</p>
@@ -513,7 +513,7 @@ export default function WalletPage() {
                 </div>
 
                 {/* Referral */}
-                <div className="border border-[var(--rule)] rounded-[10px] p-5 bg-white dark:bg-zinc-900 flex flex-col gap-3">
+                <div className="border border-[var(--rule)] rounded-[10px] p-5 bg-[var(--surface-raised)] flex flex-col gap-3">
                   <div>
                     <h3 className="br-eyebrow mb-1">{t("wallet.earn.referral.title")}</h3>
                     <p className="text-[var(--ink-2)] text-xs leading-relaxed">{t("wallet.earn.referral.sub")}</p>

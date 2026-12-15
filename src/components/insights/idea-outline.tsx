@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
 import { useT } from "../../lib/i18n";
-import { formatTime, prefersReducedMotion, stepMsFor, two } from "./idea-map-data";
+import { prefersReducedMotion } from "../../lib/utils/reduced-motion";
+import { formatTime, stepMsFor, two } from "./idea-map-data";
 import type { IdeaPart } from "./idea-map-data";
 import { Icon } from "./idea-map-icons";
 import { useIdeaMapPlay } from "./use-idea-map-play";

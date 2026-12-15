@@ -116,6 +116,9 @@
   html, body {
     scroll-behavior: smooth;
   }
+  html {
+    color-scheme: light;
+  }
   * {
     @apply border-border;
   }
@@ -149,6 +152,10 @@
   --rule-soft: rgba(0, 0, 0, 0.05);
   --rule-strong: #85827A;
   --focus: var(--ink-1);
+  --surface-raised: #FFFFFF;
+  --surface-hover: #FAF9F6;
+  --shadow-card: 0 1px 2px rgba(15, 17, 23, 0.04), 0 4px 16px rgba(15, 17, 23, 0.04);
+  --shadow-pop: 0 2px 6px rgba(15, 17, 23, 0.06), 0 16px 40px rgba(15, 17, 23, 0.12);
   --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.15);
 
   --led-pending: #2F5BC7;
@@ -171,7 +178,12 @@
 }
 
 .dark {
+  color-scheme: dark;
   --briefing-bg: #0F1117;
+  --surface-raised: #171A22;
+  --surface-hover: #1D212B;
+  --shadow-card: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  --shadow-pop: inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 16px 40px rgba(0, 0, 0, 0.5);
   --ink-1: #F2F0EA;
   --ink-2: #b0b5be;
   --ink-3: #9097A3;
@@ -374,14 +386,243 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ─── Drawer animation ─── */
-@keyframes slide-in-right {
-  from { transform: translateX(100%); }
-  to   { transform: translateX(0); }
+/* ─── Header ─── */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  border-bottom: 1px solid transparent;
+  background: color-mix(in srgb, var(--briefing-bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: border-color var(--d-fast) var(--ease-out);
 }
-.animate-slide-in-right {
-  animation: slide-in-right 0.22s var(--ease-out) both;
+.site-header[data-scrolled] { border-bottom-color: var(--rule); }
+.header-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: color var(--d-instant) var(--ease-out);
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--play);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--d-fast) var(--ease-out);
+}
+.nav-link:hover,
+.nav-link[aria-current] { color: var(--ink-1); }
+.nav-link[aria-current]::after { transform: scaleX(1); }
+
+/* 36 px to the eye, 44 px to the finger. */
+.header-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  color: var(--ink-2);
+  transition: background-color var(--d-instant) var(--ease-out), color var(--d-instant) var(--ease-out), transform var(--d-instant) var(--ease-out);
+}
+.header-control::after {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: max(100%, 44px);
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+.header-control:hover,
+.header-control[aria-expanded="true"] { background: var(--rule-soft); color: var(--ink-1); }
+.header-control:active { transform: scale(0.94); }
+.header-control-text { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+.header-balance { padding-inline: 8px; font-size: 13px; font-weight: 500; color: var(--ink-1); }
+
+.header-signin {
+  position: relative;
+  height: 36px;
+  padding-inline: 14px;
+  border: 1px solid var(--ink-1);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink-1);
+  transition: background-color var(--d-instant) var(--ease-out), color var(--d-instant) var(--ease-out);
+}
+.header-signin::after { content: ''; position: absolute; inset: -5px 0; }
+.header-signin:hover { background: var(--ink-1); color: var(--briefing-bg); }
+
+.account-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 50;
+  width: 240px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-pop);
+  transform-origin: top right;
+  animation: menu-in 140ms var(--ease-out) backwards;
+}
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+.account-menu-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  text-align: left;
+  outline-offset: -2px;
+}
+.account-menu-item:hover,
+.account-menu-item:focus { background: var(--rule-soft); }
+
+/* ─── Sheet: rises from the bottom on a phone, centered dialog from 768 px ─── */
+.sheet-root { position: fixed; inset: 0; z-index: 50; }
+.sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 17, 23, 0.6);
+  opacity: var(--sheet-visible, 1);
+}
+.sheet {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 88dvh;
+  border-radius: 16px 16px 0 0;
+  background: var(--surface-raised);
+  color: var(--ink-1);
+  outline: none;
+}
+/* Covers the gap the spring opens when it overshoots. */
+.sheet::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 100%;
+  height: 48px;
+  background: inherit;
+}
+.sheet-head {
+  position: relative;
+  flex-shrink: 0;
+  padding: 26px 20px 4px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.sheet-handle {
+  position: absolute;
+  left: 50%; top: 9px;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rule-strong);
+  transform: translateX(-50%);
+}
+.sheet-close {
+  position: absolute;
+  right: 8px; top: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--ink-3);
+}
+.sheet-close:hover { background: var(--rule-soft); color: var(--ink-1); }
+.sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 20px calc(20px + env(safe-area-inset-bottom));
+}
+/* No `to` on the way in and no `from` on the way out: the finger's own transform is never covered. */
+.sheet[data-state="open"] { animation: sheet-in 280ms var(--ease-out) backwards; }
+.sheet[data-state="closed"] { animation: sheet-out 200ms var(--ease-out) forwards; }
+.sheet-scrim[data-state="open"] { animation: scrim-in 200ms var(--ease-out) backwards; }
+.sheet-scrim[data-state="closed"] { animation: scrim-out 200ms var(--ease-out) forwards; }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+@keyframes scrim-in { from { opacity: 0; } }
+@keyframes scrim-out { to { opacity: 0; } }
+
+@media (min-width: 768px) {
+  .sheet {
+    left: 50%; right: auto; top: 50%; bottom: auto;
+    width: min(var(--sheet-width), calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    border-radius: 16px;
+    box-shadow: var(--shadow-pop);
+    translate: -50% -50%;
+  }
+  .sheet::after, .sheet-handle { display: none; }
+  .sheet-head { padding: 28px 28px 4px; touch-action: auto; user-select: auto; cursor: auto; }
+  .sheet-body { padding: 0 28px 28px; }
+  .sheet[data-state="open"] { animation-name: dialog-in; }
+  .sheet[data-state="closed"] { animation-name: dialog-out; }
+}
+@keyframes dialog-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
+@keyframes dialog-out { to { opacity: 0; transform: translateY(6px) scale(0.985); } }
+
+/* ─── Phone menu ─── */
+.menu-rows { border-block: 1px solid var(--rule); padding-block: 6px; }
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  margin-inline: -10px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.menu-row[aria-current] { color: var(--ink-1); box-shadow: inset 3px 0 0 -1px var(--play); border-radius: 2px 10px 10px 2px; }
+.menu-row:active { background: var(--rule-soft); }
+.menu-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-left: auto;
+  padding-inline: 10px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--led-failed);
+}
+.menu-logout:active { background: var(--rule-soft); }
+.sheet .header-control { min-width: 44px; height: 44px; border: 1px solid var(--rule); }
 
 /* ─── View transitions (page navigation) ─── */
 ::view-transition-old(root) {
@@ -1121,6 +1362,10 @@ input, select, textarea {
   [role="tabpanel"],
   ::view-transition-old(root),
   ::view-transition-new(root) { animation: none; transition: none; opacity: 1; transform: none; }
+  /* The sheet, the dialog and the account menu fade in place; the pull still follows the finger. */
+  .sheet[data-state], .account-menu { animation-name: scrim-in; }
+  .sheet[data-state="closed"] { animation-name: scrim-out; }
+  .header-control:active { transform: none; }
   /* LED pulse off — repetitive flash */
   .led.transcribing::before { animation: none; }
   /* Idea map: everything is visible at once and nothing moves; "Percorrer" still steps. */
