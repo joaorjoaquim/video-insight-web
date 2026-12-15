@@ -1,10 +1,6 @@
 export const en = {
   // Common
   'common.loading': 'Loading…',
-  'common.error.generic': 'Something went wrong. Please try again.',
-  'common.tryAgain': 'Please try again later',
-  'common.back': '← Back to Dashboard',
-  'common.processingVideos': 'Currently processing',
   'lang.toggle': 'PT',
 
   // Nav
@@ -161,24 +157,6 @@ export const en = {
   'wallet.modal.perCredit': '/cr',
 
   // Detail page
-  'detail.back': '← Back to Dashboard',
-  'detail.badge': '§ 02 — Analysis complete',
-  'detail.loading': 'Loading analysis…',
-  'detail.error': 'Failed to load video details',
-  'detail.processing.title': 'This video is still in the queue.',
-  'detail.processing.sub': 'The detailed analysis will be available once processing is complete. Check back in a few minutes.',
-  'detail.processing.back': 'Back to Dashboard',
-  'detail.tab.summary': 'Summary',
-  'detail.tab.transcript': 'Transcript',
-  'detail.tab.insights': 'Insights',
-  'detail.summary.section': 'Summary',
-  'detail.transcript.label': 'Transcript',
-  'detail.transcript.segments': 'segments',
-  'detail.metadata': 'Metadata',
-  'detail.topics': 'Topics',
-  'detail.runtime': 'Runtime',
-  'detail.submitted': 'Submitted',
-  'detail.platform': 'Platform',
 
   // Scroll to top
   'scrollTop.label': 'Back to top',
@@ -227,11 +205,6 @@ export const en = {
   'wallet.earn.weekly.next': 'Next restore',
 
   // Detail page export actions
-  'detail.downloadReport': 'Full Report',
-  'detail.copyAll': 'Copy All',
-  'detail.copySummary': 'Copy Summary',
-  'detail.copyTranscript': 'Copy Transcript',
-  'detail.copyInsights': 'Copy Insights',
 
   'nav.account': 'Account',
   'player.play': 'Play video',
@@ -240,10 +213,6 @@ export const en = {
   'player.retry': 'Try again',
   'player.openYoutube': 'Open on YouTube',
   'player.openVideo': 'Open video',
-  'detail.tab.map': 'Map',
-  'detail.tab.mapLong': 'Mind map',
-  'detail.tab.outline': 'Outline',
-  'detail.untitled': 'Untitled',
   'map.central': 'Central idea',
   'map.part': 'part',
   'map.parts': 'parts',
@@ -282,14 +251,7 @@ export const en = {
   'meta.jsonld.description': 'Web app that turns a public YouTube video into an AI-written summary, transcript, key points and mind map.',
   'meta.jsonld.offer': '100 free credits on signup. Each video uses 5. A balance below 100 is restored to 100 every week. No paid plans.',
   'lang.switchTo': 'Switch to Português (PT)',
-  'actions.copy': 'Copy',
-  'actions.share': 'Share',
-  'actions.saving': 'Saving…',
-  'actions.copied': 'Copied!',
-  'detail.summary.none': 'No summary available.',
   'nav.userFallback': 'User',
-  'export.error.pdf': 'Failed to generate PDF. Please try again.',
-  'export.error.copy': 'Failed to copy. Please try again.',
 
   'session.unreachable.title': "We can't reach the server",
   'session.unreachable.text': "You're still signed in and your videos are safe. Try again in a moment.",
@@ -343,6 +305,37 @@ export const en = {
   'failure.other': "We couldn't process this video.",
   'failure.refunded': 'Your credits are back.',
   'failure.retry': 'Try again',
+
+  // A video's page
+  'video.back': '← Your videos',
+  'video.tab.summary': 'Summary',
+  'video.tab.map': 'Map',
+  'video.tab.mapLong': 'Mind map',
+  'video.tab.outline': 'Outline',
+  'video.tab.insights': 'Insights',
+  'video.tab.transcript': 'Transcript',
+  'video.parts': 'Parts',
+  'video.topics': 'Topics',
+  'video.watch': 'Watch',
+  'video.close': 'Close video',
+  'video.seek': 'Go to {time}',
+  'video.evidence': 'See the words',
+  'video.copyTab': 'Copy this tab',
+  'video.copyAll': 'Copy everything',
+  'video.pdf': 'Save as PDF',
+  'video.copied': 'Copied',
+  'video.copyFailed': "Couldn't copy",
+  'video.summary.none': 'This video has no summary. The transcript is right here.',
+  'video.insights.none': 'This video has no points to keep.',
+  'video.search': 'Search the transcript',
+  'video.search.one': '{n} passage',
+  'video.search.many': '{n} passages',
+  'video.search.none': 'No passage with “{q}”.',
+  'video.notFound': "We couldn't find that video",
+  'video.notFound.text': 'It may have been deleted, or belongs to another account.',
+  'video.cantOpen': "We couldn't open that video",
+  'video.cantOpen.text': "It's still safe. Try again in a moment.",
+  'video.print.foot': 'Made with SummaryVideos · summaryvideos.com',
 };
 
 export type TranslationKey = keyof typeof en;

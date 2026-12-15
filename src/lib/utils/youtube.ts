@@ -40,6 +40,11 @@ export function extractYouTubeId(text: string | undefined): string | null {
 /** The plain address, without the playlist, time and tracking that come along with a pasted one. */
 export const youtubeUrl = (videoId: string) => `https://www.youtube.com/watch?v=${videoId}`;
 
+export function youtubeAt(videoUrl: string | undefined, seconds: number): string {
+  const id = extractYouTubeId(videoUrl);
+  return id ? `https://youtu.be/${id}?t=${Math.floor(seconds)}` : videoUrl ?? "";
+}
+
 // i.ytimg.com sets no cookie, and hqdefault exists for every video (maxresdefault does not).
 export function youtubeThumbnail(videoId: string): string {
   return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;

@@ -80,6 +80,7 @@ export interface Submission {
   transcript?: TranscriptBlock[];
   insights: Insights;
   mindMap?: MindMap;
+  processingProvider?: string;
   errorMessage?: string;
   failureCode?: string;
   /** Absent on analyses older than version 2. */

@@ -16,15 +16,22 @@ const HANDSHAKE_INTERVAL_MS = 250;
 
 export interface VideoPlayerHandle {
   seekTo: (seconds: number) => void;
+  /** Starts from the beginning, or goes on from where it is. */
+  play: () => void;
+  close: () => void;
 }
 
 interface VideoPlayerProps {
   url: string;
   title?: string;
+  /** Several times a second while it plays. */
+  onTime?: (seconds: number) => void;
+  /** Whether the player is on screen, playing or paused, instead of its picture. */
+  onActiveChange?: (isActive: boolean) => void;
 }
 
 export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
-  function VideoPlayer({ url, title }, ref) {
+  function VideoPlayer({ url, title, onTime, onActiveChange }, ref) {
     const t = useT();
     const id = extractYouTubeId(url);
 
@@ -62,7 +69,28 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
       setAttempt((n) => n + 1);
     };
 
+    const onTimeRef = useRef(onTime);
+    onTimeRef.current = onTime;
+
+    const isFirst = useRef(true);
+    useEffect(() => {
+      if (isFirst.current) isFirst.current = false;
+      else onActiveChange?.(active);
+      // Only a change of state is news, not a new callback.
+    }, [active]);
+
     useImperativeHandle(ref, () => ({
+      play() {
+        if (!id) return;
+        if (readyRef.current && iframeRef.current) post({ event: 'command', func: 'playVideo', args: [] });
+        else mount(0);
+      },
+      close() {
+        readyRef.current = false;
+        setReady(false);
+        setFailed(false);
+        setActive(false);
+      },
       seekTo(seconds: number) {
         if (!id || !Number.isFinite(seconds)) return;
         if (readyRef.current && iframeRef.current) {
@@ -96,12 +124,15 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
       const onMessage = (event: MessageEvent) => {
         if (typeof event.data !== 'string' || event.origin !== PLAYER_ORIGIN) return;
         if (!iframeRef.current || event.source !== iframeRef.current.contentWindow) return;
-        if (!timerRef.current) return;
+        let message: { info?: { currentTime?: unknown } | null } | null;
         try {
-          JSON.parse(event.data);
+          message = JSON.parse(event.data);
         } catch {
           return;
         }
+        const seconds = message?.info?.currentTime;
+        if (typeof seconds === 'number') onTimeRef.current?.(seconds);
+        if (!timerRef.current) return;
         readyRef.current = true;
         stopTimer();
         stopPolling();
@@ -145,7 +176,7 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
       'text-white text-sm underline min-h-11 inline-flex items-center px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2';
 
     return (
-      <div className="relative aspect-video w-full rounded-[8px] overflow-hidden bg-black">
+      <div className="player">
         <span role="status" className="sr-only">{loading ? t('player.loading') : ''}</span>
 
         {!active && (

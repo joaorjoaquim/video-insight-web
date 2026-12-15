@@ -20,7 +20,7 @@ function isProtectedPath(path: string | null): boolean {
 const SessionUnreachable = dynamic(() => import('../../components/layout/session-unreachable'));
 
 // These pages bring their own skeletons and hold no data of their own, so they show at once.
-const PAINTS_BEFORE_SESSION = ['/dashboard'];
+const PAINTS_BEFORE_SESSION = /^\/(dashboard$|submissions\/)/;
 
 interface GlobalProviderProps {
   children: ReactNode;
@@ -67,7 +67,7 @@ function AuthInitializer({ children }: { children: ReactNode }) {
 
   // Only hard-block rendering on protected routes — public pages render immediately
   // while the session check runs in the background.
-  if (isSessionLoading && isProtectedPath(pathname) && !PAINTS_BEFORE_SESSION.includes(pathname ?? '')) {
+  if (isSessionLoading && isProtectedPath(pathname) && !PAINTS_BEFORE_SESSION.test(pathname ?? '')) {
     return (
       <div className="min-h-screen bg-[var(--briefing-bg)] flex items-center justify-center">
         <div className="bars-loader"><i /><i /><i /><i /></div>

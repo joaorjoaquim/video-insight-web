@@ -63,13 +63,7 @@ export function centralIdeaOf(data: MindMap | undefined, title: string): string 
   return root && !GENERIC_ROOT.test(root) ? root : title;
 }
 
-export function formatTime(total: number): string {
-  const whole = Math.floor(total);
-  const hours = Math.floor(whole / 3600);
-  const minutes = Math.floor((whole % 3600) / 60);
-  const seconds = String(whole % 60).padStart(2, "0");
-  return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}` : `${minutes}:${seconds}`;
-}
+export { formatDuration as formatTime } from "../../lib/utils";
 
 /** How long "Percorrer" stays on a part: longer when it has more points to read. */
 export const stepMsFor = (part: IdeaPart) => Math.min(6000, Math.max(3000, 2200 + 800 * part.points.length));

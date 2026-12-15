@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
 import { useT } from "../../lib/i18n";
+import { stickyTop } from "../../lib/utils/sticky-top";
 import { prefersReducedMotion } from "../../lib/utils/reduced-motion";
 import { formatTime, stepMsFor, two } from "./idea-map-data";
 import type { IdeaPart } from "./idea-map-data";
@@ -145,7 +146,7 @@ export default function IdeaCanvas({ parts, centralIdea, onSeek }: IdeaCanvasPro
       if (!element || !branch) return;
       // One scroll that shows the branch under the sticky header and, when they fit, its points too.
       const leaves = element.querySelectorAll(`.mm-leaf[data-part="${revealRequest.index}"]`);
-      const top = branch.getBoundingClientRect().top - 96;
+      const top = branch.getBoundingClientRect().top - stickyTop() - 39;
       const bottom = (leaves[leaves.length - 1] ?? branch).getBoundingClientRect().bottom + 24 - window.innerHeight;
       const delta = top < 0 ? top : bottom > 0 ? Math.min(bottom, top) : 0;
       if (delta !== 0) window.scrollBy({ top: delta, behavior: reduced ? "instant" : "smooth" });

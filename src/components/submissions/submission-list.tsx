@@ -4,6 +4,8 @@ import { isInProgress, useVideos } from "../../lib/api/hooks";
 import type { VideoSummary } from "../../lib/api/videoInsightApi";
 import { NoSessionError } from "../../lib/api/axios";
 import { useT } from "../../lib/i18n";
+import { cleanTitle } from "../../lib/utils/clean-title";
+import { plain } from "../../lib/utils/search-text";
 import type { TranslationKey } from "../../lib/i18n/locales/en";
 import { ProcessingCard } from "./processing-card";
 import { FailedCard, FinishedCard } from "./submission-card";
@@ -18,8 +20,6 @@ const FILTERS: Array<{ value: "all" | "completed" | "failed"; label: Translation
 
 // The API allows 100 requests a minute from one address, and this stays under 60 however many videos there are.
 const pollInterval = (inProgress: number) => (inProgress + 1) * 1000;
-
-const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 interface SubmissionListProps {
   onRetry: (video: VideoSummary) => void;
@@ -60,7 +60,7 @@ export function SubmissionList({ onRetry, onReady, firstUse }: SubmissionListPro
   const shown = hasToolbar
     ? ended.filter(
         (video) =>
-          (filter === "all" || video.status === filter) && plain(video.title ?? "").includes(plain(search.trim()))
+          (filter === "all" || video.status === filter) && plain(cleanTitle(video.title)).includes(plain(search.trim()))
       )
     : ended;
 

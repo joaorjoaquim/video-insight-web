@@ -1,20 +1,14 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
-import { isInProgress, previewOf, useSettleVideo, useVideoStatus } from "../../lib/api/hooks";
+import { previewOf, useSettleVideo } from "../../lib/api/hooks";
 import type { VideoSummary } from "../../lib/api/videoInsightApi";
 import { useT } from "../../lib/i18n";
-import type { TranslationKey } from "../../lib/i18n/locales/en";
+import { cleanTitle } from "../../lib/utils/clean-title";
+import { STEPS, useProgress } from "./use-progress";
 import { VideoThumbnail } from "./video-thumbnail";
 
-const LONG_WAIT_MS = 90_000;
 const SHOW_FULL_BAR_MS = 600;
-
-const STEPS: Record<string, TranslationKey> = {
-  queued: "progress.queued",
-  transcribing: "progress.transcribing",
-  analyzing: "progress.analyzing",
-};
 
 interface ProcessingCardProps {
   video: VideoSummary;
@@ -26,39 +20,24 @@ interface ProcessingCardProps {
 export function ProcessingCard({ video, interval, onEnded }: ProcessingCardProps) {
   const t = useT();
   const settle = useSettleVideo();
-  const { data, lostTouch } = useVideoStatus(video.id, true, interval);
-
-  // Two polls may be answered out of order, and a bar that goes back reads as something gone wrong.
-  const highest = useRef(0);
-  highest.current = Math.max(highest.current, data?.progress ?? 0);
-  const ended = data && !isInProgress(data.status);
-  const progress = data?.status === "completed" ? 100 : highest.current;
-
-  const [isSlow, setIsSlow] = useState(false);
-  useEffect(() => {
-    const age = Date.now() - new Date(video.createdAt).getTime();
-    const timer = setTimeout(() => setIsSlow(true), Math.max(0, LONG_WAIT_MS - age));
-    return () => clearTimeout(timer);
-  }, [video.createdAt]);
+  const { data, progress, step, hasEnded, isSlow, lostTouch } = useProgress(video.id, video.createdAt, interval);
 
   useEffect(() => {
-    if (!ended) return;
+    if (!hasEnded || !data) return;
     const { id, status, title, thumbnail, duration, failureCode } = data;
     const known = { status, duration, failureCode, ...(title && { title }), ...(thumbnail && { thumbnail }) };
     const timer = setTimeout(
       () => {
-        settle(id, known);
+        void settle(id, known);
         onEnded({ ...video, ...known });
       },
       status === "completed" ? SHOW_FULL_BAR_MS : 0
     );
     return () => clearTimeout(timer);
     // Only the moment it ends matters: the callbacks are new on every render.
-  }, [ended]);
+  }, [hasEnded]);
 
-  const preview = previewOf(video.id);
-  const title = data?.title || video.title || preview?.title || t("video.untitled");
-  const step = t(STEPS[data?.step ?? ""] ?? (ended ? "progress.analyzing" : "progress.queued"));
+  const title = cleanTitle(data?.title || video.title || previewOf(video.id)?.title) || t("video.untitled");
 
   return (
     <li className="processing-card">
@@ -70,7 +49,7 @@ export function ProcessingCard({ video, interval, onEnded }: ProcessingCardProps
           </Link>
         </h3>
         <p className="mt-1 text-[13px] text-[var(--ink-3)]">
-          {lostTouch ? t("progress.lostTouch") : step}
+          {lostTouch ? t("progress.lostTouch") : t(STEPS[step])}
           {isSlow && !lostTouch && <span className="block">{t("progress.slow")}</span>}
         </p>
       </div>
@@ -86,10 +65,13 @@ export function ProcessingCard({ video, interval, onEnded }: ProcessingCardProps
         aria-valuenow={progress}
         className="processing-bar"
       >
-        <i style={{ transform: `scaleX(${progress / 100})`, transitionDuration: `${interval}ms` }} data-ended={ended} />
+        <i
+          style={{ transform: `scaleX(${progress / 100})`, transitionDuration: `${interval}ms` }}
+          data-ended={hasEnded || undefined}
+        />
       </div>
       <p role="status" className="sr-only">
-        {step}
+        {t(STEPS[step])}
       </p>
     </li>
   );

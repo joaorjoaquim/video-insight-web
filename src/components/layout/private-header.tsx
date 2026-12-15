@@ -52,7 +52,7 @@ export default function PrivateHeader() {
   );
 
   return (
-    <header className="site-header" data-scrolled={scrolled || undefined}>
+    <header data-sticks className="site-header" data-scrolled={scrolled || undefined}>
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
         <Link href="/dashboard" className="header-brand" aria-label="SummaryVideos">
           <Brand />

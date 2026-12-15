@@ -21,7 +21,7 @@ API base: configured via `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:5
 | State (server) | TanStack Query v5 (`@tanstack/react-query`) |
 | Forms | react-hook-form + @hookform/resolvers |
 | HTTP | Axios (with auth interceptor) |
-| PDF export | jsPDF v4 |
+| PDF export | The browser's print, on a sheet of its own (`components/video/print-sheet.tsx`) |
 | Date utils | `Intl` via `toLocaleDateString(LOCALE_TAG[locale])` (`dayjs` still in package.json, unused; T0.14) |
 | Validation schema | @sinclair/typebox |
 | Component primitives | Radix UI (Dialog, Accordion, Tabs, Label, Slot) |
@@ -62,11 +62,15 @@ src/
 │   │   ├── processing-card.tsx         # A video followed live: step, percentage, what went wrong
 │   │   ├── submission-card.tsx         # FinishedCard and FailedCard (reason and retry by failureCode)
 │   │   ├── video-thumbnail.tsx         # Picture from the link, duration badge
-│   │   ├── submission-header.tsx       # Detail page header: thumbnail, title, status, metadata
-│   │   ├── summary-metrics.tsx         # Metric grid (Duration, Topics, Insights, Complexity)
-│   │   └── transcript-view.tsx         # Timestamped transcript list
+│   │   ├── use-progress.ts             # A video followed live, for its row and for its page
+│   │   └── failures.ts                 # failureCode → reason and whether retrying helps
+│   ├── video/                          # A video's page
+│   │   ├── finished-view.tsx           # Title, player, tabs, parts; where each thing goes is CSS (.video-page)
+│   │   ├── summary-panel.tsx, insights-panel.tsx, transcript-panel.tsx
+│   │   ├── parts-list.tsx, seek-button.tsx, video-actions.tsx
+│   │   ├── print-sheet.tsx             # The document, on paper or PDF; mounted only while printing
+│   │   └── processing-view.tsx, failed-view.tsx
 │   ├── insights/
-│   │   ├── insights-list.tsx           # Confidence-badged insights with section icons
 │   │   ├── idea-map.tsx                # Shell of the Mapa and Roteiro tabs: data, empty state, renders the view it is given
 │   │   ├── idea-canvas.tsx             # Mind map: center, branches, leaves, drawn links; pan/zoom from 720 px, in the page flow below
 │   │   ├── idea-outline.tsx            # Linear view of the same parts: the video line + parts grid
@@ -79,11 +83,7 @@ src/
 │   ├── faq/
 │   │   └── faq-accordion.tsx           # Radix Accordion with markdown-like rendering
 │   └── ui/
-│       ├── action-buttons.tsx          # Download PDF / Copy / Share button group
-│       ├── view-toggle.tsx             # List View / Mind Map switcher
-│       ├── breadcrumb.tsx              # Back nav breadcrumb
 │       ├── button.tsx                  # shadcn Button (CVA variants)
-│       ├── card.tsx                    # shadcn Card
 │       ├── custom-select.tsx           # Design-system dropdown (replaces native <select>)
 │       ├── dialog.tsx                  # Radix Dialog wrapper
 │       ├── sheet.tsx                   # Modal: bottom sheet with pull-to-close below 768 px, centered dialog above
@@ -91,7 +91,6 @@ src/
 │       ├── scroll-to-top.tsx           # Fixed scroll-to-top button (appears after 400px scroll)
 │       ├── tabs.tsx                    # Radix Tabs wrapper
 │       ├── accordion.tsx               # Radix Accordion wrapper
-│       ├── badge.tsx                   # Badge (secondary / destructive variants)
 │       ├── input.tsx                   # Input field
 │       └── label.tsx                   # Form label
 │
@@ -127,7 +126,7 @@ src/
 │   └── utils/
 │       ├── date-formatter.ts           # formatSubmissionDate(iso, locale) → "24 de nov. de 2026" / "Nov 24, 2026"
 │       ├── youtube.ts                  # Link → id (same rules as the API), picture, oEmbed
-│       └── export-utils.ts            # downloadAsPDF, copyToClipboard, shareContent (jsPDF)
+│       ├── clean-title.ts, search-text.ts, sticky-top.ts
 │
 └── types/
     ├── auth.ts                         # User, AuthState, LoginFormData, SignupFormData, AuthDialogState
@@ -222,19 +221,10 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 **Likely cause:** `useSubmitVideo` mutation triggered more than once — possible double-render or missing guard in the submit handler.  
 **Fix:** Added `submitVideoMutation.isPending` guard to `handleProcessVideo` function to prevent re-firing mutations during in-flight requests.
 
-### 2. ✅ Fixed (API-side): Emoji rendering corruption in Insights section
-**File:** `src/components/insights/insights-list.tsx`  
-**Issue:** `section.icon` from the API is a UTF-8 emoji string (e.g. `💡`) but renders as mojibake (`ðŸ'¡`).  
-**Fix:** API now adds `Content-Type: application/json; charset=utf-8` via an `onSend` hook in `server.ts`. Client-side no changes needed.
-
 ### 3. ✅ Fixed: Wallet pagination is fake
 **File:** `src/app/(private)/wallet/page.tsx`  
 **Issue:** Pagination UI is rendered but non-functional. Always shows first N transactions.  
 **Fix:** Added `page` state, `ITEMS_PER_PAGE = 20`, updated `useCredits(page, ITEMS_PER_PAGE)` hook signature to pass `limit`/`offset` to the API, and replaced the static "Showing X of Y" line with real Prev/Next pagination buttons.
-
-### 4. Summary metric "Duration: N/A"
-**File:** `src/app/(private)/submissions/[id]/page.tsx`  
-**Issue:** The API sends `"N/A"` for duration in the metrics array even though `videoData.duration` is a valid number. The header shows correctly via `formatDuration()`. Client should override the API value with `videoData.duration` when available.
 
 ### 5. ✅ Fixed: No route-level auth guard
 **File:** `src/middleware.ts`  
@@ -253,20 +243,6 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 ### 8. AuthDialog custom modal instead of Radix Dialog
 **File:** `src/components/AuthDialog.tsx`  
 **Issue:** Implements its own fixed overlay modal rather than using `src/components/ui/dialog.tsx`. Missing Radix focus trap and ARIA attributes.
-
-### 9. No feedback on copy / PDF download buttons *(may be fixed — verify)*
-**File:** `src/components/ui/action-buttons.tsx`  
-**Issue:** After clicking "Copy" or "Download PDF", no visual confirmation is shown. Users can't tell if the action succeeded.  
-**Note:** Scan found `copied` state + "Copied!" / "Saving…" feedback present at lines 34–40. Verify the UI actually renders it before closing.
-
-### 10. ✅ Fixed: View toggle hover: black background + dark text
-**File:** `src/components/ui/view-toggle.tsx`  
-**Issue:** The hover state on the inactive view toggle option renders with a black background and dark-colored text, resulting in very low contrast and unreadable text.  
-**Fix:** Changed inactive button hover background from `hover:bg-[var(--rule-soft)]` to `hover:bg-[var(--play)]/10` for better contrast.
-
-### 11. PDF export is broken / malformatted
-**File:** `src/lib/utils/export-utils.ts`  
-**Issue:** PDF output does not use the brand colors or logo, content structure is incorrect (missing sections, wrong layout). Needs full audit against actual data shape (summary, transcript, insights, mind map).
 
 ### 12. ✅ Fixed: No GitHub OAuth button in AuthDialog
 **File:** `src/components/AuthDialog.tsx`  
@@ -371,6 +347,10 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 3. The answer goes to the top of `["videos"]` (the same link twice is the same video) and `ProcessingCard` follows `/video/:id/status`
 4. On the end, `useSettleVideo` moves it to the shelf and fetches the finished video, so that it opens already loaded; a failure refreshes the balance
 
+### The player and what follows it
+- `VideoPlayer` is one element for the whole visit: the row on a phone, the stuck player, the side column and the corner of the map tab are CSS positions of it. Moving an iframe in the page starts it over
+- The time goes to a `Playhead` (`src/lib/video/playhead.ts`), outside React: only the line and the part being played render again
+
 ### Session and requests
 - Every request waits for the first `/auth/refresh` unless there is a token already; without a session it ends in `NoSessionError` and never reaches the network (`src/lib/api/axios.ts`)
 - Only a 401 from the refresh signs the person out. No answer at all (API down, offline) shows `SessionUnreachable` on private pages
@@ -386,7 +366,8 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 - Utility classes always via `cn()` from `src/lib/utils.ts`
 - Dates always pass the app locale: `formatSubmissionDate(iso, locale)` or `toLocaleDateString(LOCALE_TAG[locale], …)`; never `toLocale*()` without a locale (it follows the OS)
 - Duration formatting via `formatDuration(seconds)` in `src/lib/utils.ts`
-- PDF/copy/share exports in `src/lib/utils/export-utils.ts`
+- Copies are Markdown (`src/lib/video/to-markdown.ts`); titles on screen go through `cleanTitle()`
+- A time is shown only when the API measured it (`hasRealTimes` in `src/lib/video/transcript.ts`): rows from before version 2 may hold times worked out from the length of the text
 
 ---
 
@@ -432,4 +413,4 @@ npm run lint       # next lint
 
 Environment variable: `NEXT_PUBLIC_API_BASE_URL=http://localhost:5000`
 
-> **Security:** jsPDF upgraded to v4.2.1 (critical fix), Next.js at 15.5.18 (security backport). Run `npm audit` after dependency updates — 2 moderate postcss warnings are false positives inside Next.js own bundled `node_modules` and not exploitable.
+> **Security:** Next.js at 15.5.18 (security backport). Run `npm audit` after dependency updates — 2 moderate postcss warnings are false positives inside Next.js own bundled `node_modules` and not exploitable.

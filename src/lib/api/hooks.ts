@@ -61,10 +61,12 @@ const videoQuery = (id: string) => ({
   queryFn: () => videoInsightApi.getVideo(id),
 });
 
+export const VIDEO_ID = /^\d{1,9}$/;
+
 export const useVideo = (id: string) => {
   return useQuery({
     ...videoQuery(id),
-    enabled: !!id,
+    enabled: VIDEO_ID.test(id),
     staleTime: (query) => (query.state.data?.status === "completed" ? FINISHED_VIDEO_STALE_MS : 0),
   });
 };
@@ -101,12 +103,15 @@ export const useVideoStatus = (id: number, enabled: boolean, interval: number) =
   return { data: query.data, lostTouch: failures >= 3 };
 };
 
-/** Moves a video that has just ended to where it belongs in the list, and refreshes what depends on it. */
+/**
+ * Moves a video that has just ended to where it belongs in the list, and refreshes what depends on it. False when the
+ * finished video could not be fetched.
+ */
 export const useSettleVideo = () => {
   const queryClient = useQueryClient();
   const dispatch = useAppDispatch();
 
-  return (id: number, ended: Partial<VideoSummary>) => {
+  return async (id: number, ended: Partial<VideoSummary>): Promise<boolean> => {
     queryClient.setQueryData<VideosResponse>(queryKeys.videos, (old) =>
       old && {
         ...old,
@@ -115,13 +120,14 @@ export const useSettleVideo = () => {
     );
     queryClient.invalidateQueries({ queryKey: queryKeys.videos });
     if (ended.status === "completed") {
-      queryClient.fetchQuery({ ...videoQuery(String(id)), staleTime: 0 }).catch(() => {
-        // The page fetches it again when opened.
-      });
-    } else {
-      dispatch(fetchProfile());
-      queryClient.invalidateQueries({ queryKey: ["credits"] });
+      return queryClient.fetchQuery({ ...videoQuery(String(id)), staleTime: 0 }).then(
+        () => true,
+        () => false
+      );
     }
+    dispatch(fetchProfile());
+    queryClient.invalidateQueries({ queryKey: ["credits"] });
+    return true;
   };
 };
 
