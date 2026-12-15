@@ -1,7 +1,6 @@
 export const ptBr = {
   // Common
   'common.loading': 'Carregando…',
-  'lang.toggle': 'EN',
 
   // Nav
   'nav.dashboard': 'Painel',
@@ -135,7 +134,7 @@ export const ptBr = {
   'meta.card.alt': 'SummaryVideos: resumo de vídeo do YouTube, com o segundo de cada ideia',
   'meta.jsonld.description': 'Aplicativo web que transforma um vídeo público do YouTube em resumo, mapa mental, transcrição e pontos com as palavras ditas e o segundo em que aparecem.',
   'meta.jsonld.offer': '100 créditos para começar, 5 por vídeo. Toda semana o saldo volta a 100. Nada está à venda.',
-  'lang.switchTo': 'Mudar para English (EN)',
+  'lang.switchTo': 'Mudar para English (PT EN)',
   'nav.userFallback': 'Usuário',
 
   'session.unreachable.title': 'Não conseguimos falar com o servidor',

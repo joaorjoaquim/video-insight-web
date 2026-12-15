@@ -1,7 +1,6 @@
 export const en = {
   // Common
   'common.loading': 'Loading…',
-  'lang.toggle': 'PT',
 
   // Nav
   'nav.dashboard': 'Dashboard',
@@ -135,7 +134,7 @@ export const en = {
   'meta.card.alt': 'SummaryVideos: YouTube video summaries, with the second behind each idea',
   'meta.jsonld.description': 'Web app that turns a public YouTube video into a summary, a mind map, a transcript and points with the spoken words and the second they appear.',
   'meta.jsonld.offer': '100 credits to start, 5 per video. Every week the balance goes back to 100. Nothing is for sale.',
-  'lang.switchTo': 'Switch to Português (PT)',
+  'lang.switchTo': 'Switch to Português (PT EN)',
   'nav.userFallback': 'User',
 
   'session.unreachable.title': "We can't reach the server",

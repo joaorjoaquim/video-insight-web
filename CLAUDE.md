@@ -356,7 +356,7 @@ Language support is implemented via a lightweight React context — no URL restr
 - **Hooks:** `useT()` returns the translation function; `useI18n()` returns `{ locale, setLocale, t }`.
 - **Locales:** `src/lib/i18n/locales/en.ts` (English) + `pt-br.ts` (Portuguese Brazil)
 - **Persistence:** `localStorage.locale` holds only an explicit choice; `navigator.language` is not read.
-- **Toggle UI:** the landing and both header buttons show the language they switch to ("EN" while in Portuguese) and are named `lang.switchTo` ("Mudar para English (EN)"); the landing button is visible at every width.
+- **Toggle UI (T3.13):** `LanguageButton` shows both codes, `PT EN`, with the language of the page strong (weight and underline); one press switches. Its name is `lang.switchTo` ("Mudar para English (PT EN)"), which ends with the visible text. The landing's button is visible at every width.
 - **Probe:** `node scripts/lang-check.mjs` (workspace root, needs the mock and a web server).
 
 When adding new UI strings, add the key to both locale files before using `t("key")`.

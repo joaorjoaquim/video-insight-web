@@ -23,6 +23,10 @@ function Icon({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Shows both languages, with the one of the page as the strong one, so that nobody reads it backwards. One control:
+ * a press changes the language, and its name says to which.
+ */
 export function LanguageButton({ className }: { className?: string }) {
   const { locale, setLocale, t } = useI18n();
   const other = locale === "en" ? "pt-br" : "en";
@@ -36,7 +40,12 @@ export function LanguageButton({ className }: { className?: string }) {
       aria-label={t("lang.switchTo")}
       className={clsx("header-control header-control-text", className)}
     >
-      {t("lang.toggle")}
+      <span className="lang-code" data-on={locale === "pt-br" || undefined}>
+        PT
+      </span>{" "}
+      <span className="lang-code" data-on={locale === "en" || undefined}>
+        EN
+      </span>
     </button>
   );
 }
