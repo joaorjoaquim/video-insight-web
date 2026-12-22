@@ -1,6 +1,21 @@
 import type { NextConfig } from "next";
 
+// Files of `public/` whose names carry no hash: a day in the browser, so that a new picture is seen the day after.
+// One entry per file: a pattern would also cache the 404 of a path that does not exist.
+const KEPT_A_DAY = [
+  "/logo-mark.svg",
+  "/landing/pdf-first.pt-br.webp",
+  "/landing/pdf-first.en.webp",
+  "/landing/pdf-map.pt-br.webp",
+  "/landing/pdf-map.en.webp",
+];
+
 const nextConfig: NextConfig = {
+  headers: async () =>
+    KEPT_A_DAY.map((source) => ({
+      source,
+      headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+    })),
   // One address only: the API accepts requests from this one, so nobody could sign in from the other.
   redirects: async () => [
     {

@@ -31,7 +31,21 @@ const CONTENT_SECURITY_POLICY =
       isDev && "ws://127.0.0.1:*"
     ),
     "frame-src 'self' https://www.youtube-nocookie.com",
+    // What the page never does. `default-src` does not stand in for these three.
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
   ].join("; ") + ";";
+
+/** The same policy on every answer of the middleware: a page, the 404 and each redirect. */
+function withPolicy(response: NextResponse): NextResponse {
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("Referrer-Policy", "origin-when-cross-origin");
+  response.headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY);
+  return response;
+}
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -42,7 +56,7 @@ export function middleware(request: NextRequest) {
     const withoutSlash = request.nextUrl.clone();
     withoutSlash.pathname = pathname.slice(0, -1);
     withoutSlash.search = "";
-    return NextResponse.redirect(withoutSlash);
+    return withPolicy(NextResponse.redirect(withoutSlash));
   }
 
   // Handle common typos and redirects
@@ -55,14 +69,14 @@ export function middleware(request: NextRequest) {
   };
 
   if (redirects[pathname]) {
-    return NextResponse.redirect(new URL(redirects[pathname], request.url));
+    return withPolicy(NextResponse.redirect(new URL(redirects[pathname], request.url)));
   }
 
   // Handle legacy routes or common misspellings
   if (pathname.startsWith("/submission/")) {
     // Redirect /submission/ to /submissions/
     const newPath = pathname.replace("/submission/", "/submissions/");
-    return NextResponse.redirect(new URL(newPath, request.url));
+    return withPolicy(NextResponse.redirect(new URL(newPath, request.url)));
   }
 
   // Check if it's a protected route
@@ -82,19 +96,13 @@ export function middleware(request: NextRequest) {
 
     if (!hasSession) {
       // The place goes along, so that signing in returns to it.
-      return NextResponse.redirect(new URL(signInAddress(pathname + request.nextUrl.search), request.url));
+      return withPolicy(
+        NextResponse.redirect(new URL(signInAddress(pathname + request.nextUrl.search), request.url))
+      );
     }
   }
 
-  const response = NextResponse.next();
-
-  // On every page, the 404 included.
-  response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("Referrer-Policy", "origin-when-cross-origin");
-  response.headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY);
-
-  return response;
+  return withPolicy(NextResponse.next());
 }
 
 export const config = {
