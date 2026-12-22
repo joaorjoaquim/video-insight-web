@@ -31,6 +31,8 @@ export interface AuthState {
   isSessionLoading: boolean;
   /** The session check got no answer, which says nothing about whether the person is signed in. */
   isSessionUnreachable: boolean;
+  /** The person had a session and the API refused it: they are out without having asked to be. */
+  hasExpired: boolean;
   error: AuthError | null;
 }
 
@@ -45,7 +47,7 @@ export interface SignupFormData {
   referralCode?: string;
 }
 
-export type AuthNotice = "oauthFailed" | "emailUnverified";
+export type AuthNotice = "oauthFailed" | "emailUnverified" | "sessionExpired" | "signInFirst";
 
 export interface AuthDialogState {
   isOpen: boolean;

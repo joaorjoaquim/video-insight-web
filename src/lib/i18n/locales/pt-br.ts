@@ -363,6 +363,8 @@ export const ptBr = {
   'auth.error.server.signup': 'Não deu para criar a conta agora. O problema é do nosso lado; tente de novo em instantes.',
   'auth.notice.oauthFailed': 'O login não foi concluído. Tente de novo ou use e-mail e senha.',
   'auth.notice.emailUnverified': "Esse serviço ainda não confirmou seu e-mail. Confirme por lá e tente de novo, ou entre com e-mail e senha.",
+  'auth.notice.sessionExpired': 'Sua sessão expirou. Entre de novo para continuar de onde parou.',
+  'auth.notice.signInFirst': 'Entre para abrir a página que você pediu.',
   'auth.unavailable': 'Não deu para abrir o login. Confira a internet e tente de novo.',
   'auth.close': 'Fechar',
 

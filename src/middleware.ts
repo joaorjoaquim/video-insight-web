@@ -1,12 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-
-// Protected routes that require authentication
-const PROTECTED_ROUTES = [
-  "/dashboard",
-  "/wallet",
-  "/submissions",
-  "/account",
-];
+import { PRIVATE_PREFIXES as PROTECTED_ROUTES, signInAddress } from "./lib/auth/next-path";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -45,7 +38,11 @@ export function middleware(request: NextRequest) {
 
   // Handle trailing slashes - redirect to non-trailing slash version
   if (pathname !== "/" && pathname.endsWith("/")) {
-    return NextResponse.redirect(new URL(pathname.slice(0, -1), request.url));
+    // Never `new URL(path, …)`: a path that starts with two slashes would be read as another site.
+    const withoutSlash = request.nextUrl.clone();
+    withoutSlash.pathname = pathname.slice(0, -1);
+    withoutSlash.search = "";
+    return NextResponse.redirect(withoutSlash);
   }
 
   // Handle common typos and redirects
@@ -84,7 +81,8 @@ export function middleware(request: NextRequest) {
       request.cookies.get("auth_token")?.value; // legacy fallback
 
     if (!hasSession) {
-      return NextResponse.redirect(new URL("/", request.url));
+      // The place goes along, so that signing in returns to it.
+      return NextResponse.redirect(new URL(signInAddress(pathname + request.nextUrl.search), request.url));
     }
   }
 

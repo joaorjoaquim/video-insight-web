@@ -6,12 +6,12 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { store } from '../store';
 import { useAppDispatch, useAppSelector } from '../hooks';
-import { applyRefreshedToken, forgetSession, hasSessionCookie, refreshSession } from '../slices/authSlice';
+import { applyRefreshedToken, forgetSession, hasSessionCookie, refreshSession, sessionExpired } from '../slices/authSlice';
 import { markSessionReady, setLogoutHandler, setTokenRefreshedHandler } from '../../lib/api/axios';
+import { PRIVATE_PREFIXES as PROTECTED_PREFIXES, signInAddress } from '../../lib/auth/next-path';
 import { finishSignOut, forgetSignOut, leaveThisTab, listenToOtherTabs } from '../../lib/auth/session';
+import { useT } from '../../lib/i18n';
 import { QueryProvider } from './QueryProvider';
-
-const PROTECTED_PREFIXES = ['/dashboard', '/wallet', '/submissions', '/account'];
 
 function isProtectedPath(path: string | null): boolean {
   if (!path) return false;
@@ -34,15 +34,19 @@ function AuthInitializer({ children }: { children: ReactNode }) {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const pathname = usePathname();
-  const { isSessionLoading, isSessionUnreachable, isAuthenticated, user } = useAppSelector((state) => state.auth);
+  const t = useT();
+  const { isSessionLoading, isSessionUnreachable, isAuthenticated, hasExpired, user } = useAppSelector((state) => state.auth);
   const queryClient = useQueryClient();
   const personId = user?.id ?? null;
   const lastPersonId = useRef<number | null>(null);
 
   useEffect(() => {
+    // A request was refused in the middle of a visit and the refresh too: the session ended without the person asking.
     setLogoutHandler(() => {
+      const { pathname: path, search } = window.location;
+      dispatch(sessionExpired());
       dispatch(forgetSession());
-      window.location.href = '/';
+      window.location.href = isProtectedPath(path) ? signInAddress(path + search, 'session_expired') : '/';
     });
     setTokenRefreshedHandler((session) => dispatch(applyRefreshedToken(session)));
 
@@ -78,19 +82,21 @@ function AuthInitializer({ children }: { children: ReactNode }) {
   // After session check resolves: if unauthenticated on a protected route, redirect to home.
   // This handles expired/invalid sessions without an infinite navigation loop (public routes
   // render in place as unauthenticated).
+  // An expired session keeps the place and says so; a sign-out the person asked for, here or in another tab, does not.
   useEffect(() => {
     if (!isSessionLoading && !isSessionUnreachable && !isAuthenticated && isProtectedPath(pathname)) {
-      router.replace('/');
+      router.replace(hasExpired ? signInAddress(pathname + window.location.search, 'session_expired') : '/');
     }
-  }, [isSessionLoading, isSessionUnreachable, isAuthenticated, pathname, router]);
+  }, [isSessionLoading, isSessionUnreachable, isAuthenticated, hasExpired, pathname, router]);
 
   // Only hard-block rendering on protected routes — public pages render immediately
   // while the session check runs in the background.
   if (isSessionLoading && isProtectedPath(pathname) && !PAINTS_BEFORE_SESSION.test(pathname ?? '')) {
     return (
-      <div className="min-h-screen bg-[var(--briefing-bg)] flex items-center justify-center">
-        <div className="bars-loader"><i /><i /><i /><i /></div>
-      </div>
+      <main id="main" className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[var(--briefing-bg)]">
+        <div className="bars-loader" aria-hidden="true"><i /><i /><i /><i /></div>
+        <h1 role="status" className="text-[17px] text-[var(--ink-2)]">{t('common.loading')}</h1>
+      </main>
     );
   }
 

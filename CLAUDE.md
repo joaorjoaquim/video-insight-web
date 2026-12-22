@@ -125,7 +125,7 @@ src/
 │   │   ├── authApi.ts                  # signup, login, getProfile, getOAuthUrl, getCredits, redeemPromoCode, getReferralInfo
 │   │   ├── videoInsightApi.ts          # submitVideo, getVideos, getVideo, getVideoStatus
 │   │   └── hooks.ts                    # TanStack Query hooks: useVideos, useVideo, useVideoStatus, useSubmitVideo, useCredits, useRedeemPromoCode, useReferralInfo
-│   ├── auth/                           # session.ts (see Session), password-rules.ts, auth-error.ts (answer of the API → code), invite.ts (?ref=)
+│   ├── auth/                           # session.ts (see Session), next-path.ts (the place to return to, the list of private pages), password-rules.ts, auth-error.ts (answer of the API → code), invite.ts (?ref=)
 │   ├── credits/                        # video-price.ts, history.ts
 │   ├── i18n/
 │   │   ├── config.ts                   # Plain module (server-safe): Locale, DEFAULT_LOCALE ("pt-br"), LOCALE_TAG
@@ -314,6 +314,8 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 - `src/lib/auth/session.ts` is the only place that renews, opens or ends a session: one refresh per tab, in turn across tabs (`navigator.locks`), and an answer asked before somebody got in or out is dropped. Signing out shows at once and reaches the API on its own; until it does, `localStorage.sv_signed_out` keeps the next load from refreshing. Tabs tell each other by `BroadcastChannel`. Proved by `scripts/session-check.mjs` in the workspace, with the real API and a local Postgres
 - Only a 401 from the refresh signs the person out. No answer at all (API down, offline) shows `SessionUnreachable` on private pages
 - A logout clears the query cache
+- Back to the place after signing in (`src/lib/auth/next-path.ts`, T3.7): a private address asked for without a session cookie is sent by the middleware to `/?next=<path>`; `AuthDialog` keeps the place in `sessionStorage["sv_next"]` (30 minutes, read once), takes `next` out of the address and opens the sheet saying why; `LandingEffects` and the callback page go there after the sign-in. `safeNext` is an allow-list and the only barrier against an open redirect: private pages of this site, plain characters, nothing else. Its table is `scripts/next-path.test.mjs` in the workspace; the browser probe is `scripts/next-check.mjs`
+- An expired session is not a sign-out: `auth.hasExpired` is set when the API refuses a session this browser remembered, or a request in the middle of a visit, and the person goes to `/?next=<path>&error=session_expired` (the sheet says "Sua sessão expirou…"). A sign-out the person asked for, here or in another tab, goes to `/` with nothing
 
 ### Landing page
 - `src/app/page.tsx` is a static Server Component. Interface sentences go through `<Text k="…">`, which follows the language button; a section that reads the recorded result is a client component that calls `useExample()`

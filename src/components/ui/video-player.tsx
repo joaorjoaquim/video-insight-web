@@ -217,7 +217,7 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, VideoPlayerProps>(
             />
             {!ready && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black">
-                <span className="bars-loader [&_i]:bg-white!"><i /><i /><i /><i /></span>
+                <span className="bars-loader [&_i]:bg-white!" aria-hidden="true"><i /><i /><i /><i /></span>
               </div>
             )}
           </>

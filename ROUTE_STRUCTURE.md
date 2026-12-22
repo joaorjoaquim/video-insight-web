@@ -45,16 +45,13 @@ src/app/
 ### Middleware (`src/middleware.ts`)
 
 ```typescript
-// Protected routes that require authentication
-const PROTECTED_ROUTES = [
-  '/dashboard',
-  '/wallet', 
-  '/submissions',
-];
+// Protected routes that require authentication: one list for the whole app
+import { PRIVATE_PREFIXES } from './lib/auth/next-path';
+// ['/dashboard', '/wallet', '/submissions', '/account']
 
 // Security features
 - Token validation in cookies and headers
-- Redirects unauthenticated users to /
+- Redirects unauthenticated users to /?next=<the page they asked for>, so that signing in returns to it
 - Security headers (CSP, X-Frame-Options, etc.)
 - Smart redirects for trailing slashes and typos
 ```
@@ -200,7 +197,7 @@ className={cn(
 ### Private Routes
 1. Create folder in `src/app/(private)/new-route/`
 2. Add `page.tsx` in the folder
-3. Add route to `PROTECTED_ROUTES` in middleware
+3. Add route to `PRIVATE_PREFIXES` in `src/lib/auth/next-path.ts` (the middleware and the session check read it)
 4. Route will be accessible via `/new-route`
 
 ### Public Routes

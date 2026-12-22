@@ -28,6 +28,7 @@ const initialState: AuthState = {
   isLoading: false,
   isSessionLoading: true,
   isSessionUnreachable: false,
+  hasExpired: false,
   error: null,
 };
 
@@ -81,16 +82,22 @@ export const fetchProfile = createAsyncThunk(
   }
 );
 
-export const refreshSession = createAsyncThunk<Session, void, { rejectValue: SessionCheckError['reason'] }>(
+export const refreshSession = createAsyncThunk<
+  Session,
+  void,
+  { rejectValue: SessionCheckError['reason']; rejectedMeta: { remembered: boolean } }
+>(
   'auth/refreshSession',
   async (_, { rejectWithValue }) => {
+    // The API refuses with the same 401 somebody who never signed in and somebody whose session ended.
+    const remembered = hasSessionCookie();
     try {
       const session = await requestRefresh();
       setAxiosToken(session.accessToken);
       setSessionCookie();
       return session;
     } catch (error) {
-      return rejectWithValue(error instanceof SessionCheckError ? error.reason : 'unanswered');
+      return rejectWithValue(error instanceof SessionCheckError ? error.reason : 'unanswered', { remembered });
     }
   }
 );
@@ -127,6 +134,11 @@ const authSlice = createSlice({
       state.accessToken = action.payload.accessToken;
       state.isAuthenticated = true;
       state.isSessionUnreachable = false;
+      state.hasExpired = false;
+    },
+    /** A request was refused in the middle of a visit, and so was the refresh. */
+    sessionExpired: (state) => {
+      state.hasExpired = true;
     },
   },
   extraReducers: (builder) => {
@@ -140,6 +152,7 @@ const authSlice = createSlice({
         state.user = action.payload.user;
         state.accessToken = action.payload.accessToken;
         state.isAuthenticated = true;
+        state.hasExpired = false;
         state.isSessionUnreachable = false;
         state.isSessionLoading = false;
         state.error = null;
@@ -157,6 +170,7 @@ const authSlice = createSlice({
         state.user = action.payload.user;
         state.accessToken = action.payload.accessToken;
         state.isAuthenticated = true;
+        state.hasExpired = false;
         state.isSessionUnreachable = false;
         state.isSessionLoading = false;
         state.error = null;
@@ -168,12 +182,14 @@ const authSlice = createSlice({
       .addCase(fetchProfile.fulfilled, (state, action) => {
         state.user = action.payload;
         state.isAuthenticated = true;
+        state.hasExpired = false;
         state.isSessionUnreachable = false;
       })
       .addCase(refreshSession.fulfilled, (state, action) => {
         state.user = action.payload.user;
         state.accessToken = action.payload.accessToken;
         state.isAuthenticated = true;
+        state.hasExpired = false;
         state.isSessionUnreachable = false;
         state.isSessionLoading = false;
         state.error = null;
@@ -187,11 +203,12 @@ const authSlice = createSlice({
           state.user = null;
           state.accessToken = null;
           state.isAuthenticated = false;
+          if (action.meta.remembered) state.hasExpired = true;
           clearSessionCookie();
         }
       });
   },
 });
 
-export const { logout, clearError, applyRefreshedToken } = authSlice.actions;
+export const { logout, clearError, applyRefreshedToken, sessionExpired } = authSlice.actions;
 export default authSlice.reducer;
