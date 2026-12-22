@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { useSubmitVideo } from "../../lib/api/hooks";
+import { gotNoAnswer } from "../../lib/api/poll-trouble";
 import type { VideoSummary } from "../../lib/api/videoInsightApi";
 import { useI18n } from "../../lib/i18n";
 import { LOCALE_TAG } from "../../lib/i18n/config";
@@ -15,6 +16,7 @@ const REFUSALS: Record<string, TranslationKey> = {
 };
 
 function reasonOf(error: unknown): TranslationKey {
+  if (gotNoAnswer(error)) return "composer.error.noAnswer";
   const code = isAxiosError(error) ? error.response?.data?.code : undefined;
   return REFUSALS[code] ?? "composer.error.generic";
 }
@@ -33,6 +35,11 @@ export function useSubmission() {
 
   const submit = async (videoUrl: string, preview?: VideoPreview): Promise<VideoSummary | null> => {
     if (busy.current) return null;
+    // Read at the press, not at the failure: a request that left and then lost its connection may have arrived.
+    if (navigator.onLine === false) {
+      setError("composer.error.offline");
+      return null;
+    }
     busy.current = true;
     setError(null);
     try {

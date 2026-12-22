@@ -5,7 +5,7 @@ import { previewOf, useSettleVideo } from "../../lib/api/hooks";
 import type { VideoSummary } from "../../lib/api/videoInsightApi";
 import { useT } from "../../lib/i18n";
 import { cleanTitle } from "../../lib/utils/clean-title";
-import { STEPS, useProgress } from "./use-progress";
+import { STEPS, TROUBLE, useProgress } from "./use-progress";
 import { VideoThumbnail } from "./video-thumbnail";
 
 const SHOW_FULL_BAR_MS = 600;
@@ -20,7 +20,7 @@ interface ProcessingCardProps {
 export function ProcessingCard({ video, interval, onEnded }: ProcessingCardProps) {
   const t = useT();
   const settle = useSettleVideo();
-  const { data, progress, step, hasEnded, isSlow, lostTouch } = useProgress(video.id, video.createdAt, interval);
+  const { data, progress, step, hasEnded, isSlow, trouble } = useProgress(video.id, video.createdAt, interval);
 
   useEffect(() => {
     if (!hasEnded || !data) return;
@@ -38,6 +38,7 @@ export function ProcessingCard({ video, interval, onEnded }: ProcessingCardProps
   }, [hasEnded]);
 
   const title = cleanTitle(data?.title || video.title || previewOf(video.id)?.title) || t("video.untitled");
+  const happening = trouble ? t(TROUBLE[trouble]) : t(STEPS[step]);
 
   return (
     <li className="processing-card">
@@ -49,26 +50,30 @@ export function ProcessingCard({ video, interval, onEnded }: ProcessingCardProps
           </Link>
         </h3>
         <p className="mt-1 text-[13px] text-[var(--ink-3)]">
-          {lostTouch ? t("progress.lostTouch") : t(STEPS[step])}
-          {isSlow && !lostTouch && <span className="block">{t("progress.slow")}</span>}
+          {happening}
+          {isSlow && !trouble && <span className="block">{t("progress.slow")}</span>}
         </p>
       </div>
-      <span className="processing-percent" aria-hidden="true">
-        {progress}
-        <span className="text-[0.55em]">%</span>
-      </span>
-      <div
-        role="progressbar"
-        aria-label={title}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={progress}
-        className="processing-bar"
-      >
-        <i style={{ transform: `scaleX(${progress / 100})`, transitionDuration: hasEnded ? "var(--d-fast)" : `${interval}ms` }} />
-      </div>
+      {trouble !== "gone" && (
+        <>
+          <span className="processing-percent" aria-hidden="true">
+            {progress}
+            <span className="text-[0.55em]">%</span>
+          </span>
+          <div
+            role="progressbar"
+            aria-label={title}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
+            className="processing-bar"
+          >
+            <i style={{ transform: `scaleX(${progress / 100})`, transitionDuration: hasEnded ? "var(--d-fast)" : `${interval}ms` }} />
+          </div>
+        </>
+      )}
       <p role="status" className="sr-only">
-        {t(STEPS[step])}
+        {happening}
       </p>
     </li>
   );

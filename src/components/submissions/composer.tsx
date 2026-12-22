@@ -4,10 +4,13 @@ import Link from "next/link";
 import { useAppSelector } from "../../core/hooks";
 import { VIDEO_PRICE } from "../../lib/credits/video-price";
 import { useT } from "../../lib/i18n";
+import type { TranslationKey } from "../../lib/i18n/locales/en";
 import {
   extractYouTubeId,
   fetchVideoInfo,
-  normalizeUrl,
+  linkIn,
+  linkInPaste,
+  videoIdIn,
   youtubeThumbnail,
   youtubeUrl,
   type VideoInfo,
@@ -15,6 +18,13 @@ import {
 import type { Submission } from "./use-submission";
 
 const TYPING_PAUSE_MS = 300;
+
+// Only these are about what is in the field. For the others the link is fine and the field is not marked.
+const ABOUT_THE_LINK: TranslationKey[] = [
+  "composer.error.notLink",
+  "composer.error.notYoutube",
+  "composer.error.missing",
+];
 
 export function Composer({ submission }: { submission: Submission }) {
   const t = useT();
@@ -30,7 +40,7 @@ export function Composer({ submission }: { submission: Submission }) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => setVideoId(extractYouTubeId(text)), TYPING_PAUSE_MS);
+    const timer = setTimeout(() => setVideoId(videoIdIn(text)), TYPING_PAUSE_MS);
     return () => clearTimeout(timer);
   }, [text]);
 
@@ -54,8 +64,9 @@ export function Composer({ submission }: { submission: Submission }) {
   }, [error]);
 
   const problemWith = (value: string) => {
-    if (!normalizeUrl(value)) return "composer.error.notLink" as const;
-    if (!extractYouTubeId(value)) return "composer.error.notYoutube" as const;
+    const link = linkIn(value);
+    if (!link) return "composer.error.notLink" as const;
+    if (!extractYouTubeId(link)) return "composer.error.notYoutube" as const;
     return null;
   };
 
@@ -66,10 +77,21 @@ export function Composer({ submission }: { submission: Submission }) {
   };
 
   const onPaste = (event: ClipboardEvent<HTMLInputElement>) => {
+    // A forwarded message: the field takes its link alone. The clipboard is read, not the field, because a url field
+    // changes the line breaks of what is pasted and may glue the link to the next word.
+    const pasted = event.clipboardData?.getData("text/plain");
+    const link = pasted ? linkInPaste(pasted) : null;
+    if (link) {
+      event.preventDefault();
+      change(link);
+      setVideoId(videoIdIn(link));
+      return;
+    }
+
     const input = event.currentTarget;
     // After the browser has put the text in place.
     requestAnimationFrame(() => {
-      setVideoId(extractYouTubeId(input.value));
+      setVideoId(videoIdIn(input.value));
       setError(problemWith(input.value));
     });
   };
@@ -85,11 +107,11 @@ export function Composer({ submission }: { submission: Submission }) {
     if (!text.trim()) return inputRef.current?.focus();
     const problem = problemWith(text);
     if (problem) return setError(problem);
-    if (info?.state === "missing" && extractYouTubeId(text) === videoId) {
+    if (info?.state === "missing" && videoIdIn(text) === videoId) {
       return setError("composer.error.missing");
     }
 
-    const id = extractYouTubeId(text)!;
+    const id = videoIdIn(text)!;
     const title = info?.state === "found" && id === videoId ? info.title : undefined;
     const video = await submit(youtubeUrl(id), { title, thumbnail: youtubeThumbnail(id) });
     if (!video) return;
@@ -117,7 +139,7 @@ export function Composer({ submission }: { submission: Submission }) {
           onChange={(event) => change(event.target.value)}
           onPaste={onPaste}
           placeholder={t("composer.placeholder")}
-          aria-invalid={!!error}
+          aria-invalid={!!error && ABOUT_THE_LINK.includes(error)}
           aria-describedby="composer-message"
           className="composer-input"
         />

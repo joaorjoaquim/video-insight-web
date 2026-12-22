@@ -91,19 +91,24 @@ export interface VideoResponse {
   };
 }
 
+// An answer that never comes must not leave the person waiting, nor swallow the next request for the same thing.
+const ANSWER_LIMIT = { timeout: 20_000 };
+// The status route may wait on a transcript provider (up to 20 s) before it answers.
+const STATUS_LIMIT = { timeout: 30_000 };
+
 // API functions
 export const videoInsightApi = {
   // Submit a new video
   submitVideo: async (
     data: SubmitVideoRequest
   ): Promise<VideoSummary> => {
-    const response = await api.post(ENDPOINTS.VIDEOS, data);
+    const response = await api.post(ENDPOINTS.VIDEOS, data, ANSWER_LIMIT);
     return response.data;
   },
 
   // Get all videos
   getVideos: async (): Promise<VideosResponse> => {
-    const response = await api.get(ENDPOINTS.VIDEOS);
+    const response = await api.get(ENDPOINTS.VIDEOS, ANSWER_LIMIT);
     return response.data;
   },
 
@@ -115,7 +120,7 @@ export const videoInsightApi = {
 
   // Get video status (for polling)
   getVideoStatus: async (id: string): Promise<VideoStatusResponse> => {
-    const response = await api.get(ENDPOINTS.VIDEO_STATUS(id));
+    const response = await api.get(ENDPOINTS.VIDEO_STATUS(id), STATUS_LIMIT);
     return response.data;
   },
 

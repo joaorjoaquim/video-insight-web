@@ -1,6 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { isInProgress, useVideoStatus } from "../../lib/api/hooks";
+import type { PollTrouble } from "../../lib/api/poll-trouble";
+import { queryKeys } from "../../lib/api/videoInsightApi";
 import type { TranslationKey } from "../../lib/i18n/locales/en";
 
 const LONG_WAIT_MS = 90_000;
@@ -12,9 +15,22 @@ export const STEPS = {
 } satisfies Record<string, TranslationKey>;
 export type Step = keyof typeof STEPS;
 
+/** What is said in place of the step while the poll is in trouble. */
+export const TROUBLE = {
+  offline: "progress.lostTouch",
+  server: "progress.serverTrouble",
+  gone: "progress.gone",
+} satisfies Record<NonNullable<PollTrouble>, TranslationKey>;
+
 /** A video being processed, followed live, for its row on the dashboard and for its own page. */
 export function useProgress(id: number, createdAt: string, interval: number) {
-  const { data, lostTouch } = useVideoStatus(id, true, interval);
+  const queryClient = useQueryClient();
+  const { data, trouble } = useVideoStatus(id, true, interval);
+
+  // The list is the truth about what exists: it is asked once, and drops the card if the video is not there.
+  useEffect(() => {
+    if (trouble === "gone") void queryClient.invalidateQueries({ queryKey: queryKeys.videos });
+  }, [trouble, queryClient]);
 
   // Two polls may be answered out of order, and a bar that goes back reads as something gone wrong.
   const highest = useRef(0);
@@ -36,6 +52,6 @@ export function useProgress(id: number, createdAt: string, interval: number) {
     step,
     progress: data?.status === "completed" ? 100 : highest.current,
     isSlow,
-    lostTouch,
+    trouble,
   };
 }

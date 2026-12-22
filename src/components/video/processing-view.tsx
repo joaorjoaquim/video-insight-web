@@ -5,7 +5,7 @@ import type { VideoStatusResponse } from "../../lib/api/videoInsightApi";
 import { useT } from "../../lib/i18n";
 import { cleanTitle } from "../../lib/utils/clean-title";
 import type { Submission } from "../../types/submission";
-import { STEPS, useProgress } from "../submissions/use-progress";
+import { STEPS, TROUBLE, useProgress } from "../submissions/use-progress";
 import { VideoThumbnail } from "../submissions/video-thumbnail";
 
 const POLL_MS = 2000;
@@ -15,14 +15,21 @@ interface ProcessingViewProps {
   video: Submission;
   onFailed: (status: VideoStatusResponse) => void;
   onLost: () => void;
+  /** The API says this video is not there, or not of this account. */
+  onGone: () => void;
 }
 
 /** The whole page while the video is processed: what is done, what is happening and how far it is. */
-export function ProcessingView({ video, onFailed, onLost }: ProcessingViewProps) {
+export function ProcessingView({ video, onFailed, onLost, onGone }: ProcessingViewProps) {
   const t = useT();
   const settle = useSettleVideo();
   const id = Number(video.id);
-  const { data, progress, step, hasEnded, isSlow, lostTouch } = useProgress(id, video.createdAt, POLL_MS);
+  const { data, progress, step, hasEnded, isSlow, trouble } = useProgress(id, video.createdAt, POLL_MS);
+
+  useEffect(() => {
+    if (trouble === "gone") onGone();
+    // Only the moment it is known matters: the callback is new on every render.
+  }, [trouble]);
 
   useEffect(() => {
     if (!hasEnded || !data) return;
@@ -75,10 +82,10 @@ export function ProcessingView({ video, onFailed, onLost }: ProcessingViewProps)
           ))}
         </ol>
         <p className="mt-6 text-[15px] leading-relaxed text-[var(--ink-2)]">
-          {lostTouch ? t("progress.lostTouch") : isSlow ? `${t("progress.slow")}. ${t("list.closeTab")}` : t("list.closeTab")}
+          {trouble ? t(TROUBLE[trouble]) : isSlow ? `${t("progress.slow")}. ${t("list.closeTab")}` : t("list.closeTab")}
         </p>
         <p role="status" className="sr-only">
-          {t(STEPS[step])}
+          {trouble ? t(TROUBLE[trouble]) : t(STEPS[step])}
         </p>
       </div>
     </section>

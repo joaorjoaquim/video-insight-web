@@ -21,6 +21,7 @@ export default function VideoPage() {
   const { data: video, error, refetch } = useVideo(id);
   const [failed, setFailed] = useState<VideoStatusResponse | null>(null);
   const [isLost, setIsLost] = useState(false);
+  const [isGone, setIsGone] = useState(false);
 
   // The list already has the title of the video that was just opened.
   const listed = useQueryClient()
@@ -36,7 +37,7 @@ export default function VideoPage() {
 
   const content = () => {
     const status = isAxiosError(error) ? error.response?.status : undefined;
-    if (!VIDEO_ID.test(id) || status === 403 || status === 404) {
+    if (!VIDEO_ID.test(id) || status === 403 || status === 404 || isGone) {
       return <Message title={t("video.notFound")} text={t("video.notFound.text")} />;
     }
     if (isLost || (error && !video && !(error instanceof NoSessionError))) {
@@ -51,7 +52,14 @@ export default function VideoPage() {
     if (!video) return <Skeleton title={title} />;
     if (failed || video.status === "failed") return <FailedView video={{ ...video, ...failed }} />;
     if (video.status !== "completed") {
-      return <ProcessingView video={video} onFailed={setFailed} onLost={() => setIsLost(true)} />;
+      return (
+        <ProcessingView
+          video={video}
+          onFailed={setFailed}
+          onLost={() => setIsLost(true)}
+          onGone={() => setIsGone(true)}
+        />
+      );
     }
     return <FinishedView key={video.id} video={video} />;
   };

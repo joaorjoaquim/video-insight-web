@@ -12,6 +12,7 @@ import {
   type VideoSummary,
 } from "./videoInsightApi";
 import { getCredits } from "./authApi";
+import { afterAnswer, afterFailure, CALM, gotNoAnswer, pollEvery, troubleOf } from "./poll-trouble";
 
 const FINISHED_VIDEO_STALE_MS = 5 * 60 * 1000;
 
@@ -30,9 +31,19 @@ export const useSubmitVideo = () => {
   const queryClient = useQueryClient();
   const dispatch = useAppDispatch();
 
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.videos });
+    queryClient.invalidateQueries({ queryKey: ["credits"] });
+    dispatch(fetchProfile());
+  };
+
   return useMutation({
     mutationFn: ({ videoUrl, language }: SubmitVideoVariables) =>
       videoInsightApi.submitVideo({ videoUrl, language }),
+    // One request per press: a repeat behind the person's back may charge twice. And never parked for later:
+    // without a connection it fails now, instead of leaving when the person has given up.
+    retry: false,
+    networkMode: "always",
     onSuccess: (video, { title, thumbnail }) => {
       previews.set(String(video.id), { title, thumbnail });
       // The same link sent twice comes back as the same video.
@@ -40,9 +51,11 @@ export const useSubmitVideo = () => {
         ...old,
         videos: [video, ...(old?.videos ?? []).filter((other) => String(other.id) !== String(video.id))],
       }));
-      queryClient.invalidateQueries({ queryKey: queryKeys.videos });
-      queryClient.invalidateQueries({ queryKey: ["credits"] });
-      dispatch(fetchProfile());
+      refresh();
+    },
+    onError: (error) => {
+      // The request may have reached the API and created the video; a refusal that was answered did not.
+      if (gotNoAnswer(error)) refresh();
     },
   });
 };
@@ -98,27 +111,35 @@ export const useShareLink = (id: string) => {
 
 /**
  * Follows a video in progress. Asks every `interval` ms with the tab visible, not at all while it is hidden, and at
- * once when it comes back. `lostTouch` is true after three failed answers in a row.
+ * once when it comes back. `trouble` says what three failed answers in a row were (the browser offline, or the server),
+ * and "gone" from the first 403 or 404, which ends the asking. The rule is in `poll-trouble.ts`.
  */
 export const useVideoStatus = (id: number, enabled: boolean, interval: number) => {
+  const [poll, setPoll] = useState(CALM);
+
   const query = useQuery({
     queryKey: queryKeys.videoStatus(String(id)),
     queryFn: () => videoInsightApi.getVideoStatus(String(id)),
-    enabled,
+    enabled: enabled && !poll.isGone,
     retry: false,
     staleTime: 0,
-    refetchInterval: ({ state }) => (state.data && !isInProgress(state.data.status) ? false : interval),
+    // Without a connection each try fails and is counted, instead of waiting in silence.
+    networkMode: "always",
+    refetchInterval: ({ state }) =>
+      state.data && !isInProgress(state.data.status) ? false : pollEvery(poll, interval),
     refetchOnWindowFocus: "always",
   });
 
-  const { errorUpdateCount, dataUpdatedAt } = query;
-  const [failures, setFailures] = useState(0);
-  useEffect(() => setFailures(0), [dataUpdatedAt]);
+  const { errorUpdateCount, dataUpdatedAt, error } = query;
+  useEffect(() => setPoll(afterAnswer), [dataUpdatedAt]);
   useEffect(() => {
-    if (errorUpdateCount > 0) setFailures((count) => count + 1);
+    if (errorUpdateCount === 0) return;
+    const isOnline = navigator.onLine !== false;
+    setPoll((state) => afterFailure(state, error, isOnline));
+    // Counted once per failed answer, with the error of that answer.
   }, [errorUpdateCount]);
 
-  return { data: query.data, lostTouch: failures >= 3 };
+  return { data: query.data, trouble: troubleOf(poll) };
 };
 
 /**

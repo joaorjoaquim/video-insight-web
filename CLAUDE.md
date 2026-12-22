@@ -65,13 +65,13 @@ src/
 │   │   ├── missing-page.tsx, broken-page.tsx   # What not-found.tsx, and error.tsx and global-error.tsx, show
 │   │   └── brand.tsx                   # Mark and name
 │   ├── submissions/
-│   │   ├── composer.tsx                # Link field: preview, price, every refusal in its own words
-│   │   ├── use-submission.ts           # One submission at a time, refusal code → message
+│   │   ├── composer.tsx                # Link field: takes the link out of a pasted or typed text, preview, price, every refusal in its own words (aria-invalid only when it is about the link)
+│   │   ├── use-submission.ts           # One submission at a time, one request per press; offline says so and sends nothing; no answer in 20 s → "look first"; refusal code → message
 │   │   ├── submission-list.tsx         # In progress, then the shelf; toolbar from 7 videos on; states
 │   │   ├── processing-card.tsx         # A video followed live: step, percentage, what went wrong
 │   │   ├── submission-card.tsx         # FinishedCard and FailedCard (reason and retry by failureCode)
 │   │   ├── video-thumbnail.tsx         # Picture from the link, duration badge
-│   │   ├── use-progress.ts             # A video followed live, for its row and for its page
+│   │   ├── use-progress.ts             # A video followed live, for its row and for its page; TROUBLE: the sentence of each trouble of the poll
 │   │   └── failures.ts                 # failureCode → reason and whether retrying helps
 │   ├── credits/                        # The credits page: history.tsx, redeem-code.tsx, invite.tsx
 │   ├── video/                          # A video's page
@@ -124,7 +124,8 @@ src/
 │   │   ├── axios.ts                    # Axios instance: waits for the session, adds the token, renews it once on a 401
 │   │   ├── authApi.ts                  # signup, login, getProfile, getOAuthUrl, getCredits, redeemPromoCode, getReferralInfo
 │   │   ├── videoInsightApi.ts          # submitVideo, getVideos, getVideo, getVideoStatus
-│   │   └── hooks.ts                    # TanStack Query hooks: useVideos, useVideo, useVideoStatus, useSubmitVideo, useCredits, useRedeemPromoCode, useReferralInfo
+│   │   ├── poll-trouble.ts             # Pure rule of a failed status poll: offline only with the browser offline, server otherwise (slower after three), gone at a 403/404. Table: scripts/poll-trouble.test.mjs in the workspace
+│   │   └── hooks.ts                    # TanStack Query hooks: useVideos, useVideo, useVideoStatus (returns `trouble`), useSubmitVideo (never repeated, never parked offline), useCredits, useRedeemPromoCode, useReferralInfo
 │   ├── auth/                           # session.ts (see Session), next-path.ts (the place to return to, the list of private pages), password-rules.ts, auth-error.ts (answer of the API → code), invite.ts (?ref=)
 │   ├── credits/                        # video-price.ts, history.ts
 │   ├── i18n/
@@ -137,7 +138,7 @@ src/
 │   │       └── pt-br.ts               # Portuguese (Brazil) translations
 │   └── utils/
 │       ├── date-formatter.ts           # formatSubmissionDate(iso, locale) → "24 de nov. de 2026" / "Nov 24, 2026"
-│       ├── youtube.ts                  # Link → id (same rules as the API), picture, oEmbed
+│       ├── youtube.ts                  # Link → id (same rules as the API), picture, oEmbed; linkIn, videoIdIn, linkInPaste: the link inside a text (table: scripts/link-in.test.mjs in the workspace)
 │       ├── clean-title.ts, search-text.ts, sticky-top.ts
 │
 └── types/
@@ -300,7 +301,7 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 
 ## Data Flow: Video Submission
 
-1. Paste: the id comes out of the link at once (`extractYouTubeId`) and shows its picture; the title follows from oEmbed. Nothing of this blocks sending
+1. Paste: the id comes out of the link at once (`videoIdIn`; a pasted message is replaced by its YouTube link, `linkInPaste`) and shows its picture; the title follows from oEmbed. Nothing of this blocks sending
 2. `useSubmission().submit()` → `POST /video`. A refusal carries a `code`, and each code has a sentence (`composer.error.*`)
 3. The answer goes to the top of `["videos"]` (the same link twice is the same video) and `ProcessingCard` follows `/video/:id/status`
 4. On the end, `useSettleVideo` moves it to the shelf and fetches the finished video, so that it opens already loaded; a failure refreshes the balance

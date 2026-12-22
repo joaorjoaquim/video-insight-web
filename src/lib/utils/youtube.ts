@@ -37,6 +37,52 @@ export function extractYouTubeId(text: string | undefined): string | null {
   return id && VIDEO_ID.test(id) ? id : null;
 }
 
+// An address with its scheme anywhere, also glued to the word before it; a YouTube one without the scheme only at the
+// start of a word. No lookbehind: Safari before 16.4 cannot parse one, and this file would not load.
+const LINKS =
+  /https?:\/\/[^\s<>"'“”‘’«»]+|(^|[^\w.@/-])((?:(?:www|m|music)\.)?youtube\.com\/[^\s<>"'“”‘’«»]+|youtu\.be\/[^\s<>"'“”‘’«»]+)/gi;
+const ENDS_A_LINK = /[A-Za-z\d_\-/=&%#+]/;
+
+// A loop from the end: an expression ending in `+$` goes back over the run from every position, and a link followed
+// by 100,000 dots took seconds.
+function withoutTail(link: string): string {
+  let end = link.length;
+  while (end > 0 && !ENDS_A_LINK.test(link[end - 1])) end--;
+  return link.slice(0, end);
+}
+
+/** The link a typed or pasted text carries: a YouTube video if it has one, else the first address, else null. */
+export function linkIn(text: string): string | null {
+  const whole = text.trim();
+  if (normalizeUrl(whole) && extractYouTubeId(whole)) return whole;
+
+  const candidates: string[] = [];
+  for (const match of whole.matchAll(LINKS)) {
+    const candidate = withoutTail(match[2] ?? match[0]);
+    if (normalizeUrl(candidate)) candidates.push(candidate);
+  }
+  const video = candidates.find((candidate) => extractYouTubeId(candidate));
+  if (video) return video;
+  return normalizeUrl(whole) ? whole : candidates[0] ?? null;
+}
+
+export function videoIdIn(text: string): string | null {
+  return extractYouTubeId(linkIn(text) ?? undefined);
+}
+
+/**
+ * The YouTube link the field should take in place of a pasted text, or null to leave the paste to the browser (a
+ * plain link, or no video in it). A link a chat app broke across lines is put back together.
+ */
+export function linkInPaste(pasted: string): string | null {
+  const asIs = linkIn(pasted);
+  if (asIs && extractYouTubeId(asIs)) return asIs === pasted.trim() ? null : asIs;
+
+  // Tried second: taking the breaks out of a whole message glues its link to the next word.
+  const joined = linkIn(pasted.replace(/[\r\n]+/g, ""));
+  return joined && extractYouTubeId(joined) ? joined : null;
+}
+
 /** The plain address, without the playlist, time and tracking that come along with a pasted one. */
 export const youtubeUrl = (videoId: string) => `https://www.youtube.com/watch?v=${videoId}`;
 
