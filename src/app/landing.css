@@ -231,9 +231,10 @@
 .landing-narrow > * { max-width: 46rem; margin-inline: auto; }
 
 /* ─── The map ───
-   Both drawings are in the HTML and the section's own width shows one. The live map takes the room of the one it
-   replaces. 1126 px is where the whole map is still readable; below it, live or not, the map is a column narrower
-   than the 720 px from which the live one would hold the finger. */
+   Both drawings are in the HTML and the section's own width shows one. The live map takes the place of the one it
+   replaces (on a 320 px phone it is narrower: the drawing has no side margin there). 1126 px is where the whole map
+   is still readable; below it, live or not, the map is a column narrower than the 720 px from which the live one
+   would hold the finger. */
 .landing-map { container: landing-map / inline-size; margin-top: 28px; }
 .landing-map-still { display: grid; gap: 20px; }
 .landing-map-still .map-controls { margin-top: -4px; }
@@ -250,10 +251,9 @@
 .map-drawing-world { position: relative; height: calc(var(--map-h) * 1px); margin: 16px; }
 .map-drawing[data-mode="trunk"] .map-time::after { content: ''; position: absolute; inset: -10px -8px; }
 .landing-map .mm-stage { min-height: var(--drawing-h); }
-/* A 320 px phone: the central idea keeps its four lines. */
-@container landing-map (max-width: 311px) {
-  .map-drawing .mm-center { padding-inline: 16px; }
-  .map-drawing .mm-center > .mm-text { font-size: 21px; }
+/* Under 320 px of column the narrow drawing takes all of it: the 288 px it was laid out for. */
+@container landing-map (max-width: 319px) {
+  .map-drawing[data-mode="trunk"] .map-drawing-world { margin-inline: 0; }
 }
 @container landing-map (min-width: 1126px) {
   .landing-map-still,

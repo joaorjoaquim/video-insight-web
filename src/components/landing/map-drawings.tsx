@@ -5,8 +5,8 @@ import { buildLinks, layoutMap, type MapMode, type MapNode } from "../insights/i
 import { MapTime } from "./play-time";
 import { Text } from "./text";
 
-// The narrow map is laid out for this width and its nodes stretch to the room there is. On a 320 px phone there is a
-// little less, which the slack of the layout's line lengths covers (landing-check looks for cut labels there).
+// The narrow map is laid out for this width and its nodes stretch to the room there is. A 320 px phone has exactly
+// this much once the drawing gives up its side margin (landing.css).
 const NARROW_WIDTH = 288;
 
 interface MapDrawingsProps {

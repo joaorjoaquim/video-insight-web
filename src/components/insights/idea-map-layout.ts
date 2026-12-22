@@ -16,7 +16,7 @@ export interface MapNode extends Box {
   part: number;
   point: number;
   lines: number;
-  /** The label is longer than the node can show; the full text goes in its title. */
+  /** The label asks for more lines than the node may have; the full text goes in its title. */
   clamped: boolean;
   side: 1 | -1;
 }
@@ -34,47 +34,92 @@ export interface MapLink {
   d: string;
 }
 
-// Node sizes come from the text length, never from the DOM: a label gets the lines its length needs
-// (conservative characters per line) and CSS clamps it to that many, so nodes can never overlap.
-const linesFor = (chars: number, perLine: number, max: number) =>
-  Math.min(max, Math.max(1, Math.ceil(chars / Math.max(1, perLine))));
-
 const CENTER_LINE = 28;
 const CENTER_CHROME = 64;
 const BRANCH_LINE = 26;
 const LEAF_LINE = 20;
-// A time takes the room of about nine characters of the label beside it.
+// A point's text is 15 px: 7.8 px a character, on the safe side.
+const LEAF_CHAR = 7.8;
 const TIME_CHARS = 9;
+// A time stands beside its point on every line: its own width and the gap, under an hour and from an hour on.
+const TIME_ROOM = 58;
+const HOUR_TIME_ROOM = 70;
 const TIME_ROW = 26;
 const LEAF_GAP = 8;
 
+// Capitals are wider than the characters per line assume. Acronyms and Roman numerals are short and keep their length.
+const CAPITALS_FROM = 5;
+const CAPITALS_WEIGHT = 1.4;
+
+const sizeOf = (word: string) =>
+  word.length >= CAPITALS_FROM && word === word.toUpperCase() && word !== word.toLowerCase()
+    ? Math.ceil(word.length * CAPITALS_WEIGHT)
+    : word.length;
+
+/** Lines a label takes breaking between words, as a browser does; a word longer than a line breaks anywhere. */
+function linesByWords(label: string, perLine: number): number {
+  const room = Math.max(1, perLine);
+  let lines = 1;
+  let used = 0;
+  // A non-breaking space is not in the list: the browser does not break there either.
+  for (const word of label.split(/[ \t\n\r]+/)) {
+    if (!word) continue;
+    const size = sizeOf(word);
+    if (used > 0 && used + 1 + size <= room) {
+      used += 1 + size;
+      continue;
+    }
+    if (used > 0) lines += 1;
+    lines += Math.ceil(size / room) - 1;
+    used = size % room || room;
+  }
+  return lines;
+}
+
+interface Fit {
+  lines: number;
+  clamped: boolean;
+}
+
+// Node sizes come from the text, never from the DOM: a label gets the lines its words need at a conservative number
+// of characters per line, and CSS clamps it to that many, so nodes can never overlap. The count by characters is the
+// floor: it is what every map was drawn with before lines were counted by words.
+function fit(label: string, perLine: number, max: number, wordsPerLine = perLine, extraChars = 0): Fit {
+  const byChars = Math.ceil((label.length + extraChars) / Math.max(1, perLine));
+  const needed = Math.max(1, byChars, linesByWords(label, wordsPerLine));
+  return { lines: Math.min(max, needed), clamped: needed > max };
+}
+
 const centerNode = (label: string, x: number, y: number, w: number, perLine: number): MapNode => {
-  const lines = linesFor(label.length, perLine, 5);
-  return { id: "c", kind: "center", part: -1, point: -1, x, y, w, h: lines * CENTER_LINE + CENTER_CHROME, lines, clamped: label.length > perLine * 5, side: 1 };
+  const { lines, clamped } = fit(label, perLine, 6);
+  return { id: "c", kind: "center", part: -1, point: -1, x, y, w, h: lines * CENTER_LINE + CENTER_CHROME, lines, clamped, side: 1 };
 };
 
 interface Block {
   index: number;
-  branchLines: number;
+  branch: Fit;
   branchH: number;
   timed: boolean;
-  leaves: Array<{ lines: number; h: number; clamped: boolean }>;
+  leaves: Array<Fit & { h: number }>;
   stackH: number;
 }
 
-function blockFor(part: IdeaPart, index: number, isOpen: boolean, branchPerLine: number, leafPerLine: number, minBranchH: number): Block {
-  const branchLines = linesFor(part.label.length, branchPerLine, 4);
+function blockFor(part: IdeaPart, index: number, isOpen: boolean, branchPerLine: number, leafWidth: number, minBranchH: number): Block {
+  const branch = fit(part.label, branchPerLine, 4);
+  const leafPerLine = Math.floor(leafWidth / LEAF_CHAR);
   const leaves = isOpen
     ? part.points.map((point) => {
-        const chars = point.label.length + (point.startSeconds !== undefined ? TIME_CHARS : 0);
-        const lines = linesFor(chars, leafPerLine, 3);
-        return { lines, h: lines * LEAF_LINE + 12, clamped: chars > leafPerLine * 3 };
+        const timeRoom = point.startSeconds === undefined ? 0 : point.startSeconds >= 3600 ? HOUR_TIME_ROOM : TIME_ROOM;
+        const leaf = timeRoom
+          ? fit(point.label, leafPerLine, 3, Math.floor((leafWidth - timeRoom) / LEAF_CHAR), TIME_CHARS)
+          : fit(point.label, leafPerLine, 3);
+        return { ...leaf, h: leaf.lines * LEAF_LINE + 12 };
       })
     : [];
   return {
     index,
-    branchLines,
-    branchH: Math.max(minBranchH, branchLines * BRANCH_LINE + 12),
+    branch,
+    branchH: Math.max(minBranchH, branch.lines * BRANCH_LINE + 12),
     timed: part.startSeconds !== undefined,
     leaves,
     stackH: leaves.reduce((sum, leaf) => sum + leaf.h, 0) + LEAF_GAP * Math.max(0, leaves.length - 1),
@@ -88,7 +133,6 @@ function layoutSides(center: string, parts: IdeaPart[], open: ReadonlySet<number
   const BRANCH_X = CENTER_W / 2 + 56;
   const LEAF_X = BRANCH_X + BRANCH_W + 36;
   const BRANCH_PER_LINE = 20;
-  const LEAF_PER_LINE = 32;
 
   const root = centerNode(center, -CENTER_W / 2, 0, CENTER_W, 24);
   root.y = -root.h / 2;
@@ -101,15 +145,14 @@ function layoutSides(center: string, parts: IdeaPart[], open: ReadonlySet<number
   const sides: Array<[1 | -1, number[]]> = [[1, indexes.slice(0, rightCount)], [-1, indexes.slice(rightCount).reverse()]];
 
   for (const [side, list] of sides) {
-    const blocks = list.map((index) => blockFor(parts[index], index, open.has(index), BRANCH_PER_LINE, LEAF_PER_LINE, 0));
+    const blocks = list.map((index) => blockFor(parts[index], index, open.has(index), BRANCH_PER_LINE, LEAF_W, 0));
     const heights = blocks.map((block) => Math.max(block.branchH + (block.timed ? TIME_ROW : 0), block.stackH));
     let y = -(heights.reduce((sum, h) => sum + h, 0) + gap * Math.max(0, blocks.length - 1)) / 2;
     blocks.forEach((block, position) => {
       const middle = y + heights[position] / 2;
       const branchX = side > 0 ? BRANCH_X : -BRANCH_X - BRANCH_W;
       const branchY = middle - (block.branchH + (block.timed ? TIME_ROW : 0)) / 2;
-      const label = parts[block.index].label;
-      nodes.push({ id: `b${block.index}`, kind: "branch", part: block.index, point: -1, x: branchX, y: branchY, w: BRANCH_W, h: block.branchH, lines: block.branchLines, clamped: label.length > BRANCH_PER_LINE * 4, side });
+      nodes.push({ id: `b${block.index}`, kind: "branch", part: block.index, point: -1, x: branchX, y: branchY, w: BRANCH_W, h: block.branchH, lines: block.branch.lines, clamped: block.branch.clamped, side });
       if (block.timed) {
         nodes.push({ id: `t${block.index}`, kind: "time", part: block.index, point: -1, x: side > 0 ? branchX + 26 : branchX + BRANCH_W - 26 - 120, y: branchY + block.branchH + 2, w: 120, h: 24, lines: 1, clamped: false, side });
       }
@@ -131,15 +174,14 @@ function layoutTrunk(center: string, parts: IdeaPart[], open: ReadonlySet<number
   const ROW_GAP = 14;
   const TIME_SPACE = 44;
   const branchPerLine = Math.floor((width - 78) / 9);
-  const leafPerLine = Math.floor((width - LEAF_X) / 7.8);
 
   const root = centerNode(center, 0, 0, width, Math.floor((width - 40) / 9.3));
   const nodes: MapNode[] = [root];
   let y = root.h + 20;
   parts.forEach((part, index) => {
     // 44 px tall at least: on a phone every branch is a touch target.
-    const block = blockFor(part, index, open.has(index), branchPerLine, leafPerLine, 44);
-    nodes.push({ id: `b${index}`, kind: "branch", part: index, point: -1, x: BRANCH_X, y, w: width - BRANCH_X, h: block.branchH, lines: block.branchLines, clamped: part.label.length > branchPerLine * 4, side: 1 });
+    const block = blockFor(part, index, open.has(index), branchPerLine, width - LEAF_X, 44);
+    nodes.push({ id: `b${index}`, kind: "branch", part: index, point: -1, x: BRANCH_X, y, w: width - BRANCH_X, h: block.branchH, lines: block.branch.lines, clamped: block.branch.clamped, side: 1 });
     y += block.branchH;
     if (block.timed) {
       nodes.push({ id: `t${index}`, kind: "time", part: index, point: -1, x: LEAF_X, y: y + 10, w: width - LEAF_X, h: 24, lines: 1, clamped: false, side: 1 });
