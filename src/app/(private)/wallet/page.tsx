@@ -8,7 +8,6 @@ import { VIDEO_PRICE } from "../../../lib/credits/video-price";
 import { useAppSelector } from "../../../core/hooks";
 import { usePageTitle } from "../../../hooks/use-page-title";
 import { useI18n, useT } from "../../../lib/i18n";
-import { REPO_URL } from "../../../lib/links";
 import { nextRestore } from "../../../lib/utils/next-restore";
 
 // The balance everybody goes back to once a week (WEEKLY_CREDIT_FLOOR in the API).
@@ -58,11 +57,6 @@ export default function CreditsPage() {
             </Block>
             <Block title={t("credits.code")}>
               <RedeemCode />
-            </Block>
-            <Block title={t("credits.open")} text={t("credits.open.text")}>
-              <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="quiet-button -ml-2.5 inline-flex items-center">
-                {t("credits.open.link")}
-              </a>
             </Block>
           </div>
         </div>

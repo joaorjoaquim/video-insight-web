@@ -3,13 +3,11 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import {
   CreditCardIcon,
-  Github01Icon,
   Logout01Icon,
   UserCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useT } from "../../lib/i18n";
-import { REPO_URL } from "../../lib/links";
 import type { User } from "../../types/auth";
 import { UserAvatar } from "../ui/user-avatar";
 
@@ -125,18 +123,6 @@ export function AccountMenu({ user, onLogout }: AccountMenuProps) {
               <HugeiconsIcon icon={UserCircleIcon} size={16} aria-hidden="true" />
               {t("nav.account")}
             </Link>
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              role="menuitem"
-              tabIndex={-1}
-              className="account-menu-item"
-              onClick={() => setOpen(false)}
-            >
-              <HugeiconsIcon icon={Github01Icon} size={16} aria-hidden="true" />
-              {t("nav.github")}
-            </a>
             <button
               type="button"
               role="menuitem"

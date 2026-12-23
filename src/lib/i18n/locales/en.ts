@@ -5,7 +5,6 @@ export const en = {
   // Nav
   'nav.dashboard': 'Dashboard',
   'nav.wallet': 'Credits',
-  'nav.github': 'GitHub',
   'nav.signIn': 'Sign in',
   'nav.logout': 'Sign out',
   'nav.openMenu': 'Open menu',
@@ -72,7 +71,6 @@ export const en = {
   'landing.questions.privacy.a': "Only you, unless you create a public link to a summary. To transcribe and summarize, the video goes through AI services from Google and sometimes OpenAI. A video can't be deleted from the site yet.",
 
   'landing.last.title': 'Got a video waiting?',
-  'landing.foot.license': 'Open source (MIT)',
 
   // Validation
   'validation.url': 'Please enter a valid video URL.',
@@ -310,9 +308,6 @@ export const en = {
   'credits.code.used': "You've already used that code.",
   'credits.code.tooMany': 'Too many tries. Try again in an hour.',
   'credits.code.failed': "Couldn't redeem it right now. Try again.",
-  'credits.open': 'Made by one person',
-  'credits.open.text': 'The code is open. If it helped you, a star on GitHub helps others find it.',
-  'credits.open.link': 'See it on GitHub',
 
   // Missing page and errors
   'notFound.title': "This page doesn't exist",

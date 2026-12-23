@@ -4,14 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CreditCardIcon,
-  Github01Icon,
   DashboardSquare01Icon,
   Logout01Icon,
   UserCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useT } from "../../lib/i18n";
-import { REPO_URL } from "../../lib/links";
 import type { User } from "../../types/auth";
 import { Sheet } from "../ui/sheet";
 import { UserAvatar } from "../ui/user-avatar";
@@ -84,10 +82,6 @@ export default function MobileMenu({
           <HugeiconsIcon icon={UserCircleIcon} size={20} aria-hidden="true" />
           {t("nav.account")}
         </Link>
-        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="menu-row" onClick={close}>
-          <HugeiconsIcon icon={Github01Icon} size={20} aria-hidden="true" />
-          {t("nav.github")}
-        </a>
       </nav>
 
       <div className="mt-3 flex items-center gap-2">

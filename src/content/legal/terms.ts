@@ -8,7 +8,7 @@ export const terms: LegalText = {
     title: "Termos de uso",
     description: "O que é o SummaryVideos, quem pode usar, o que pode e o que não pode, créditos e limites.",
     sections: [
-      { title: "O que é", text: `Você cola o link de um vídeo público do YouTube e recebe um resumo feito por inteligência artificial. É um projeto pessoal de ${name}, gratuito e de código aberto.` },
+      { title: "O que é", text: `Você cola o link de um vídeo público do YouTube e recebe um resumo feito por inteligência artificial. É um projeto pessoal de ${name}, gratuito.` },
       { title: "Quem pode usar", text: "Pessoas com 18 anos ou mais, com uma conta cada. Por exigência de um fornecedor, o serviço não se destina a quem está no Espaço Econômico Europeu, no Reino Unido ou na Suíça." },
       { title: "Pode e não pode", text: "Pode usar os resumos para estudar, trabalhar e compartilhar, citando o vídeo. Não pode criar contas para ganhar créditos ou furar limites; usar robôs para enviar vídeos; tentar entrar em contas ou dados de outras pessoas; enviar conteúdo ilegal; vender o acesso; publicar como seu o conteúdo de outra pessoa. Contas que fizerem isso podem ser encerradas." },
       { title: "Créditos", text: "São um limite de uso, não dinheiro: não se compram, não se vendem e não viram reembolso. Os limites podem mudar." },
@@ -22,7 +22,7 @@ export const terms: LegalText = {
     title: "Terms of use",
     description: "What SummaryVideos is, who can use it, what you may and may not do, credits and limits.",
     sections: [
-      { title: "What it is", text: `You paste the link of a public YouTube video and get a summary made by artificial intelligence. It is a personal project by ${name}, free and open source.` },
+      { title: "What it is", text: `You paste the link of a public YouTube video and get a summary made by artificial intelligence. It is a personal project by ${name}, free of charge.` },
       { title: "Who can use it", text: "People aged 18 or over, one account each. Because of a supplier's rules, the service is not meant for people in the European Economic Area, the United Kingdom or Switzerland." },
       { title: "What you may and may not do", text: "You may use the summaries to study, work and share, crediting the video. You may not create accounts to earn credits or get around limits; use robots to send videos; try to reach other people's accounts or data; send illegal content; sell access; publish someone else's content as yours. Accounts that do so may be closed." },
       { title: "Credits", text: "They are a usage limit, not money: they can't be bought, sold or refunded in cash. The limits may change." },

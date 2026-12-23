@@ -5,7 +5,6 @@ export const ptBr = {
   // Nav
   'nav.dashboard': 'Painel',
   'nav.wallet': 'Créditos',
-  'nav.github': 'GitHub',
   'nav.signIn': 'Entrar',
   'nav.logout': 'Sair',
   'nav.openMenu': 'Abrir menu',
@@ -72,7 +71,6 @@ export const ptBr = {
   'landing.questions.privacy.a': 'Só você, a menos que crie um link público de um resumo. Para transcrever e resumir, o vídeo passa por serviços de IA do Google e, às vezes, da OpenAI. Ainda não dá para apagar um vídeo pelo site.',
 
   'landing.last.title': 'Tem um vídeo esperando?',
-  'landing.foot.license': 'Código aberto (MIT)',
 
   // Validation
   'validation.url': 'Insira um URL de vídeo válido.',
@@ -310,9 +308,6 @@ export const ptBr = {
   'credits.code.used': 'Você já usou esse código.',
   'credits.code.tooMany': 'Muitas tentativas. Tente de novo em uma hora.',
   'credits.code.failed': 'Não deu para resgatar agora. Tente de novo.',
-  'credits.open': 'Feito por uma pessoa',
-  'credits.open.text': 'O código é aberto. Se te ajudou, uma estrela no GitHub ajuda o projeto a ser achado.',
-  'credits.open.link': 'Ver no GitHub',
 
   // Missing page and errors
   'notFound.title': 'Esta página não existe',
