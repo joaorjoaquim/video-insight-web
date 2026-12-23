@@ -187,6 +187,8 @@ export const ptBr = {
   'failure.tooLong': 'O vídeo passa do limite de 90 minutos.',
   'failure.dailyCap': 'O limite de hoje acabou. Tente amanhã.',
   'failure.noTranscript': 'Não conseguimos transcrever esse vídeo.',
+  'failure.noSpeech': 'Esse vídeo não tem fala suficiente para resumir.',
+  'failure.busy': 'Nosso serviço está no limite agora. Tente de novo mais tarde.',
   'failure.analysis': 'O vídeo foi transcrito, mas o resumo falhou.',
   'failure.timeout': 'Demorou demais e paramos.',
   'failure.other': 'Não conseguimos processar esse vídeo.',
