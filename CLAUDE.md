@@ -80,7 +80,7 @@ src/
 │   │   ├── parts-list.tsx, seek-button.tsx, video-actions.tsx
 │   │   ├── share-link.tsx              # The owner's button: opens, copies, sends and closes the public link
 │   │   ├── shared-view.tsx, video-slot.tsx, report-form.tsx   # What a visitor sees on /v/[id]
-│   │   ├── print-map.tsx               # The mind map on a landscape page of the document
+│   │   ├── print-map.tsx               # The mind map on landscape pages of the document, as many as keep it readable
 │   │   ├── print-sheet.tsx             # The document, on paper or PDF; mounted only while printing
 │   │   └── processing-view.tsx, failed-view.tsx
 │   ├── insights/
@@ -224,7 +224,7 @@ All requests go to `NEXT_PUBLIC_API_BASE_URL`. Auth token added as `Authorizatio
 - **Colors:** Tailwind CSS v4 OKLCH tokens via CSS variables in `globals.css`. Primary accent: indigo/purple (`#6366f1`, `#7E1DFD`). Brand gradient: orange→purple (`#F2A240 → #af65ab → #7E1DFD`).
 - **Radius:** `--radius: 0.625rem` (base), with `sm/md/lg/xl` scale
 - **Typography:** Inter (Google Fonts)
-- **Dark mode:** class `.dark` on `<html>`, set before the first paint by `THEME_SCRIPT` (`src/lib/theme.ts`): the saved choice (`localStorage.theme`) or the device's scheme, in sync between tabs. Components use `useTheme()`; nothing else touches the class
+- **Dark mode:** class `.dark` on `<html>`, set before the first paint by `THEME_SCRIPT` (`src/lib/theme.ts`): the saved choice (`localStorage.theme`) or the device's scheme, in sync between tabs. Components use `useTheme()`; nothing else touches the class. Paper is always light and white: the dark tokens live in `@media not print`. Only a finished video has a document of its own (`PrintSheet`); any other page prints as it is on screen
 - **Surfaces:** page `--briefing-bg`, cards and fields `--surface-raised`, hover `--surface-hover`, `--shadow-card` and `--shadow-pop`. No `bg-white`/`zinc-*`
 - **Spacing/layout:** max-w-7xl containers with px-4 padding, responsive grid layouts
 - **Component style:** shadcn/ui pattern — CVA variants, Radix primitives, `cn()` utility

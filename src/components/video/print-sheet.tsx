@@ -29,6 +29,19 @@ export function PrintSheet({ video }: { video: Submission }) {
   return isPrinting ? createPortal(<Sheet video={video} />, document.body) : null;
 }
 
+/** public/logo-mark.svg, inline: the browser prints before a picture asked for now could arrive. */
+function Mark() {
+  return (
+    <svg width="21" height="20" viewBox="0 0 496 484" fill="none" aria-hidden="true">
+      <path
+        fill="#ff8011"
+        d="M15 45.4A32.5 32.5 0 0 1 64.7 17.8L277.6 150.9A30.5 30.5 0 0 1 277.6 202.6L64.7 335.7A32.5 32.5 0 0 1 15 308.1Z"
+      />
+      <path stroke="#684dff" strokeLinecap="round" strokeWidth="54" d="M257 64H460M352 160H460M320 255.5H460M171 351H460M83 446.5H460" />
+    </svg>
+  );
+}
+
 function Sheet({ video }: { video: Submission }) {
   const t = useT();
   const { locale } = useI18n();
@@ -44,7 +57,7 @@ function Sheet({ video }: { video: Submission }) {
   return (
     <article className="print-sheet">
       <header>
-        <img src="/logo-mark.svg" alt="" width={21} height={20} />
+        <Mark />
         <span>SummaryVideos</span>
         <span className="print-details">{details.join(" · ")}</span>
       </header>

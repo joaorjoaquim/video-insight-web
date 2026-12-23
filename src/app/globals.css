@@ -78,38 +78,41 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+/* Paper is always light: in print the dark tokens do not exist. */
+@media not print {
+  .dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+    --chart-1: oklch(0.488 0.243 264.376);
+    --chart-2: oklch(0.696 0.17 162.48);
+    --chart-3: oklch(0.769 0.188 70.08);
+    --chart-4: oklch(0.627 0.265 303.9);
+    --chart-5: oklch(0.645 0.246 16.439);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+  }
 }
 
 @layer base {
@@ -176,26 +179,28 @@
   --ease-mechanical: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.dark {
-  color-scheme: dark;
-  --briefing-bg: #0F1117;
-  --surface-raised: #171A22;
-  --surface-hover: #1D212B;
-  --shadow-card: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
-  --shadow-pop: inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 16px 40px rgba(0, 0, 0, 0.5);
-  --ink-1: #F2F0EA;
-  --ink-2: #b0b5be;
-  --ink-3: #9097A3;
-  --rule: rgba(255, 255, 255, 0.10);
-  --rule-soft: rgba(255, 255, 255, 0.05);
-  --rule-strong: #6B7080;
-  --play-text: var(--play);
-  --play-display: var(--play);
-  --bars: #8B3DFF;
-  --bars-text: #B79CFF;
-  --led-pending: #8FAEF2;
-  --led-completed: #6CCB8F;
-  --led-failed: #F28B82;
+@media not print {
+  .dark {
+    color-scheme: dark;
+    --briefing-bg: #0F1117;
+    --surface-raised: #171A22;
+    --surface-hover: #1D212B;
+    --shadow-card: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+    --shadow-pop: inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 16px 40px rgba(0, 0, 0, 0.5);
+    --ink-1: #F2F0EA;
+    --ink-2: #b0b5be;
+    --ink-3: #9097A3;
+    --rule: rgba(255, 255, 255, 0.10);
+    --rule-soft: rgba(255, 255, 255, 0.05);
+    --rule-strong: #6B7080;
+    --play-text: var(--play);
+    --play-display: var(--play);
+    --bars: #8B3DFF;
+    --bars-text: #B79CFF;
+    --led-pending: #8FAEF2;
+    --led-completed: #6CCB8F;
+    --led-failed: #F28B82;
+  }
 }
 
 /* ─── Broadcast LED status ─── */
@@ -1005,11 +1010,12 @@ textarea.field { display: block; height: auto; min-height: 112px; padding-block:
     margin: 18mm 17mm 20mm;
     @bottom-right { content: counter(page) " / " counter(pages); font: 8pt "IBM Plex Sans", sans-serif; color: #6b6e76; }
   }
+  :root { --briefing-bg: #fff; }
   html, body { background: #fff !important; }
-  body:not(:has(.shared-page, .landing)) > *:not(.print-sheet) { display: none !important; }
+  /* The document takes the paper when there is one; any other page prints as it is. */
+  body:has(> .print-sheet) > *:not(.print-sheet), .skip-link { display: none !important; }
   @page map { size: landscape; margin: 14mm 15mm; }
   .print-sheet {
-    /* The page may be in the dark theme; paper never is. */
     --ink-1: #16181d;
     --ink-2: #3a3d45;
     --ink-3: #6b6e76;
@@ -1041,7 +1047,10 @@ textarea.field { display: block; height: auto; min-height: 112px; padding-block:
   .print-index h2 { font-size: 13pt; }
   .print-index ol { columns: 2; column-gap: 22pt; margin-top: 6pt; font-size: 9.5pt; }
   .print-index li { display: grid; grid-template-columns: 30pt 1fr; gap: 6pt; padding-block: 2.5pt; break-inside: avoid; }
-  .print-map { page: map; break-before: page; break-after: page; }
+  /* Clipped, or the browser shrinks the whole document until the map fits an upright page. */
+  .print-map { page: map; break-before: page; break-after: page; overflow: clip; container-type: inline-size; }
+  /* A browser that keeps the paper upright gives the map less room than it was drawn for. */
+  @container (max-width: 900px) { .print-map > div { zoom: 0.68; } }
   .print-map > div { position: relative; margin: 10pt auto 0; }
   .print-map-world { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
   .print-map .map-time { color: var(--ink-3); }
@@ -1049,7 +1058,8 @@ textarea.field { display: block; height: auto; min-height: 112px; padding-block:
   .print-point { display: grid; grid-template-columns: 34pt 1fr; gap: 10pt; margin-top: 9pt; padding-top: 9pt; border-top: 0.5pt solid #d9d5ca; break-inside: avoid; }
   .print-point > div:first-child { font-size: 9pt; font-weight: 600; line-height: 1.8; }
   .print-point h3 { font-size: 10.5pt; font-weight: 600; }
-  .print-point blockquote { margin-top: 4pt; font-family: var(--serif); font-size: 11pt; font-style: italic; line-height: 1.35; color: #4a4d55; }
+  /* Slanted letters lean past the end of the line, and the edge of the page box cuts them. */
+  .print-point blockquote { margin-top: 4pt; padding-right: 3pt; font-family: var(--serif); font-size: 11pt; font-style: italic; line-height: 1.35; color: #4a4d55; }
   .print-point blockquote::before { content: open-quote; }
   .print-point blockquote::after { content: close-quote; }
   .print-sheet footer { margin-top: 28pt; padding-top: 8pt; border-top: 0.5pt solid #d9d5ca; font-size: 8.5pt; color: #6b6e76; }

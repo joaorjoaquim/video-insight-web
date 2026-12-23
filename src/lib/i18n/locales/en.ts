@@ -42,7 +42,7 @@ export const en = {
   'landing.document.title': 'Take it as a PDF.',
   'landing.document.text': 'The same content becomes a document: summary, map, points and a link for every time.',
   'landing.document.first': "First page of this video's PDF, with the summary and the parts",
-  'landing.document.map': "The mind map page of this video's PDF, from its Portuguese edition",
+  'landing.document.map': "The first page of the mind map in this video's PDF",
 
   'landing.uses.title': 'For whatever you watch.',
   'landing.uses.lecture.name': 'Lectures and exams',
