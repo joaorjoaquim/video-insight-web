@@ -385,10 +385,10 @@ CSS only, no animation library. Three rules (`docs/DECISIONS.md` D-044 and D-045
 ```bash
 npm install
 npm run dev        # next dev --turbopack on port 3000
-npm run build      # installs @tailwindcss/postcss then next build
+npm run build      # next build
 npm run lint       # next lint
 ```
 
 Environment variable: `NEXT_PUBLIC_API_BASE_URL=http://localhost:5000`
 
-> **Security:** Next.js at 15.5.18 (security backport). Run `npm audit` after dependency updates — 2 moderate postcss warnings are false positives inside Next.js own bundled `node_modules` and not exploitable.
+> **Dependencies:** npm only (`package-lock.json`; CI and Vercel run `npm ci`). Next.js stays on the 15.5 line with its security releases. `overrides.postcss` replaces the vulnerable copy that Next pins; drop it when Next takes a patched one. `npm audit` was at 0 on 2026-12-23.
