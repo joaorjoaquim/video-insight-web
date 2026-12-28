@@ -394,7 +394,7 @@ export const ptBr = {
 
   // Privacy and terms
   'legal.date': 'Vale desde {day}.',
-  'legal.privacy': 'Privacidade',
+  'legal.privacy': 'Política de privacidade',
   'legal.terms': 'Termos',
   'legal.accept': 'Ao entrar, você diz que tem 18 anos ou mais e aceita os {terms} e a {privacy}.',
   'legal.read': 'Leia os {terms} e a {privacy}.',

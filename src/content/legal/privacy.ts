@@ -47,11 +47,11 @@ export const privacy: LegalText = {
       },
       {
         title: "No seu navegador",
-        text: "Dois cookies mantêm você conectado por até 30 dias. Um terceiro, de 10 minutos, existe enquanto você entra por Google, GitHub ou Discord. O navegador também lembra o idioma, o tema e, até criar a conta ou fechar a aba, o código de quem convidou. Fotos e miniaturas vêm dos sites de origem, e o do Discord grava um cookie próprio.",
+        text: "Dois cookies mantêm você conectado por até 30 dias. Um terceiro, de 10 minutos, existe enquanto você entra por Google, GitHub ou Discord. O navegador também lembra o idioma, o tema e, até criar a conta ou fechar a aba, o código de quem convidou. Guarda também, até você entrar ou fechar a aba, a página para onde voltar depois de entrar e, até o servidor confirmar a saída (no máximo até você entrar de novo), a marca de que saiu. Fotos e miniaturas vêm dos sites de origem, e o do Discord grava um cookie próprio.",
       },
       {
         title: "Links públicos",
-        text: "Um resumo só fica público se você criar um link. Quem abre vê o resumo, os pontos e o mapa, nunca seu nome nem a transcrição. Quando você desliga o link, a página sai do ar; uma cópia pode durar alguns minutos.",
+        text: "Um resumo só fica público se você criar um link. Quem abre vê o resumo, os pontos e o mapa, nunca seu nome nem a transcrição inteira: os pontos trazem citações curtas do que foi dito. Quando você desliga o link, a página sai do ar; uma cópia pode durar alguns minutos.",
       },
       {
         title: "Por quanto tempo",
@@ -60,9 +60,11 @@ export const privacy: LegalText = {
           ["Conta, vídeos e extrato", "Até você apagar a conta."],
           ["Registros de processamento", "30 dias."],
           ["Sessões", "Cerca de um mês depois do último uso."],
+          ["Contagens do controle de abuso", "Cerca de um dia. Guardam um código embaralhado do seu endereço de internet, do e-mail digitado ao entrar ou do número da conta, nunca o dado em si."],
           ["Avisos sobre links públicos", "12 meses."],
           ["Registros do servidor, com IP, número da conta, títulos e links", "Cerca de 1 hora."],
           ["Cópias de segurança", "Até 30 dias."],
+          ["Registro de um link público fechado", "Fica: qual vídeo do YouTube e qual canal, para que o link não volte a abrir. Depois que você apaga a conta, nada nele leva a você."],
         ],
       },
       {
@@ -79,7 +81,7 @@ export const privacy: LegalText = {
       },
       {
         title: "Mudanças",
-        text: "Se este texto mudar, a data no alto muda junto. Uma mudança importante é avisada no site antes de valer.",
+        text: "Se este texto mudar, a data no alto muda junto.",
       },
     ],
   },
@@ -126,11 +128,11 @@ export const privacy: LegalText = {
       },
       {
         title: "In your browser",
-        text: "Two cookies keep you signed in for up to 30 days. A third one, for 10 minutes, exists while you sign in with Google, GitHub or Discord. The browser also remembers the language, the theme and, until you create an account or close the tab, the code of who invited you. Photos and thumbnails come from their own sites, and Discord's sets a cookie of its own.",
+        text: "Two cookies keep you signed in for up to 30 days. A third one, for 10 minutes, exists while you sign in with Google, GitHub or Discord. The browser also remembers the language, the theme and, until you create an account or close the tab, the code of who invited you. It also keeps, until you sign in or close the tab, the page to return to after signing in and, until the server confirms the sign-out (at most until you sign in again), the mark that you signed out. Photos and thumbnails come from their own sites, and Discord's sets a cookie of its own.",
       },
       {
         title: "Public links",
-        text: "A summary is only public if you create a link. Whoever opens it sees the summary, the points and the map, never your name or the transcript. When you turn the link off the page goes away; a copy may last a few minutes.",
+        text: "A summary is only public if you create a link. Whoever opens it sees the summary, the points and the map, never your name or the whole transcript: the points carry short quotes of what was said. When you turn the link off the page goes away; a copy may last a few minutes.",
       },
       {
         title: "For how long",
@@ -139,9 +141,11 @@ export const privacy: LegalText = {
           ["Account, videos and credit history", "Until you delete the account."],
           ["Processing records", "30 days."],
           ["Sessions", "About a month after the last use."],
+          ["Abuse-control counters", "About a day. They keep a scrambled code of your internet address, of the e-mail typed at sign-in or of the account number, never the value itself."],
           ["Reports about public links", "12 months."],
           ["Server logs, with IP, account number, titles and links", "About 1 hour."],
           ["Backups", "Up to 30 days."],
+          ["Record of a closed public link", "Kept: which YouTube video and which channel, so the link never opens again. Once you delete the account, nothing in it leads to you."],
         ],
       },
       {
@@ -158,7 +162,7 @@ export const privacy: LegalText = {
       },
       {
         title: "Changes",
-        text: "If this text changes, the date at the top changes with it. An important change is announced on the site before it applies.",
+        text: "If this text changes, the date at the top changes with it.",
       },
     ],
   },
